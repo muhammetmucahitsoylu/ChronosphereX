@@ -476,7 +476,7 @@
    "det": 4,
    "mode": "epochs"
   },
-  "look": "Each image covers about a month. This star is so bright that its core saturates every detector, so the tool measures its faint outer glow instead. The brightness curve shows the pulse: brightest in July 2025, about half as bright that autumn, and climbing again in the latest images.",
+  "look": "Each image covers about a month. This star is so bright that its core saturates every detector, so the tool measures its faint outer glow instead. The light curve shows the pulse: brightest in July 2025, about half as bright that autumn, and climbing again in the latest images.",
   "wiki": "R Draconis",
   "info": {
    "oid": 376084,

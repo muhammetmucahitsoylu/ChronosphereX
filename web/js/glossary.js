@@ -34,7 +34,7 @@ const G = {
   ],
   galaxy: [
     ['Galaxy', 'A huge collection of stars, gas and dust held together by gravity. Ours, the Milky Way, has hundreds of billions of stars.'],
-    ['Galaksi', 'Kütle çekimiyle bir arada duran devasa bir yıldız, gaz ve toz topluluğu. Bizimki olan Samanyolu’nda yüz milyarlarca yıldız var.'],
+    ['Galaksi (gökada)', 'Kütle çekimiyle bir arada duran devasa bir yıldız, gaz ve toz topluluğu. Bizimki olan Samanyolu’nda yüz milyarlarca yıldız var.'],
     ['Galaxie', 'Eine riesige Ansammlung von Sternen, Gas und Staub, die die Schwerkraft zusammenhält. Unsere, die Milchstraße, hat Hunderte Milliarden Sterne.'],
     ['Galaxie', 'Un immense ensemble d’étoiles, de gaz et de poussière tenu par la gravité. La nôtre, la Voie lactée, compte des centaines de milliards d’étoiles.'],
     ['Galaktyka', 'Ogromne skupisko gwiazd, gazu i pyłu utrzymywane razem przez grawitację. Nasza, Droga Mleczna, ma setki miliardów gwiazd.'],
@@ -74,7 +74,7 @@ const G = {
   ],
   constellation: [
     ['Constellation', 'One of the 88 areas into which astronomers divide the sky, named after a figure of bright stars.'],
-    ['Takımyıldızı', 'Gökbilimcilerin gökyüzünü böldüğü 88 bölgeden biri; adını parlak yıldızların oluşturduğu bir şekilden alır.'],
+    ['Takımyıldız', 'Gökbilimcilerin gökyüzünü böldüğü 88 bölgeden biri; adını parlak yıldızların oluşturduğu bir şekilden alır.'],
     ['Sternbild', 'Eines der 88 Gebiete, in die die Astronomen den Himmel teilen, benannt nach einer Figur aus hellen Sternen.'],
     ['Constellation', 'L’une des 88 zones entre lesquelles les astronomes divisent le ciel, nommée d’après une figure d’étoiles brillantes.'],
     ['Gwiazdozbiór', 'Jeden z 88 obszarów, na które astronomowie dzielą niebo, nazwany od figury tworzonej przez jasne gwiazdy.'],
@@ -105,12 +105,12 @@ const G = {
     ['Longitud de onda', 'La longitud de una onda de luz: fija su color. SPHEREx la mide en micrómetros (µm), milésimas de milímetro.'],
   ],
   spectrum: [
-    ['Spectrum', 'Light spread out by wavelength, like a rainbow. Its dips and bumps tell what a body is made of.'],
-    ['Spektrum', 'Gökkuşağı gibi dalga boyuna göre açılmış ışık. İçindeki çukurlar ve tümsekler cismin neyden oluştuğunu söyler.'],
-    ['Spektrum', 'Licht, nach Wellenlängen aufgefächert wie ein Regenbogen. Senken und Buckel darin verraten, woraus ein Körper besteht.'],
-    ['Spectre', 'La lumière étalée selon la longueur d’onde, comme un arc-en-ciel. Ses creux et ses bosses disent de quoi un corps est fait.'],
-    ['Widmo', 'Światło rozłożone według długości fali, jak tęcza. Jego doliny i wzniesienia mówią, z czego zbudowane jest ciało.'],
-    ['Espectro', 'La luz extendida según la longitud de onda, como un arcoíris. Sus valles y picos dicen de qué está hecho un cuerpo.'],
+    ['Spectrum', 'Light spread out by wavelength, like a rainbow. Its absorption and emission lines tell what a body is made of.'],
+    ['Spektrum (tayf)', 'Gökkuşağı gibi dalga boyuna göre açılmış ışık. İçindeki soğurma ve salma çizgileri cismin neyden oluştuğunu söyler.'],
+    ['Spektrum', 'Licht, nach Wellenlängen aufgefächert wie ein Regenbogen. Seine Absorptions- und Emissionslinien verraten, woraus ein Körper besteht.'],
+    ['Spectre', 'La lumière étalée selon la longueur d’onde, comme un arc-en-ciel. Ses raies d’absorption et d’émission disent de quoi un corps est fait.'],
+    ['Widmo', 'Światło rozłożone według długości fali, jak tęcza. Jego linie absorpcyjne i emisyjne mówią, z czego zbudowane jest ciało.'],
+    ['Espectro', 'La luz extendida según la longitud de onda, como un arcoíris. Sus líneas de absorción y de emisión dicen de qué está hecho un cuerpo.'],
   ],
   magnitude: [
     ['Magnitude', 'How bright something looks, on a reversed scale: smaller numbers are brighter. The eye sees down to about 6.'],
@@ -130,7 +130,7 @@ const G = {
   ],
   propermotion: [
     ['Proper motion', 'How far a star moves across the sky each year as it travels through space, in arcseconds a year.'],
-    ['Öz hareket', 'Bir yıldızın uzayda ilerlerken gökte her yıl aldığı yol; yılda yay saniyesiyle ölçülür. Bu sitede “gökteki yıllık hareketi” diye geçer.'],
+    ['Özhareket', 'Bir yıldızın uzayda ilerlerken gökte her yıl aldığı yol; yılda yay saniyesiyle ölçülür. Bu sitede “gökteki yıllık hareketi” diye geçer.'],
     ['Eigenbewegung', 'Wie weit ein Stern auf seinem Weg durchs All jedes Jahr am Himmel vorrückt, in Bogensekunden pro Jahr.'],
     ['Mouvement propre', 'La distance dont une étoile avance chaque année dans le ciel en voyageant dans l’espace, en secondes d’arc par an.'],
     ['Ruch własny', 'Jak daleko gwiazda przesuwa się co roku na niebie, podróżując przez przestrzeń; mierzony w sekundach łuku na rok.'],
@@ -201,15 +201,40 @@ const G = {
     ['Catálogo', 'La lista en que los astrónomos registran los objetos medidos: posición, movimiento, distancia, brillo. Aquí sus valores son los fiables.'],
   ],
 };
+// Where the words come from: each language's own astronomy dictionaries and teaching, not word-for-word translation.
+const SRC = {
+  head: ['Sources', 'Kaynaklar', 'Quellen', 'Sources', 'Źródła', 'Fuentes'],
+  note: [
+    'Each word is the one used in astronomy dictionaries and teaching in that language. The explanations follow NASA and the IAU.',
+    'Her terim Türkçe astronomi sözlüklerinde ve derslerinde kullanıldığı gibidir. Açıklamalar NASA ve IAU kaynaklarına dayanır.',
+    'Jeder Begriff ist der, den deutsche Wörterbücher und die astronomische Lehre verwenden. Die Erklärungen folgen NASA und IAU.',
+    'Chaque terme est celui des dictionnaires et de l’enseignement de l’astronomie en français. Les explications suivent la NASA et l’UAI.',
+    'Każdy termin jest taki, jak w polskich słownikach i podręcznikach astronomii. Objaśnienia opierają się na NASA i IAU.',
+    'Cada término es el que usan los diccionarios y la enseñanza de la astronomía en español. Las explicaciones siguen a la NASA y la UAI.',
+  ],
+  list: [   // [name, address, languages it is shown in]
+    ['IAU OAE – Multilingual Astronomy Glossary (CC BY 4.0)', 'https://astro4edu.org/resources/glossary/', 'en de fr es'],
+    ['NASA – SPHEREx', 'https://science.nasa.gov/mission/spherex/', 'en tr de fr pl es'],
+    ['TÜBA – Türkçe Bilim Terimleri Sözlüğü', 'https://tubaterim.gov.tr', 'tr'],
+    ['TDK – Güncel Türkçe Sözlük', 'https://sozluk.gov.tr', 'tr'],
+    ['Ankara Üniversitesi Açık Ders – AST202', 'https://acikders.ankara.edu.tr/mod/resource/view.php?id=85513', 'tr'],
+    ['Duden', 'https://www.duden.de/rechtschreibung/Groeszenklasse', 'de'],
+    ['Observatoire de Paris – Une signature spectrale', 'https://observatoiredeparis.psl.eu/une-signature-spectrale.html', 'fr'],
+    ['Wikipédia – Courbe de lumière', 'https://fr.wikipedia.org/wiki/Courbe_de_lumi%C3%A8re', 'fr'],
+    ['AAVSO – podręcznik obserwatora (wersja polska)', 'https://archive.aavso.org/sites/default/files/publications_files/manual/polish_2013/PolishManual.pdf', 'pl'],
+    ['Wikipedia – Widmo absorpcyjne', 'https://pl.wikipedia.org/wiki/Widmo_absorpcyjne', 'pl'],
+    ['SEA – Glosario de astronomía', 'https://www.sea-astronomia.es/glosario/enana-marron', 'es'],
+  ],
+};
 // Where a harder word is underlined in running text: the start of the word in each language (order of L).
 const M = {
   browndwarf: ['[Bb]rown dwarf', '[Kk]ahverengi cüce', '[Bb]raune[rn]? Zwerg', '[Nn]aines? brunes?', '[Bb]rązow\\p{L}* karł', '[Ee]nanas? marr[oó]n'],
   infrared: ['[Ii]nfrared', '[Kk]ızılötesi', '[Ii]nfrarot', '[Ii]nfrarouge', '[Pp]odczerwie', '[Ii]nfrarroj'],
-  spectrum: ['[Ss]pectr(?:um|a)', '[Ss]pektrum', '[Ss]pektr(?:um|en)', '[Ss]pectre', '[Ww]idm', '[Ee]spectro'],
+  spectrum: ['[Ss]pectr(?:um|a)', '(?:[Ss]pektrum|[Tt]ayf)', '[Ss]pektr(?:um|en)', '[Ss]pectre', '[Ww]idm', '[Ee]spectro'],
   wavelength: ['[Ww]avelength', '[Dd]alga boy', '[Ww]ellenlänge', '[Ll]ongueurs? d[’\']onde', '[Dd]ługoś\\p{L}* fal', '[Ll]ongitud(?:es)? de onda'],
   magnitude: ['[Mm]agnitude', 'kadir', '[Gg]rößenklasse', '[Mm]agnitude', '[Ww]ielkoś\\p{L}* gwiazdow', '[Mm]agnitud'],
   parallax: ['[Pp]arallax', '[Pp]aralaks', '[Pp]arallaxe', '[Pp]arallaxe', '[Pp]aralaks', '[Pp]aralaje'],
-  propermotion: ['[Pp]roper motion', '[Öö]z hareket', '[Ee]igenbewegung', '[Mm]ouvements? propres?', '[Rr]uch\\p{L}* własn', '[Mm]ovimientos? propios?'],
+  propermotion: ['[Pp]roper motion', '[Öö]z ?hareket', '[Ee]igenbewegung', '[Mm]ouvements? propres?', '[Rr]uch\\p{L}* własn', '[Mm]ovimientos? propios?'],
   lightyear: ['[Ll]ight[- ]years?', '[Iı]şık yıl', '[Ll]ichtjahr', '[Aa]nnées?-lumière', '(?:[Ll]at|[Rr]ok\\p{L}*) świetln', '[Aa]ños? luz'],
   variable: ['[Vv]ariable star', '[Dd]eğişen yıldız', '[Vv]eränderliche[rn]? Stern', '[Éé]toiles? variables?', '[Gg]wiazd\\p{L}* zmienn', '[Ee]strellas? variables?'],
   nebula: ['[Nn]ebula', '[Bb]ulutsu', '[Nn]ebel', '[Nn]ébuleuse', '[Mm]gławic', '[Nn]ebulosa'],
@@ -298,10 +323,15 @@ export function makeGlossary({ lang, title, more, close, intro, onAll }) {
   soon();
 
   /** Every word, in the order of the language's alphabet, for the menu's sheet. */
+  function sources() {
+    const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const i = Math.max(0, L.indexOf(lang)), mine = SRC.list.filter(r => r[2].split(' ').includes(L[i]));
+    return `<section class="glosssrc"><h2>${SRC.head[i]}</h2><p>${esc(SRC.note[i])}</p><ul>${mine.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul></section>`;
+  }
   function sheetHtml() {
     const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const ids = Object.keys(G).sort((a, b) => word(a)[0].localeCompare(word(b)[0], lang));
-    return `<article><h1>${esc(title)}</h1><p class="lead">${esc(intro)}</p><dl class="glosslist">${ids.map(id => `<div id="g-${id}"><dt>${esc(word(id)[0])}</dt><dd>${esc(word(id)[1])}</dd></div>`).join('')}</dl></article>`;
+    return `<article><h1>${esc(title)}</h1><p class="lead">${esc(intro)}</p><dl class="glosslist">${ids.map(id => `<div id="g-${id}"><dt>${esc(word(id)[0])}</dt><dd>${esc(word(id)[1])}</dd></div>`).join('')}</dl>${sources()}</article>`;
   }
   return { sheetHtml, mark: soon, show, hide, ids: Object.keys(G) };
 }

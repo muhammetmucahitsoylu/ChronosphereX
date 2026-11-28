@@ -485,6 +485,9 @@ html.wait-words .hero, html.wait-words .nav, html.wait-words #search, html.wait-
 .glosslist > div { padding: 12px 0; border-top: 1px solid var(--line); scroll-margin-top: 20px; }
 .glosslist dt { font: 600 18px var(--sans); color: var(--ink); }
 .glosslist dd { margin: 4px 0 0; font-size: 15.5px; line-height: 1.5; color: #d4ccbf; }
+.glosssrc { margin: 28px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.glosssrc p { font-size: 14px; line-height: 1.5; color: #d4ccbf; margin: 0 0 8px; }
+.glosssrc ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.7; }
 /* the guide (guide.js): a card with a sentence or two and the thing it is about ringed; the visitor does the step */
 .rg { position: fixed; z-index: 70; left: 16px; bottom: 16px; width: min(380px, calc(100vw - 32px)); box-sizing: border-box; background: var(--surface); border: 1px solid var(--ember); border-radius: 14px; padding: 11px 14px 12px; box-shadow: 0 18px 50px #000c; color: var(--ink); }
 .rg.attop { top: 108px; bottom: auto; }          /* while the map is the thing to touch, the card keeps clear of the colour bar at the bottom */
