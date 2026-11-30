@@ -4,9 +4,14 @@
 import { propagate, epochNow } from './core.js';
 import { G, lang } from './lang.js';
 
+// Strasbourg first; its mirrors when it is down. Since 18 November 2026 Strasbourg's servers are off after a security
+// incident and the old Harvard address (simbad.harvard.edu) no longer answers; CDS names these two mirrors instead
+// (cds.unistra.fr, "Momentarily unavailable services"). From Turkey on 30 November the one at IDIA, South Africa,
+// answered in 1.5 s with CORS; the one at CfA did not answer within 40 s, so it is tried last.
 const SIMBAD_TAP = [
   'https://simbad.cds.unistra.fr/simbad/sim-tap/sync',
-  'https://simbad.harvard.edu/simbad/sim-tap/sync',      // mirror, used when Strasbourg is down
+  'https://simbad.idia.ac.za/simbad/sim-tap/sync',
+  'https://simbad.cfa.harvard.edu/simbad/sim-tap/sync',
 ];
 let simbadBase = null;
 
