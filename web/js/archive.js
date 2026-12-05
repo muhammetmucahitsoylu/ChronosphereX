@@ -134,21 +134,31 @@ export function makeGrid(ra, dec, sizeArcmin) {
 let read = 0;
 /** Bytes read from the archive since the page opened: what an exposure costs is worked out from it. */
 export const bytesRead = () => read;
+// A read that has not finished after this long is given up and asked again: a request that stalls on a weak connection
+// (or an archive that accepts the connection and then says nothing) would otherwise keep the panel at "Loading" for
+// ever (measured 5 December 2026 with the archive held silent). Each read is a few kilobytes to a few hundred.
+const READ_PATIENCE = 20000;
 async function range(key, start, end, signal, suffix) {
   const hdr = { Range: suffix ? `bytes=-${suffix}` : `bytes=${start}-${end}` };
   let last;
   for (let attempt = 0; attempt < 3; attempt++) {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), READ_PATIENCE), stop = () => ctl.abort();
+    if (signal?.aborted) stop(); else signal?.addEventListener('abort', stop, { once: true });
     try {
-      const r = await fetch(S3 + key, { headers: hdr, signal });
+      const r = await fetch(S3 + key, { headers: hdr, signal: ctl.signal });
       if (r.status === 404 || r.status === 403) { const e = new Error('missing'); e.missing = true; throw e; }
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const got = await r.arrayBuffer();
       read += got.byteLength;
       return got;
     } catch (e) {
-      if (e.name === 'AbortError' || e.missing) throw e;
-      last = e; await new Promise(res => setTimeout(res, 400 * (attempt + 1)));
-    }
+      if (signal?.aborted || e.missing) throw e;          // the page moved on, or the file is not there: no use asking again
+      if (e.name === 'AbortError') {          // no answer in time: asked once more, not twice (a silent archive costs 40 s, not 60)
+        last = new Error('The archive did not answer in time');
+        if (attempt) break;
+      } else last = e;
+      await new Promise(res => setTimeout(res, 400 * (attempt + 1)));
+    } finally { clearTimeout(timer); signal?.removeEventListener('abort', stop); }
   }
   throw last;
 }
@@ -245,7 +255,7 @@ export async function readFrame(f, grid, signal) {
   let key = null, head = null, lastErr = null;
   for (const k of f.keys) {
     try { head = new Uint8Array(await range(k, 0, HEAD_BYTES - 1, signal)); key = k; break; }
-    catch (e) { if (e.name === 'AbortError') throw e; lastErr = e; }
+    catch (e) { if (e.name === 'AbortError') throw e; lastErr = e; if (!e.missing) break; }          // another copy helps where this one is missing, not where the archive does not answer
   }
   if (!head) throw lastErr || new Error('exposure not found');
   const h1 = readHeader(head, 0), img = readHeader(head, h1.next), h = img.cards, dataOff = img.next;
@@ -425,19 +435,30 @@ export async function stream(ra, dec, sizeArcmin, det, emit, signal, found) {
   const grid = makeGrid(ra, dec, sizeArcmin);
   emit({ t: 'head', det, grid: { ra: grid.ra, dec: grid.dec, n: grid.n, scale: grid.scale, size: grid.size }, band: DET_BANDS[det],
     total: all.length, avail, releases, epochs: epochsOf(all.map(f => f.mjd)), use: use.length, found: mine.length, estimated: true });
-  let n = 0, skipped = 0, failed = 0, next = 0;
+  let n = 0, skipped = 0, failed = 0, unreached = 0, next = 0, gaveUp = false;
+  // The reads share a signal of their own: the caller's (the page moved on), or this function giving up on an archive
+  // that does not answer: when the first six reads all went unanswered, the ones still waiting are dropped too, so
+  // the panel says so within one read's patience (about 40 s) instead of trying exposure after exposure.
+  const own = new AbortController(), quit = () => own.abort();
+  if (signal?.aborted) quit(); else signal?.addEventListener('abort', quit, { once: true });
   const worker = async () => {
-    while (next < use.length) {
+    while (next < use.length && !own.signal.aborted) {
       const f = use[next++];
       try {
-        const r = await readFrame(f, grid, signal);
+        const r = await readFrame(f, grid, own.signal);
         if (r) { n++; emit({ t: 'frame', ...r }); } else { skipped++; emit({ t: 'skip' }); }
       } catch (e) {
-        if (e.name === 'AbortError') throw e;
-        failed++; emit({ t: 'skip' });
+        if (own.signal.aborted) { if (gaveUp) return; throw e; }
+        failed++; if (!e.missing) unreached++;
+        if (!n && unreached >= Math.min(6, use.length)) { gaveUp = true; quit(); return; }
+        emit({ t: 'skip' });
       }
     }
   };
-  await Promise.all(Array.from({ length: 6 }, worker));
+  try { await Promise.all(Array.from({ length: 6 }, worker)); } finally { signal?.removeEventListener('abort', quit); }
+  if (signal?.aborted) throw new DOMException('The page moved on', 'AbortError');
+  // Not one picture, and reads that failed for want of an answer: the archive is out of reach, which the panel says
+  // (with "Try again"), rather than that this spot has no data.
+  if (!n && unreached) throw new Error('NASA’s archive did not answer');
   emit({ t: 'done', n, skipped, failed });
 }

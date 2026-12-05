@@ -1,11 +1,13 @@
 // The explorable sky: Aladin Lite showing the SPHEREx all-sky cube served by NASA/IPAC (IRSA).
 
-// Aladin Lite (CDS, GPL-3.0) is loaded from the package CDS publishes on npm, through jsDelivr, at a fixed version:
-// it is not part of this site's own files, which are not under the GPL. jsDelivr's copy is byte for byte the one
-// this site carried in web/vendor until 22 November 2026 (only the last line ending differed); CDS's own address for
-// it did not answer that day. The service worker keeps it for offline use like the site's own files.
-import A from 'https://cdn.jsdelivr.net/npm/aladin-lite@3.8.2/dist/aladin.js';
+// Aladin Lite (CDS, GPL-3.0) is loaded from the package CDS publishes on npm, at a fixed version, from the first of
+// several addresses that answers (aladin.js): it is not part of this site's own files, which are not under the GPL.
+// jsDelivr's copy is byte for byte the one this site carried in web/vendor until 22 November 2026 (only the last line
+// ending differed). The service worker keeps it for offline use like the site's own files. It is asked for when the
+// map starts, not at the top of this file: a library that cannot be downloaded leaves the map out, not the page.
+import { loadAladin } from './aladin.js';
 import { tileUrl, tilesInView, orderFor } from './healpix.js';
+loadAladin().catch(() => {});          // asked for at once, as the import at the top used to be: init() waits for this same download
 
 const IRSA_HIPS = 'https://irsa.ipac.caltech.edu/data/hips';
 // label: the line in the list of maps. short: the survey's name alone, what a phone's small chooser shows once it is picked.
@@ -20,7 +22,7 @@ export const LAYERS = [
 let WAVES = [0.753, 0.771, 0.790, 0.809, 0.828, 0.848, 0.868, 0.889, 0.910, 0.932, 0.955, 0.978, 1.001, 1.025, 1.050, 1.075, 1.102, 1.113, 1.139, 1.167, 1.195, 1.224, 1.254, 1.284, 1.315, 1.346, 1.378, 1.412, 1.446, 1.481, 1.517, 1.554, 1.592, 1.631, 1.656, 1.695, 1.735, 1.775, 1.818, 1.861, 1.905, 1.949, 1.995, 2.041, 2.089, 2.139, 2.189, 2.240, 2.292, 2.345, 2.399, 2.445, 2.506, 2.575, 2.646, 2.719, 2.794, 2.871, 2.951, 3.033, 3.118, 3.204, 3.293, 3.383, 3.476, 3.570, 3.667, 3.768, 3.833, 3.867, 3.901, 3.935, 3.970, 4.005, 4.040, 4.076, 4.112, 4.148, 4.184, 4.220, 4.257, 4.294, 4.331, 4.368, 4.405, 4.435, 4.467, 4.500, 4.533, 4.566, 4.600, 4.635, 4.669, 4.704, 4.739, 4.773, 4.808, 4.843, 4.879, 4.915, 4.951, 4.988];
 let BLANK = new Set([50, 51]);       // dichroic channels, empty in the cube
 
-let al = null, overlay = null, tag = null, host = null, fovCb = null, layerId = 'spherex', slice = 25, shown = 25, ready = false;
+let A = null, al = null, overlay = null, tag = null, host = null, fovCb = null, layerId = 'spherex', slice = 25, shown = 25, ready = false;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const nap = ms => new Promise(r => setTimeout(r, ms));
 const frame = () => new Promise(r => requestAnimationFrame(r));
@@ -516,6 +518,7 @@ export function reshape(fn = null) {
 export async function init(selector, { onClick, onFov, still: wanted = true } = {}) {
   host = document.querySelector(selector); fovCb = onFov || null;
   if (wanted) backdrop();          // not when the page opens straight on an object somewhere else in the sky
+  A = await loadAladin().catch(e => { e.noLibrary = true; throw e; });          // the page says the map is out, and the rest works
   await A.init;
   al = A.aladin(selector, {
     survey: layerFor(LAYERS[0]), target: `${OPENING.ra} ${OPENING.dec}`, fov: fitFov(OPENING.fov), projection: 'SIN', cooFrame: 'ICRS',

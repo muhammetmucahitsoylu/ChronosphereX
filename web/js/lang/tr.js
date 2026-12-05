@@ -936,4 +936,7 @@ export default {
   "From {0} in {1} to {2} in {3}, {4} moved {5} towards the {6}.": "{4}, {1} tarihli {0} görüntüsünden {3} tarihli {2} görüntüsüne kadar {6} {5} yol aldı.",
   "This page’s estimate from these {0} images: {1}″ ± {2}″ a year. The astronomers’ value (catalogue) is {3}″, and it is the one to rely on.": "Bu sayfanın bu {0} görüntüden tahmini: yılda {1}″ ± {2}″. Gökbilimcilerin değeri (katalog) yılda {3}″; esas alınacak olan odur.",
   "This page’s estimate from these {0} images: {1}″ a year. The astronomers’ value (catalogue) is {2}″, and it is the one to rely on.": "Bu sayfanın bu {0} görüntüden tahmini: yılda {1}″. Gökbilimcilerin değeri (katalog) yılda {2}″; esas alınacak olan odur.",
+  "The sky map could not be downloaded.": "Gökyüzü haritası indirilemedi.",
+  "The objects, search and the guided tour still work.": "Nesneler, arama ve rehberli tur yine çalışır.",
+  "<b>No usable pictures here</b><span class=\"why\">Pictures SPHEREx took of this spot: {0}. In every one it is marked unusable, as happens where a star is too bright for the detector.</span>": "<b>Burada kullanılabilir görüntü yok</b><span class=\"why\">SPHEREx’in bu noktadan çektiği görüntü: {0}. Hepsinde nokta kullanılamaz diye işaretli. Bir yıldız dedektör için fazla parlak olduğunda böyle olur.</span>"
 };

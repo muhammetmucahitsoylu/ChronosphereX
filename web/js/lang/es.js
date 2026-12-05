@@ -936,4 +936,7 @@ export default {
   "From {0} in {1} to {2} in {3}, {4} moved {5} towards the {6}.": "De {0} en {1} a {2} en {3}, {4} se ha desplazado {5} hacia el {6}.",
   "This page’s estimate from these {0} images: {1}″ ± {2}″ a year. The astronomers’ value (catalogue) is {3}″, and it is the one to rely on.": "Estimación de esta página a partir de estas {0} imágenes: {1}″ ± {2}″ al año. El valor de los astrónomos (catálogo) es {3}″; es el de referencia.",
   "This page’s estimate from these {0} images: {1}″ a year. The astronomers’ value (catalogue) is {2}″, and it is the one to rely on.": "Estimación de esta página a partir de estas {0} imágenes: {1}″ al año. El valor de los astrónomos (catálogo) es {2}″; es el de referencia.",
+  "The sky map could not be downloaded.": "No se pudo descargar el mapa del cielo.",
+  "The objects, search and the guided tour still work.": "Los objetos, la búsqueda y la visita guiada siguen funcionando.",
+  "<b>No usable pictures here</b><span class=\"why\">Pictures SPHEREx took of this spot: {0}. In every one it is marked unusable, as happens where a star is too bright for the detector.</span>": "<b>Aquí no hay imágenes utilizables</b><span class=\"why\">Imágenes que SPHEREx tomó de este punto: {0}. En todas está marcado como inutilizable, como ocurre cuando una estrella es demasiado brillante para el detector.</span>"
 };

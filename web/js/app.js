@@ -1257,8 +1257,12 @@ function show() {
   $('play').disabled = $('prev').disabled = $('next').disabled = single;
   if (single) stop();
   if (!S.seq.length && S.head && S.dets[S.det]?.done) {
+    // Pictures were taken here but none could be used: a star too bright for the detector is masked in every one
+    // (Betelgeuse pressed in a close view, 5 December 2026: 83 pictures, the middle of each one masked). Not "no data".
+    const D = S.dets[S.det], masked = !D.frames.length && D.found > 0;
     $('caption').innerHTML = S.mode === 'color' || S.mode === 'diff'
       ? G`<b>Needs two visits</b><span>SPHEREx has visited this spot only once with this detector so far.</span>`
+      : masked ? G`<b>No usable pictures here</b><span class="why">Pictures SPHEREx took of this spot: ${D.found}. In every one it is marked unusable, as happens where a star is too bright for the detector.</span>`
       : G`<b>No exposures</b><span>Detector ${S.det} has no data at this position.</span>`;
   }
   paint(); renderMeta(); markCurrent();
@@ -5142,7 +5146,18 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lookpa
       Sky.firstPicture().then(() => { clearTimeout(slow); if ($('mapnote').textContent === loading) note(''); });
     } catch (e) {
       console.error(e);
-      $('welcome').innerHTML = G`<h1>The sky map could not start here.</h1><p class="lede">It needs WebGL 2. Search still works, and so does the guided tour.</p>`;
+      if (e?.noLibrary) {
+        // The map's library did not come from any of its addresses (sky.js, aladin.js): the map is out, not the page.
+        // Only the welcome's title and lines say so; its buttons, cards and objects stay, as they work without the map.
+        // (A line of its own in place of the sentence and of a phone's three steps, which are about pressing the map.)
+        const w = $('welcome'), h = w.querySelector('h1'), say = document.createElement('p');
+        h.removeAttribute('data-t'); h.textContent = G`The sky map could not be downloaded.`;
+        say.className = 'mapout';
+        say.innerHTML = `${esc(G`The objects, search and the guided tour still work.`)} <button type="button" class="ghost" id="mapretry">${esc(T('off.retry'))}</button>`;
+        w.querySelector('.lede').replaceWith(say);
+        w.querySelector('.steps')?.remove();
+        $('mapretry').onclick = () => location.reload();
+      } else $('welcome').innerHTML = G`<h1>The sky map could not start here.</h1><p class="lede">It needs WebGL 2. Search still works, and so does the guided tour.</p>`;
       $('wavebox').style.display = 'none'; $('layer').parentNode.style.display = 'none';
     }
   }

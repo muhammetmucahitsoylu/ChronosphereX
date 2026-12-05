@@ -456,6 +456,8 @@ html.wait-words .hero, html.wait-words .nav, html.wait-words #search, html.wait-
 /* The opening on a phone (28 Nov 2026): three pictured steps instead of the sentence; one button; the words below the
    top bar whatever the text size. A desk keeps the sentence and its buttons. */
 .steps { display: none; }
+.mapout { order: 2; margin: 14px 0 0; font-size: 16px; line-height: 1.5; color: var(--ink-soft, #dde3eb); max-width: 520px; }          /* the map's library did not arrive (app.js): what still works, and a button to try again */
+.mapout .ghost { margin-left: 6px; min-height: 36px; padding: 5px 14px; }
 @media (max-width: 600px) {
   .hero > .lede { display: none; }
   .steps { display: flex; order: 2; gap: 6px; list-style: none; margin: 14px 0 0; padding: 0; align-self: stretch; }
@@ -1445,6 +1447,7 @@ body.pointing .figures { display: block; position: absolute; inset: 0; width: 10
 body:not(.touring):not(.embed) #panel.simple :is(#modes, #explain, .detwrap, details.display, .export, #reportask, #scan, #movers,
   details.fold, .stack, #howto, #seek, #count, #fps, #caption span, .viewer .blocktitle small) { display: none !important; }
 body:not(.touring):not(.embed) #panel.simple #years :is(table, .plotwrap, .legend, .huntsay, .fine, .yearssay.long) { display: none; }
+body:not(.touring):not(.embed) #panel.simple #caption span.why { display: block !important; margin-top: 6px; max-width: 34ch; font: 13px/1.4 var(--sans); }          /* why no picture can be shown (every one masked): the one caption line the simple card keeps */
 /* of the motion measured in SPHEREx's own visits the simple card shows the same two lines and the way to the method page,
    under the pictures; not while the years play, whose own lines stand there then */
 body:not(.touring):not(.embed) #panel.simple #motion > :not(.yearsline, .yearsway) { display: none !important; }

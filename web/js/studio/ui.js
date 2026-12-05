@@ -1,6 +1,6 @@
 // The picture studio's page (studio.html): choose a frame on the map, read its wavelengths from NASA's archive,
 // adjust the picture, take it away. The arithmetic runs in a worker (worker.js); this file is the screen.
-import A from 'https://cdn.jsdelivr.net/npm/aladin-lite@3.8.2/dist/aladin.js';
+import { loadAladin } from '../aladin.js';          // the map library, from the first of its addresses that answers
 import { STR, LANGS } from './words.js';
 import { makeFrame, galacticUp, NATIVE, WAVES, BLANK, planeNear } from './geom.js';
 import { cost, SOURCES } from './cube.js';
@@ -186,6 +186,7 @@ function mapSlice(h) {
 }
 function mapSliceSoon() { const t0 = Date.now(), kick = () => { const h = S.al?.getBaseImageLayer?.(); if (!(h && mapSlice(h)) && Date.now() - t0 < 15000) requestAnimationFrame(kick); }; kick(); }
 async function initMap(start) {
+  const A = await loadAladin().catch(e => { e.noLibrary = true; throw e; });
   await A.init;
   // SPHEREx's own sky is the first map, its cube shown at 3.3 µm where the clouds that make good pictures glow (the
   // library opens a cube on its middle frame, which is blank in this one: it is sent to that frame at once)
@@ -1012,5 +1013,5 @@ if (from) {
   if (asked && asked.frame.w && (asked.rest || q0.get('r'))) S.fromLink = asked;
 }
 marks('shape', 's', S.shape); $('turn').value = S.turn; pickRecipe(S.recipe); pickQuality(S.quality);
-initMap(start).then(() => { if (q0.has('guide')) guide.start(q0.get('guide') || 'apod'); else if (!S.fromLink) guide.offer(); }).catch(() => { $('findmsg').textContent = T.failed; });
+initMap(start).then(() => { if (q0.has('guide')) guide.start(q0.get('guide') || 'apod'); else if (!S.fromLink) guide.offer(); }).catch(e => { $('findmsg').textContent = e?.noLibrary ? T.nomap : T.failed; });
 if (new URLSearchParams(location.search).has('debug')) window.__studio = { S, ask, frameFromMap, showOnMap, render, getPicture, take, makeFile, guide, SET };
