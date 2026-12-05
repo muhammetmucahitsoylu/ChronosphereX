@@ -284,10 +284,12 @@ export function gloss(otype, sptype = '') {
 }
 
 // ---------------------------------------------------------------- catalogues for the overlays (VizieR)
-const VIZIER = ['https://vizier.cds.unistra.fr/viz-bin/asu-tsv', 'https://vizier.cfa.harvard.edu/viz-bin/asu-tsv'];
+// Strasbourg first, then the mirrors CDS names. On 3 December 2026 Strasbourg was still off and the Harvard mirror did not
+// answer either (the daily health check failed): the one at IDIA, South Africa, answers with CORS too.
+const VIZIER = ['https://vizier.cds.unistra.fr/viz-bin/asu-tsv', 'https://vizier.cfa.harvard.edu/viz-bin/asu-tsv', 'https://vizier.idia.ac.za/viz-bin/asu-tsv'];
 let vizBase = null;
 
-/** Rows of a VizieR catalogue around a position, brightest first. Tries CDS, then its mirror at Harvard. */
+/** Rows of a VizieR catalogue around a position, brightest first. Tries CDS, then its mirrors at Harvard and at IDIA. */
 async function vizier(source, ra, dec, radiusArcmin, cols, sortBy, max = 600) {
   const query = `?-source=${encodeURIComponent(source)}&-c=${ra.toFixed(6)}${dec >= 0 ? '%2B' : ''}${dec.toFixed(6)}&-c.rm=${radiusArcmin.toFixed(2)}`
     + `&-out=${cols.join(',')}&-out.max=${max}&-sort=${sortBy}`;
