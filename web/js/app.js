@@ -1672,10 +1672,21 @@ function storyLeadOf(rows) {
 /** The brightness of each visit as a circle (its area the brightness), beside the same for the ordinary stars around it. */
 function storyCircles(v) {
   const top = Math.max(1, ...v.bars.map(b => b.v)), n = v.bars.length, W = 236, x = i => (n < 2 ? W / 2 : 26 + i * (W - 52) / (n - 1));
-  const row = (fill, rad) => v.bars.map((b, i) => `<circle cx="${x(i).toFixed(1)}" cy="26" r="${rad(b).toFixed(1)}" fill="${fill(b)}"></circle>`).join('');
-  const mine = `<svg width="${W}" height="52" viewBox="0 0 ${W} 52" aria-hidden="true"><line x1="26" y1="26" x2="${W - 26}" y2="26" stroke="var(--line-2)" stroke-width="1.5"></line>${row(b => b.c, b => 23 * Math.sqrt(Math.max(0.02, b.v / top)))}</svg>`;
+  const rad = b => 23 * Math.sqrt(Math.max(0.02, b.v / top));
+  const row = (fill, r) => v.bars.map((b, i) => `<circle cx="${x(i).toFixed(1)}" cy="26" r="${r(b).toFixed(1)}" fill="${fill(b)}"></circle>`).join('');
+  // The first visit's brightness as a dashed ring around every later visit, and the change from it under each circle:
+  // a fainter visit sits inside its ring, a brighter one spills over it. The circles alone did not show a change of a few
+  // per cent (5 Dec 2026, R Draconis: 1.00, 0.985, 0.944, 1.063 looked like four equal discs); the areas stay true.
+  const first = v.bars[0], r0 = rad(first), H = n > 1 ? 70 : 52;
+  const rings = v.bars.slice(1).map((b, k) => `<circle cx="${x(k + 1).toFixed(1)}" cy="26" r="${r0.toFixed(1)}" class="was"></circle>`).join('');
+  const since = v.bars.map((b, i) => {
+    const d = b.v / first.v - 1, p = Math.round(Math.abs(d) * 100);
+    return i && p ? `<text x="${x(i).toFixed(1)}" y="66" class="${d < 0 ? 'down' : 'up'}">${d < 0 ? '−' : '+'}${esc(G`${p}%`)}</text>` : '';
+  }).join('');
+  const mine = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><line x1="26" y1="26" x2="${W - 26}" y2="26" stroke="var(--line-2)" stroke-width="1.5"></line>${row(b => b.c, rad)}${rings}${since}</svg>`;
   const theirs = v.comps >= 2 ? `<svg width="${W}" height="40" viewBox="0 6 ${W} 40" aria-hidden="true"><line x1="26" y1="26" x2="${W - 26}" y2="26" stroke="var(--line-2)" stroke-width="1.5"></line>${row(() => 'var(--ink-3)', () => 23 * Math.sqrt(1 / top) * 0.75)}</svg>` : '';
-  return `<div class="circles"><div class="crow"><span>${esc(T('story.ring'))}</span>${mine}</div>${theirs ? `<div class="crow"><span>${esc(Lang.N(v.comps, 'ordinary star'))}</span>${theirs}</div>` : ''}<div class="cmonths">${v.bars.map(b => `<small>${esc(b.m)}</small>`).join('')}</div></div>`
+  return `<div class="circles"><div class="crow"><span>${esc(T('story.ring'))}</span>${mine}</div>${theirs ? `<div class="crow"><span>${esc(Lang.N(v.comps, 'ordinary star'))}</span>${theirs}</div>` : ''}<div class="cmonths">${v.bars.map(b => `<small>${esc(b.m)}</small>`).join('')}</div>`
+    + (n > 1 ? `<p class="ckey"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"></circle></svg>${esc(T('story.firstRing'))}</p>` : '') + `</div>`
     + (v.real ? `<p class="realchip">${esc(T('story.real'))}</p>` : '');
 }
 function storyLeadHtml([to, r], say) {
