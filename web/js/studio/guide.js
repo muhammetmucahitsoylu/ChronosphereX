@@ -129,6 +129,7 @@ export function makeGuide(ctx) {
     }, 300);
   }
   function start(which = 'apod') {
+    ctx.useTel?.('spherex');          // every step is about SPHEREx's own pictures
     part = PARTS[which] ? which : 'apod'; try { localStorage.setItem('chrono-studio-guide-seen', '1'); } catch { /* private mode */ }
     $('guideoffer')?.remove(); show(0);
   }

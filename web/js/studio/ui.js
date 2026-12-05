@@ -2,12 +2,13 @@
 // adjust the picture, take it away. The arithmetic runs in a worker (worker.js); this file is the screen.
 import { loadAladin } from '../aladin.js';          // the map library, from the first of its addresses that answers
 import { STR, LANGS } from './words.js';
-import { makeFrame, galacticUp, NATIVE, WAVES, BLANK, planeNear } from './geom.js';
+import { makeFrame, galacticUp, WAVES, BLANK, planeNear } from './geom.js';
 import { cost, SOURCES } from './cube.js';
-import { RECIPES, LINES, lineSrc, around, ownRecipe, OWN_MAX, OWN_START } from './recipes.js';
+import { RECIPES, LINES, lineSrc, around, ownRecipe, OWN_MAX, OWN_FIRST } from './recipes.js';
+import { TELS, TEL_IDS, telOf, bandOf, bandsOf, isBand, finest, scales, tileUrl } from './sources.js';
 import { planesOf, DEFAULT_LOOK } from './process.js';
 import { png16, tiff16, fits, toQuery, fromQuery } from './files.js';
-import { drawMarks, layerName, CREDIT } from './marks.js';
+import { drawMarks, layerName } from './marks.js';
 import * as Prefs from './settings.js';
 import { makeGuide } from './guide.js';
 import * as View from './view.js';
@@ -27,7 +28,9 @@ document.documentElement.lang = lang; document.title = `${T.title} · Chronosphe
 const count = (path, title) => { try { window.goatcounter?.count?.({ path: `studio-${path}`, title: title || path, event: true }); } catch { /* blocked: fine */ } };
 
 // ------------------------------------------------------------------------------------------------------ the state
-const KINDS = ['gas', 'stars', 'dust', 'own'];          // the last one is Pro's: wavelengths of one's own choosing
+// the kinds of picture each telescope offers (sources.js TELS[...].kinds); 'own' is Pro's: wavelengths of one's own choosing
+const kindsOf = tel => TELS[tel]?.kinds || TELS.spherex.kinds;
+const MAX_DEG = 60;          // the widest frame: wider, the flat picture of a curved sky stretches too much at its edges
 const SHAPES = [['1:1', 1], ['4:5', 4 / 5], ['3:4', 3 / 4], ['9:16', 9 / 16], ['3:2', 3 / 2], ['16:9', 16 / 9]];
 // places whose pictures were looked at before they were listed (spike/studio/batch.mjs): [key, ra, dec, width in degrees, shape, recipe, turn]
 const PLACES = [['p_orion', 83.9, -4.2, 4.5, '3:4', 'gas'], ['p_carina', 161.0, -59.7, 4, '1:1', 'gas'], ['p_cygnus', 308.0, 41.5, 6, '3:2', 'gas'], ['p_rosette', 98.0, 4.95, 3, '1:1', 'gas'],
@@ -36,11 +39,17 @@ const MAPS = [['spherex', 'mapSpherex', 'https://irsa.ipac.caltech.edu/data/hips
 const SET = Prefs.load(phone), MIN_W = 300, maxPx = () => SET.maxMP * 1e6;
 const S = {
   mode: 'basic', shape: '1:1', ratio: 1, frameK: 1, turn: 'north', recipe: 'gas', quality: 1, al: null,   // frameK: the frame's size as a share of the largest it can be (dragged by its corners)
-  own: [...OWN_START],          // Pro's fourth kind of picture: the wavelengths chosen by hand (plane numbers)
+  tel: 'spherex', res: 'auto',          // the telescope, and the pixel size: 'auto' (the finest that keeps the picture within the limit) or a step n (finest x 2^n)
+  owns: { spherex: [...OWN_FIRST.spherex], wise: [...OWN_FIRST.wise] },          // Pro's own kind of picture: the bands chosen by hand, for each telescope
   frame: null, doc: null, base: null, opened: null, pic: null, full: false, busy: false, openLayer: null,
   name: '', size: 'native', format: 'jpg', jpgQ: 0.92, fromLink: null,
 };
-try { S.mode = localStorage.getItem('chrono-studio-mode') === 'pro' ? 'pro' : 'basic'; S.name = localStorage.getItem('chrono-studio-name') || ''; } catch { /* private mode */ }
+try { S.mode = localStorage.getItem('chrono-studio-mode') === 'pro' ? 'pro' : 'basic'; S.name = localStorage.getItem('chrono-studio-name') || ''; S.tel = TELS[localStorage.getItem('chrono-studio-tel')] ? localStorage.getItem('chrono-studio-tel') : 'spherex'; } catch { /* private mode */ }
+const ownNow = (tel = S.tel) => S.owns[tel] || (S.owns[tel] = [...(OWN_FIRST[tel] || bandsOf(tel))]);
+/** A wavelength as written: SPHEREx's with two decimals, WISE's and DSS's as the surveys give them (3.4, 12, 0.65). */
+const sayUm = z => (bandOf(z) ? String(bandOf(z).um).replace('.', T.dec) : num(WAVES[z], 2));
+/** A pixel size in arcseconds: 0,8″, 1,6″, 13″, 206″. */
+const sayScale = s => `${s < 10 ? num(s, 1) : Math.round(s)}″`;
 
 // ------------------------------------------------------------------------------------------------------ the worker
 let worker = null, nextId = 1; const waiting = new Map();
@@ -72,8 +81,9 @@ function words() {
   $('maplayer').innerHTML = MAPS.map(m => `<option value="${m[0]}">${T[m[1]]}</option>`).join('');
   $('shape').innerHTML = SHAPES.map(s => `<button type="button" data-s="${s[0]}">${s[0]}</button>`).join('') + `<button type="button" class="proonly" data-s="free">${T.free}</button>`;
   $('places').innerHTML = PLACES.map((p, i) => `<button type="button" class="chip" data-p="${i}">${T[p[0]]}</button>`).join('');
-  $('kind').innerHTML = KINDS.map(r => `<button type="button" role="radio" data-r="${r}"${r === 'own' ? ' class="proonly"' : ''}><i class="sw ${r}"></i><b>${T['r_' + r]}</b><span>${T['r_' + r + '_d']}</span></button>`).join('');
-  $('kind2').innerHTML = KINDS.map(r => `<button type="button" data-r="${r}"${r === 'own' ? ' class="proonly"' : ''}>${T['r_' + r]}</button>`).join('');
+  $('tel').innerHTML = TEL_IDS.map(t => `<button type="button" data-t="${t}">${TELS[t].name}</button>`).join('');
+  for (const [id, key] of [['h_tel', 'telescope'], ['l_res', 'resolution']]) set(id, key);
+  buildKinds();
   for (const id of ['quality', 'quality2']) $(id).innerHTML = [1, 2, 3].map(n => `<button type="button" data-q="${n}">${T['q' + n]}</button>`).join('');
   $('addline').innerHTML = `<option value="">${T.addLine}</option>` + LINES.map(l => `<option value="${l.id}">${T['f_' + l.id]}</option>`).join('');
 }
@@ -81,7 +91,7 @@ function words() {
 // ------------------------------------------------------------------------------------------------------ step one: the map
 const shapeOf = () => (S.shape === 'free' ? S.ratio : SHAPES.find(s => s[0] === S.shape)?.[1]) || 1;
 /** A kind of picture as layers: one of the ready ones, or (Pro) the wavelengths chosen by hand. */
-const known = r => r === 'own' || r in RECIPES, recipeOf = (r, q) => (r === 'own' ? ownRecipe(S.own) : RECIPES[r](q));
+const known = r => r === 'own' || r in RECIPES, recipeOf = (r, q, tel = S.tel) => (r === 'own' ? ownRecipe(ownNow(tel)) : RECIPES[r](q));
 let boxW = 0, boxH = 0;
 /** How wide the frame may be: on a phone, clear of the zoom buttons at the map's right edge (12 px + 46 px + a gap, on
  *  both sides so it stays in the middle); a frame wider than that put its corner grip under the + button. */
@@ -99,13 +109,23 @@ function frameFromMap() {
   const [ra, dec] = S.al.getRaDec(), fov = S.al.getFov()[0], mapW = $('map').clientWidth || 1;
   const w = boxW / mapW * 2 * Math.tan(Math.min(fov, 170) / 2 * D2R) / D2R, h = w * boxH / boxW;
   let rot = 0; try { rot = -(S.al.getRotation?.() || 0); } catch { rot = 0; }
-  return makeFrame({ ra, dec, w, h, scale: NATIVE, rot: Math.abs(rot) < 0.01 ? 0 : rot });
+  return makeFrame({ ra, dec, w, h, scale: scaleFor(w, h), rot: Math.abs(rot) < 0.01 ? 0 : rot });
 }
+/** The pixel size of a frame w x h degrees: the one chosen, or (auto) the finest of the telescope that keeps the
+ *  picture within the limit set in Settings; a wider frame is made of larger pixels instead of being refused. */
+const pixelsAt = (w, h, s) => Math.max(8, Math.round(w * 3600 / s)) * Math.max(8, Math.round(h * 3600 / s));
+function scaleFor(w, h, res = S.res) {
+  const all = scales(S.tel);
+  if (res !== 'auto') return all[Math.min(+res, all.length - 1)];
+  return all.find(s => pixelsAt(w, h, s) <= maxPx()) ?? all[all.length - 1];
+}
+/** Too wide, or (a pixel size chosen by hand) too many pixels: the picture cannot be made. */
+const blocked = f => Math.max(f.w, f.h) > MAX_DEG || f.W * f.H > maxPx();
 /** Turns and zooms the map so that the frame holds a given patch. */
 function showOnMap(ra, dec, wDeg, rot = null) {
   if (!S.al) return;
   const mapW = $('map').clientWidth || 1, fov = 2 * Math.atan(wDeg * D2R * mapW / (2 * boxW)) / D2R;
-  S.al.gotoRaDec(ra, dec); S.al.setFoV(clamp(fov, 0.2, 120));
+  S.al.gotoRaDec(ra, dec); S.al.setFoV(clamp(fov, 0.03, 120));
   if (rot !== null) turnMap(rot);
 }
 function turnMap(rot) { try { S.al.view.setRotation(-rot); } catch { try { if (rot) S.al.setRotation(-rot); } catch { /* an older build */ } } }
@@ -119,19 +139,32 @@ function tell() { clearTimeout(tellTimer); tellTimer = setTimeout(tellNow, 120);
 function tellNow() {
   const f = frameFromMap(); if (!f) return;
   $('framesize').textContent = `${num(f.w, f.w < 10 ? 1 : 0)}° × ${num(f.h, f.h < 10 ? 1 : 0)}°`;
-  const big = f.W * f.H > maxPx(), small = f.W < MIN_W, says = $('framesays');
+  const wide = Math.max(f.w, f.h) > MAX_DEG, big = blocked(f), small = !big && f.W < MIN_W, says = $('framesays');
   says.classList.toggle('warn', big || small);
-  if (big) says.textContent = fill(T.big, { W: Math.floor(Math.sqrt(maxPx() * shapeOf())) });
+  if (wide) says.textContent = fill(T.tooWide, { d: MAX_DEG });
+  else if (big) says.textContent = fill(T.bigRes, { W: f.W, H: f.H });
   else if (small) says.textContent = fill(T.small, { W: f.W });
-  else says.textContent = fill(T.frameSays, { w: num(f.w, 1), h: num(f.h, 1), W: f.W, H: f.H });
-  const c = cost(f), n = uniquePlanes(S.fromLink?.rest ? { layers: S.fromLink.rest.layers } : recipeOf(S.recipe, S.quality)).length, mb = Math.max(1, Math.round(c.bytesPerPlane * n / 1e6));
+  else says.textContent = fill(T.frameSaysS, { w: num(f.w, f.w < 1 ? 2 : 1), h: num(f.h, f.h < 1 ? 2 : 1), W: f.W, H: f.H, s: sayScale(f.scale) });
+  tellRes(f);
+  const c = cost(f, S.tel), n = uniquePlanes(S.fromLink?.rest ? { layers: S.fromLink.rest.layers } : recipeOf(S.recipe, S.quality)).length, mb = Math.max(1, Math.round(c.bytesPerPlane * n / 1e6));
   const cell = navigator.connection && (navigator.connection.type === 'cellular' || navigator.connection.saveData);
   $('cost').textContent = big ? '' : fill(T.cost, { mb, n }) + (cell ? ' ' + T.mobile : '');
-  $('get').disabled = big || S.busy;
+  $('get').disabled = big || S.busy;          // (big: too wide, or too many pixels at a size chosen by hand)
   if (S.fromLink) { $('linkopens').hidden = false; $('linkopens').textContent = fill(T.linkOpens, { W: f.W, H: f.H, mb }); }
   // a twist with two fingers (or a link's own angle) is neither of the two ready turns: the chooser says so
   if (S.turn === 'north' && Math.abs(f.rot || 0) > 0.6) { S.turn = 'free'; $('turn').value = 'free'; }
   tellPro(f, c);
+}
+/** The pixel sizes on offer for this frame, each with the picture it makes; those above the limit can not be chosen. */
+let resWas = '';
+function tellRes(f) {
+  const sel = $('res'); if (!sel || document.activeElement === sel) return;
+  const all = scales(S.tel), auto = scaleFor(f.w, f.h, 'auto'), dim = s => [Math.max(8, Math.round(f.w * 3600 / s)), Math.max(8, Math.round(f.h * 3600 / s))];
+  const opts = [['auto', `${T.resAuto} · ${sayScale(auto)}`, false]];
+  all.forEach((s, n) => { const [W, H] = dim(s); if (W < 64 && n) return; const over = W * H > maxPx(); opts.push([String(n), `${sayScale(s)} · ${W} × ${H}${over ? ' · ' + T.overLimit : ''}`, over]); });
+  const html = opts.map(([v, t, off]) => `<option value="${v}"${off ? ' disabled' : ''}>${t}</option>`).join('');
+  if (html !== resWas) { sel.innerHTML = html; resWas = html; }
+  sel.value = String(S.res); if (sel.value !== String(S.res)) { S.res = 'auto'; sel.value = 'auto'; }
 }
 /** Pro: the frame as numbers. A field that is being typed in is left alone. */
 function sexa(ra, dec) {
@@ -155,7 +188,7 @@ function typed(which) {
   if (which === 'ra') ra = ((v % 360) + 360) % 360;
   if (which === 'dec') dec = clamp(v, -90, 90);
   if (which === 'w' || which === 'h') {
-    if (which === 'w') w = clamp(v, 0.2, 60); else h = clamp(v, 0.2, 60);
+    if (which === 'w') w = clamp(v, 0.03, MAX_DEG); else h = clamp(v, 0.03, MAX_DEG);
     S.ratio = clamp(w / h, 0.2, 5); S.shape = 'free'; marks('shape', 's', 'free'); layFrame();
     if (which === 'h') w = h * S.ratio;
   }
@@ -164,16 +197,34 @@ function typed(which) {
 /** Pro's fourth kind: the strip of SPHEREx's wavelengths to press, and what is chosen. Quality (how many neighbouring
  *  wavelengths are averaged) has no say there: exactly the chosen ones are read. */
 function buildOwn() {
-  const box = $('ownbox'), on = S.recipe === 'own';
-  box.hidden = !on; for (const id of ['h_quality', 'quality', 'qsay', 'qall']) $(id).hidden = on;
+  const box = $('ownbox'), on = S.recipe === 'own', own = ownNow();
+  box.hidden = !on; for (const id of ['h_quality', 'quality', 'qsay', 'qall']) $(id).hidden = on || S.tel !== 'spherex';          // quality: how many of SPHEREx's wavelengths are averaged
   if (!on) return;
-  box.innerHTML = ''; const L = { src: { kind: 'band', planes: S.own } };
-  strip(box, L, { done: () => { S.own = L.src.planes; buildOwn(); tell(); }, max: OWN_MAX, plain: true, key: 'own' });
+  box.innerHTML = ''; const L = { src: { kind: 'band', planes: own } };
+  strip(box, L, { done: () => { S.owns[S.tel] = L.src.planes; buildOwn(); tell(); }, max: OWN_MAX, plain: true, key: 'own' });
   const say = document.createElement('p'); say.className = 'fine'; say.id = 'ownsays';
-  say.textContent = fill(T.ownSays, { n: S.own.length, max: OWN_MAX, list: S.own.map(z => num(WAVES[z], 2)).join(' · ') }); box.append(say);
+  say.textContent = fill(T.ownSays, { n: own.length, max: Math.min(OWN_MAX, bandsOf(S.tel).length), list: own.map(sayUm).join(' · ') }); box.append(say);
 }
+/** The kinds of picture of the telescope chosen (step one), and of the picture open (step two). */
+function buildKinds() {
+  const desc = r => T[`r_${r}_d_${S.tel}`] || T[`r_${r}_d`];
+  $('kind').innerHTML = kindsOf(S.tel).map(r => `<button type="button" role="radio" data-r="${r}"${r === 'own' ? ' class="proonly"' : ''}><i class="sw ${r}"></i><b>${T['r_' + r]}</b><span>${desc(r)}</span></button>`).join('');
+  $('kind2').innerHTML = kindsOf(S.doc?.tel || S.tel).map(r => `<button type="button" data-r="${r}"${r === 'own' ? ' class="proonly"' : ''}>${T['r_' + r]}</button>`).join('');
+  $('kind2').hidden = $('h_kind2').hidden = kindsOf(S.doc?.tel || S.tel).length < 2;          // DSS: one kind only, nothing to choose
+}
+/** Another telescope: its kinds of picture, its map, its pixel sizes. */
+function pickTel(t) {
+  if (!TELS[t]) t = 'spherex';
+  const changedTel = S.tel !== t; S.tel = t; if (changedTel) S.res = 'auto';
+  try { localStorage.setItem('chrono-studio-tel', t); } catch { /* private mode */ }
+  marks('tel', 't', t); $('telsay').textContent = T['tel_' + t];
+  buildKinds(); if (!kindsOf(t).includes(S.recipe)) S.recipe = kindsOf(t)[0];
+  if (changedTel) S.setMap?.(TELS[t].map);
+  pickRecipe(S.recipe); tellMapNote();
+}
+function tellMapNote() { const m = $('maplayer').value; $('mapnote').hidden = !m || m === TELS[S.tel].map; $('mapnote').textContent = fill(T.mapNoteTel, { tel: TELS[S.tel].name }); }
 function marks(group, attr, value) { for (const b of $(group).children) { const on = b.dataset[attr] === String(value); b.setAttribute(group === 'kind' ? 'aria-checked' : 'aria-pressed', on); } }
-function pickRecipe(r) { S.recipe = r; marks('kind', 'r', r); marks('kind2', 'r', r); buildOwn(); tell(); }
+function pickRecipe(r) { if (!kindsOf(S.tel).includes(r)) r = kindsOf(S.tel)[0]; S.recipe = r; marks('kind', 'r', r); marks('kind2', 'r', r); buildOwn(); tell(); }
 function pickQuality(n) { S.quality = n; marks('quality', 'q', n); marks('quality2', 'q', n); $('qsay').textContent = T[`q${n}d`]; tell(); }
 function pickShape(s) { if (s === 'free') S.ratio = boxH ? boxW / boxH : 1; S.shape = s; marks('shape', 's', s); const f = frameFromMap(); layFrame(); if (f) showOnMap(f.ra, f.dec, Math.max(f.w, f.h) * Math.min(1, shapeOf())); tell(); }
 
@@ -192,7 +243,7 @@ async function initMap(start) {
   // library opens a cube on its middle frame, which is blank in this one: it is sent to that frame at once)
   const layer = id => { const m = MAPS.find(x => x[0] === id) || MAPS[0]; return A.HiPS(m[2], { name: m[0], successCallback: h => { if (m[0] === 'spherex') mapSlice(h); } }); };
   S.al = A.aladin('#map', {
-    survey: layer('spherex'), target: `${start.ra} ${start.dec}`, fov: 12, projection: 'TAN', cooFrame: 'ICRS',
+    survey: layer(TELS[S.tel].map), target: `${start.ra} ${start.dec}`, fov: 12, projection: 'TAN', cooFrame: 'ICRS',
     showReticle: false, showLayersControl: false, showProjectionControl: false, showFullscreenControl: false, showFrame: false, showCooGridControl: false,
     showSettingsControl: false, showShareControl: false, showZoomControl: false, showCooLocation: false, showFov: false, showStatusBar: false, showContextMenu: false,
     backgroundColor: 'rgb(5, 7, 12)', log: false,
@@ -200,8 +251,10 @@ async function initMap(start) {
   try { S.al.contextMenu = null; S.al.on('rightClickMove', () => {}); } catch { /* cosmetic */ }
   layFrame(); showOnMap(start.ra, start.dec, start.w, start.rot ?? 0);
   for (const ev of ['positionChanged', 'zoomChanged']) { try { S.al.on(ev, () => { if (S.turn === 'level' && ev === 'positionChanged') applyTurn(); tell(); }); } catch { /* older builds */ } }
-  $('maplayer').onchange = e => { try { S.al.setBaseImageLayer(layer(e.target.value)); } catch { /* the map keeps what it shows */ } if (e.target.value === 'spherex') mapSliceSoon(); $('mapnote').hidden = e.target.value === 'spherex'; };
-  mapSliceSoon();
+  S.setMap = id => { $('maplayer').value = id; try { S.al.setBaseImageLayer(layer(id)); } catch { /* the map keeps what it shows */ } if (id === 'spherex') mapSliceSoon(); tellMapNote(); };
+  $('maplayer').value = TELS[S.tel].map; tellMapNote();
+  $('maplayer').onchange = e => S.setMap(e.target.value);
+  if (S.tel === 'spherex') mapSliceSoon();
   setInterval(tell, 1500);          // a twist with two fingers changes nothing the map reports: look again now and then
   tell();
 }
@@ -237,10 +290,10 @@ async function find(text) {
 
 // ------------------------------------------------------------------------------------------------------ the picture's description
 function newDoc(recipe, quality, frame, keep = {}) {
-  const r = recipeOf(recipe, quality);
-  return { v: 1, recipe, quality, frame, ...r, look: { ...r.look }, marks: { title: '', key: false, scale: false, compass: false, ...(keep.marks || {}) }, ...(keep.view ? { view: keep.view } : {}) };
+  const tel = keep.tel || S.tel, r = recipeOf(recipe, quality, tel);
+  return { v: 1, tel, recipe, quality, frame, ...r, look: { ...r.look }, marks: { title: '', key: false, scale: false, compass: false, ...(keep.marks || {}) }, ...(keep.view ? { view: keep.view } : {}) };
 }
-const baseOf = doc => (known(doc.recipe) ? recipeOf(doc.recipe, doc.quality) : null);
+const baseOf = doc => (known(doc.recipe) ? recipeOf(doc.recipe, doc.quality, doc.tel) : null);
 
 // ------------------------------------------------------------------------------------------------------ reading
 function busy(on, say = '', sub = '', frac = 0) {
@@ -268,7 +321,7 @@ async function readFor(doc, why = '') {
  * is fetched for it.
  */
 async function heal() {
-  if (!SET.heal) return;
+  if (!SET.heal || (S.doc.tel || 'spherex') !== 'spherex') return;          // neighbouring wavelengths: SPHEREx's 102 only
   const gave = new Map();          // layer -> gap before its last addition
   for (let round = 0; round < 2; round++) {
     const p = await ask({ t: 'render', doc: S.doc, target: 'small' }); if (p.missing) return;
@@ -287,9 +340,9 @@ async function heal() {
   }
 }
 async function getPicture() {
-  const f = frameFromMap(); if (!f || f.W * f.H > maxPx() || S.busy) return;
+  const f = frameFromMap(); if (!f || blocked(f) || S.busy) return;
   if (!worker && !startWorker()) { $('framesays').textContent = T.noWorker; return; }
-  const want = S.fromLink?.rest ? { layers: S.fromLink.rest.layers } : recipeOf(S.recipe, S.quality), bytes = cost(f).bytesPerPlane * uniquePlanes(want).length;
+  const want = S.fromLink?.rest ? { layers: S.fromLink.rest.layers } : recipeOf(S.recipe, S.quality), bytes = cost(f, S.tel).bytesPerPlane * uniquePlanes(want).length;
   if (Prefs.mustAsk(SET, bytes) && !await Prefs.askFirst(T, fill, bytes)) return;
   S.frame = f; S.pic = null; S.working = true; S.have = new Set();
   const link = S.fromLink; S.fromLink = null; $('linkopens').hidden = true;
@@ -299,7 +352,7 @@ async function getPicture() {
   window.scrollTo({ top: 0 }); $('side').scrollTop = 0;
   const cv = $('pic'); cv.width = f.W; cv.height = f.H; cv.getContext('2d').fillRect(0, 0, f.W, f.H); layMarks();
   busy(true, T.working);
-  S.opened = await ask({ t: 'open', frame: S.doc.frame, previewMax: SET.preview });
+  S.opened = await ask({ t: 'open', frame: S.doc.frame, tel: S.doc.tel, previewMax: SET.preview });
   retry = readNeeded;
   build(); note([]);
   count(`read-${S.recipe}`, `Read: ${S.recipe}`);
@@ -364,7 +417,10 @@ function notesFor(p) {
   const list = [];
   // one note for all the layers that lack data: the largest share, and the wavelengths it is about
   const gapped = p.layers.filter(i => i.gaps >= 0.005).map(i => [i.gaps, S.doc.layers.find(x => x.id === i.id)]).filter(g => g[1]);
-  if (gapped.length) { const most = Math.max(...gapped.map(g => g[0])); list.push({ text: fill(T.gapNote, { p: num(most * 100, most < 0.1 ? 1 : 0), um: gapped.map(g => layerName(g[1], T, lang, true)).join(', ') }), warn: true }); }
+  const tel = S.doc.tel || 'spherex';
+  if (gapped.length) { const most = Math.max(...gapped.map(g => g[0])); list.push({ text: fill(T[tel === 'spherex' ? 'gapNote' : 'gapNote_hips'], { p: num(most * 100, most < 0.1 ? 1 : 0), um: gapped.map(g => layerName(g[1], T, lang, true)).join(', ') }), warn: true }); }
+  // WISE's 12 and 22 µm maps are tiles of its atlas laid side by side, each with its own background: the seams show
+  if (tel === 'wise' && S.doc.layers.some(L => L.on && L.src.kind === 'band' && L.src.planes.some(z => z >= 202))) list.push({ text: T.seamNote });
   const lines = p.layers.filter(i => S.doc.layers.find(x => x.id === i.id)?.src.kind === 'line');
   if (lines.length && lines.every(i => i.floor)) list.push({ text: T.emptyNote });
   else if (lines.length) list.push({ text: T.stripeNote });
@@ -419,7 +475,7 @@ function travel(dir) {
 
 // ------------------------------------------------------------------------------------------------ compare
 // Held down: the picture as it first came (its kind's own settings), with the same crop; let go: as it is now.
-const compareDoc = () => { const d = S.doc; return known(d.recipe) ? newDoc(d.recipe, d.quality, d.frame, { marks: d.marks, view: d.view }) : d; };
+const compareDoc = () => { const d = S.doc; return known(d.recipe) ? newDoc(d.recipe, d.quality, d.frame, { marks: d.marks, view: d.view, tel: d.tel }) : d; };
 function comparing(on) {
   if (!S.doc || S.crop || !!S.comparing === on) return;
   S.comparing = on; $('cmpbtn').classList.toggle('on', on); render();
@@ -619,6 +675,8 @@ const tintOf = um => { let i = 0; while (i < STOPS.length - 2 && um > STOPS[i + 
  *  the bar, each with × to take it away. Keys: ← → move, Enter or Space choose, Home and End.
  *  o: { done (instead of redrawing the panel), max (how many may be chosen), plain (no marks of what is downloaded), key } */
 function strip(host, L, o = {}) {
+  const tel = telOf((L.src.kind === 'line' ? L.src.on : L.src.planes)[0] ?? 0);
+  if (tel !== 'spherex') return bandRow(host, L, o, tel);
   const isLine = L.src.kind === 'line', onSet = new Set(isLine ? L.src.on : L.src.planes), offSet = new Set(isLine ? L.src.off.map(x => x[0]) : []);
   const N = WAVES.length, uid = `s${Math.random().toString(36).slice(2, 8)}`, fkey = o.key || L.id || 'layer', sorted = s => [...s].sort((a, b) => a - b);
   const wrap = document.createElement('div'); wrap.className = 'strip spec';
@@ -706,6 +764,22 @@ function strip(host, L, o = {}) {
   const hint = document.createElement('p'); hint.className = 'pickhint'; hint.textContent = isLine ? T.pickLine : T.pick; host.append(hint);
   if (S.focusStrip?.key === fkey) { const z = S.focusStrip.z; S.focusStrip = null; requestAnimationFrame(() => { try { bar.focus({ preventScroll: true }); } catch { bar.focus(); } point(z); }); }
 }
+/** WISE's four bands (DSS's one) as buttons to press: on, off; a layer keeps at least one. */
+function bandRow(host, L, o, tel) {
+  const on = new Set(L.src.planes), row = document.createElement('div'); row.className = 'bands';
+  for (const z of bandsOf(tel)) {
+    const b = bandOf(z), btn = document.createElement('button'), dot = document.createElement('i');
+    btn.type = 'button'; btn.setAttribute('aria-pressed', String(on.has(z))); dot.style.background = tintOf(Math.min(5, b.um));
+    btn.append(dot, `${T['band_' + b.key] || b.key} · ${sayUm(z)} µm`);
+    btn.onclick = () => {
+      if (on.has(z)) { if (on.size < 2) return; on.delete(z); } else if (!o.max || on.size < o.max) on.add(z); else return;
+      L.src = { kind: 'band', planes: [...on].sort((x, y) => x - y) };
+      if (o.done) o.done(); else changed(true);
+    };
+    row.append(btn);
+  }
+  host.append(row);
+}
 function buildLayers() {
   const host = $('layers'), d = S.doc; host.innerHTML = '';
   d.layers.forEach((L, i) => {
@@ -722,7 +796,7 @@ function buildLayers() {
       // where each slider starts: the recipe's own layer, or what a layer added by hand starts with
       const b0 = baseOf(d)?.layers.find(x => x.id === L.id) || (L.src.kind === 'line' ? { lo: 50, loS: 6, hi: 99.8, k: 8, smooth: 0.6, gain: 1 } : { lo: 50, loS: 0, hi: 99.8, k: 8, smooth: 0, gain: 1 });
       const cv = document.createElement('canvas'); cv.className = 'hist'; cv.id = 'hist'; cv.width = 360; cv.height = 56; body.append(cv);
-      chooser(body, T.from, [['band', T.band], ['line', T.line]], () => L.src.kind, v => {
+      if (telOf((L.src.kind === 'line' ? L.src.on : L.src.planes)[0] ?? 0) === 'spherex') chooser(body, T.from, [['band', T.band], ['line', T.line]], () => L.src.kind, v => {
         if (v === L.src.kind) return;
         if (v === 'line') { const z = L.src.planes[Math.floor(L.src.planes.length / 2)]; L.src = lineSrc([z], [Math.max(0, z - 2), Math.min(WAVES.length - 1, z + 2)].filter(k => !BLANK.has(k) && k !== z)); Object.assign(L, { lo: 50, loS: 6, hi: 99.8, hiS: 120, smooth: 0.6 }); }
         else { L.src = { kind: 'band', planes: [...L.src.on] }; Object.assign(L, { loS: 0, hiS: 0, smooth: 0 }); delete L.clean; }
@@ -811,10 +885,12 @@ const mbOf = bytes => `${num(bytes / 1e6, bytes < 1e7 ? 1 : 0)} ${lang === 'fr' 
  *  wavelengths read for this picture and the very files (27 Nov 2026: "are you sure these are SPHEREx pictures?"). */
 function tellSource() {
   if (!S.doc) return;
-  const zs = uniquePlanes(S.doc), tiles = S.opened?.tileIds || [];
-  $('srcline').textContent = fill(T.srcLine, { list: zs.map(z => num(WAVES[z], 2)).join(' · ') });
-  $('srcsum').textContent = fill(T.srcFiles, { n: tiles.length });
-  $('srcfiles').innerHTML = tiles.map(t => `<li><a href="${SOURCES[0]}/Norder5/Dir${Math.floor(t / 10000) * 10000}/Npix${t}_cube.fits" target="_blank" rel="noopener">Npix${t}_cube.fits</a></li>`).join('');
+  const tel = S.doc.tel || 'spherex', zs = uniquePlanes(S.doc), tiles = S.opened?.tileIds || [], order = S.opened?.order ?? 5;
+  $('srcline').textContent = fill(T['srcLine_' + tel] || T.srcLine, { list: zs.map(sayUm).join(' · ') });
+  const files = tel === 'spherex' ? tiles.map(t => [`${SOURCES[0]}/Norder5/Dir${Math.floor(t / 10000) * 10000}/Npix${t}_cube.fits`, `Npix${t}_cube.fits`])
+    : zs.filter(z => bandOf(z)).flatMap(z => tiles.map(t => [tileUrl(bandOf(z), order, t), `${bandOf(z).key} · Norder${order}/Npix${t}.fits`]));
+  $('srcsum').textContent = fill(T.srcFiles, { n: files.length });
+  $('srcfiles').innerHTML = files.map(([u, name]) => `<li><a href="${u}" target="_blank" rel="noopener">${name}</a></li>`).join('');
   $('srcbox').hidden = !zs.length;
 }
 function buildOut() {
@@ -861,7 +937,8 @@ function buildOut() {
 function build() {
   if (!S.doc) return;
   $('basicbox').hidden = S.mode !== 'basic'; $('probox').hidden = S.mode !== 'pro';
-  marks('kind2', 'r', S.doc.recipe); marks('quality2', 'q', S.doc.quality); $('quality2').hidden = S.doc.recipe === 'own';
+  buildKinds(); marks('kind2', 'r', S.doc.recipe); marks('quality2', 'q', S.doc.quality); $('quality2').hidden = S.doc.recipe === 'own' || (S.doc.tel || 'spherex') !== 'spherex';
+  $('addline').hidden = (S.doc.tel || 'spherex') !== 'spherex';          // lines of gas and dust: SPHEREx's colours only
   const f = S.doc.frame; $('openmap').href = `./?ra=${f.ra.toFixed(5)}&dec=${f.dec.toFixed(5)}&fov=${Math.max(f.w, f.h).toFixed(2)}&lang=${lang}`;
   if (S.mode === 'basic') buildBasic(); else buildPro();
   buildOut(); tellSource();
@@ -875,7 +952,7 @@ function setMode(m) {
 function switchRecipe(recipe, quality) {
   if (!S.doc) return;
   S.recipe = recipe; S.quality = quality;
-  S.doc = newDoc(recipe, quality, S.doc.frame, { marks: S.doc.marks, view: recipeOf(recipe, quality).layout === S.doc.layout ? S.doc.view : null }); S.openLayer = null;
+  S.doc = newDoc(recipe, quality, S.doc.frame, { marks: S.doc.marks, tel: S.doc.tel, view: recipeOf(recipe, quality, S.doc.tel).layout === S.doc.layout ? S.doc.view : null }); S.openLayer = null;
   build(); render(); remember();
 }
 async function readNeeded() {
@@ -894,7 +971,14 @@ function settings() {
 
 // ------------------------------------------------------------------------------------------------------ taking it away
 const slug = () => (S.doc.marks.title || '').normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || `ra${S.doc.frame.ra.toFixed(2)}-dec${S.doc.frame.dec.toFixed(2)}`;
-const fileText = () => ({ Software: 'ChronosphereX picture studio (chronospherex.com)', Description: `${S.name ? `Processing: ${S.name}. ` : ''}Data: NASA SPHEREx all-sky cube, DR1. Made at chronospherex.com` });
+/** What each telescope's data is, said in a file (FITS HISTORY, PNG and TIFF descriptions). */
+const DATA_SAYS = {
+  spherex: 'Data: NASA SPHEREx all-sky cube, DR1 (NASA/JPL-Caltech, IPAC).',
+  wise: 'Data: AllWISE Atlas images (NASA/JPL-Caltech/UCLA), HiPS by CDS, read from IRSA.',
+  dss: 'Data: Digitized Sky Survey 2, red plates (STScI/NASA; Palomar/Caltech, UK Schmidt/AAO), HiPS by CDS, read from IRSA.',
+};
+const telNow = () => S.doc?.tel || 'spherex';
+const fileText = () => ({ Software: 'ChronosphereX picture studio (chronospherex.com)', Description: `${S.name ? `Processing: ${S.name}. ` : ''}${DATA_SAYS[telNow()]} Made at chronospherex.com` });
 async function makeFile() {
   const d = S.doc, base = `chronospherex-${slug()}`;
   if (S.format === 'json') return { blob: new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' }), name: `${base}.json` };
@@ -911,12 +995,12 @@ async function makeFile() {
       const plain = t => t.replace(/\s*·\s*/g, ' ').replace(/–/g, '-').replace(/µm/g, 'um').replace(/α/g, 'alpha').replace(/[^\x20-\x7e]/g, '').slice(0, 60);
       const cards = p.layers.map((l, i) => [`LAYER${i + 1}`, plain(layerName(d.layers.find(x => x.id === l.id), STR.en, 'en'))]);
       const arr = p.layers.map(l => cut(new Float32Array(l.data)));
-      return { blob: fits(arr.map(a => a.data), arr[0].W, arr[0].H, fr, { wcs, cards, notes: ['Layers as the studio combines them, background taken off, not stretched.', 'Saturated star cores and survey gaps are filled.'] }), name: `${base}-layers.fits` };
+      return { blob: fits(arr.map(a => a.data), arr[0].W, arr[0].H, fr, { wcs, cards, ...fitsOf(), notes: ['Layers as the studio combines them, background taken off, not stretched.', 'Saturated star cores and survey gaps are filled.'] }), name: `${base}-layers.fits` };
     }
     const p = await ask({ t: 'planes' });
-    const cards = p.planes.flatMap((pl, i) => [[`WAVE${i + 1}`, WAVES[pl.z], 'micron, plane ' + pl.z]]);
+    const cards = p.planes.flatMap((pl, i) => [[`WAVE${i + 1}`, bandOf(pl.z)?.um ?? WAVES[pl.z], bandOf(pl.z) ? 'micron, band ' + bandOf(pl.z).key : 'micron, plane ' + pl.z]]);
     const arr = p.planes.map(pl => cut(new Float32Array(pl.data)));
-    return { blob: fits(arr.map(a => a.data), arr[0].W, arr[0].H, fr, { wcs, cards, notes: ['Planes of the SPHEREx cube as read, resampled to this frame.', 'Saturated star cores are filled with the largest value around them;', 'pixels the survey has not covered are NaN.'] }), name: `${base}-wavelengths.fits` };
+    return { blob: fits(arr.map(a => a.data), arr[0].W, arr[0].H, fr, { wcs, cards, ...fitsOf(), notes: [telNow() === 'spherex' ? 'Planes of the SPHEREx cube as read, resampled to this frame.' : 'Bands as read from the HiPS tiles, resampled to this frame.', 'Saturated star cores are filled with the largest value around them;', 'pixels the survey has not covered are NaN.'] }), name: `${base}-wavelengths.fits` };
   }
   // an 8-bit picture: the full frame, brought to the size asked for, with the words drawn on it
   const p = await ask({ t: 'render', doc: d, target: 'full' }); if (p.missing) throw new Error('missing');
@@ -928,6 +1012,11 @@ async function makeFile() {
   marksOn(x, W, H, d, p);
   const type = S.format === 'png' ? 'image/png' : 'image/jpeg', blob = await new Promise(done => cv.toBlob(done, type, S.jpgQ));
   return { blob, name: `${base}.${S.format === 'png' ? 'png' : 'jpg'}`, W, H };
+}
+/** A FITS file's words about its telescope. */
+function fitsOf() {
+  const tel = telNow();
+  return { unit: TELS[tel].unit, telescope: TELS[tel].name, data: DATA_SAYS[tel], origin: tel === 'spherex' ? 'cut from the SPHEREx DR1 all-sky cube' : `cut from the ${TELS[tel].name} HiPS maps at IRSA` };
 }
 const outSay = t => { $('outsay').textContent = t; };
 function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); }
@@ -942,7 +1031,7 @@ async function take(how) {
     }
     const f = await makeFile(), file = new File([f.blob], f.name, { type: f.blob.type });
     if (how === 'share') {
-      const text = fill(T.shareText, { what: S.doc.marks.title || T.shareWhat });
+      const text = fill(T['shareText_' + telNow()] || T.shareText, { what: S.doc.marks.title || T.shareWhat });
       if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text }); outSay(''); count(`share-${S.format}`); S.took = (S.took || 0) + 1; return; }
       if (navigator.share) { await navigator.share({ text, url: `${location.origin}${location.pathname}?${toQuery(S.doc)}` }); outSay(''); count('share-link'); return; }
     }
@@ -955,6 +1044,8 @@ function wire() {
   $('mode').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
   $('shape').onclick = e => { const b = e.target.closest('button'); if (b) pickShape(b.dataset.s); };
   $('kind').onclick = e => { const b = e.target.closest('button'); if (b) pickRecipe(b.dataset.r); };
+  $('tel').onclick = e => { const b = e.target.closest('button'); if (b) { pickTel(b.dataset.t); count(`tel-${b.dataset.t}`); } };
+  $('res').onchange = e => { S.res = e.target.value === 'auto' ? 'auto' : +e.target.value; tellNow(); };
   $('quality').onclick = e => { const b = e.target.closest('button'); if (b) pickQuality(+b.dataset.q); };
   $('kind2').onclick = e => { const b = e.target.closest('button'); if (b) switchRecipe(b.dataset.r, S.quality); };
   $('quality2').onclick = e => { const b = e.target.closest('button'); if (b) switchRecipe(known(S.doc.recipe) ? S.doc.recipe : S.recipe, +b.dataset.q); };
@@ -966,8 +1057,8 @@ function wire() {
     showOnMap(p[1], p[2], p[3], S.turn === 'level' ? galacticUp(p[1], p[2]) : 0); pickRecipe(p[5]); S.placeTitle = T[p[0]];
   };
   $('find').onsubmit = e => { e.preventDefault(); $('q').blur(); find($('q').value); };
-  $('zin').onclick = () => { S.al?.setFoV(clamp(S.al.getFov()[0] / 1.5, 0.2, 120)); tell(); };
-  $('zout').onclick = () => { S.al?.setFoV(clamp(S.al.getFov()[0] * 1.5, 0.2, 120)); tell(); };
+  $('zin').onclick = () => { S.al?.setFoV(clamp(S.al.getFov()[0] / 1.5, 0.03, 120)); tell(); };
+  $('zout').onclick = () => { S.al?.setFoV(clamp(S.al.getFov()[0] * 1.5, 0.03, 120)); tell(); };
   $('get').onclick = () => { retry = getPicture; getPicture().catch(e => { busy(false); note([{ text: String(e.message || e), warn: true }]); }); };
   $('stop').onclick = () => { worker?.postMessage({ t: 'stop' }); };
   $('another').onclick = backToPlace;
@@ -977,7 +1068,7 @@ function wire() {
   $('setbtn').onclick = settings;
   $('guidebtn').onclick = () => (guide.on ? guide.stop() : guide.menu());
   for (const id of ['reset', 'reset2']) $(id).onclick = () => switchRecipe(known(S.doc.recipe) ? S.doc.recipe : S.recipe, S.doc.quality);
-  $('addband').onclick = () => { const id = 'x' + Date.now().toString(36); S.doc.layers.push({ id, src: { kind: 'band', planes: [35] }, color: [1, 1, 1], gain: 1, on: true, bg: 'level', bgPct: 20, lo: 50, loS: 0, hi: 99.8, hiS: 0, curve: 'asinh', k: 8, smooth: 0 }); S.doc.recipe = 'custom'; S.openLayer = id; changed(true); };
+  $('addband').onclick = () => { const id = 'x' + Date.now().toString(36); S.doc.layers.push({ id, src: { kind: 'band', planes: [telNow() === 'spherex' ? 35 : bandsOf(telNow())[0]] }, color: [1, 1, 1], gain: 1, on: true, bg: 'level', bgPct: 20, lo: 50, loS: 0, hi: 99.8, hiS: 0, curve: 'asinh', k: 8, smooth: 0 }); S.doc.recipe = 'custom'; S.openLayer = id; changed(true); };
   $('addline').onchange = e => {
     const l = LINES.find(x => x.id === e.target.value); e.target.value = ''; if (!l) return; const id = l.id + Date.now().toString(36);
     S.doc.layers.push({ id, src: lineSrc(l.on, l.off), color: [0.3, 0.8, 1], gain: 1, on: true, bg: 'level', bgPct: 20, lo: 50, loS: 6, hi: 99.8, hiS: 120, curve: 'asinh', k: 8, smooth: 0.6, feature: l.id }); S.doc.recipe = 'custom'; S.openLayer = id; changed(true);
@@ -994,7 +1085,8 @@ function wire() {
 }
 
 const guide = makeGuide({ S, $, T, lang, fill, narrow, frameFromMap: () => frameFromMap(), backToPlace: () => backToPlace(), setMode: m => setMode(m),
-  changed: r => changed(r), open: id => { S.openLayer = id; build(); hist(); }, useRecipe: r => { if (S.doc && S.doc.recipe !== r) switchRecipe(r, S.doc.quality || 1); } });
+  changed: r => changed(r), open: id => { S.openLayer = id; build(); hist(); }, useRecipe: r => { if (S.doc && S.doc.recipe !== r) switchRecipe(r, S.doc.quality || 1); },
+  useTel: t => { if (S.tel !== t) pickTel(t); } });
 words(); wire(); wireCrop(); wireFrameGrips(); setFull(false);
 for (const b of $('mode').children) b.setAttribute('aria-pressed', b.dataset.m === S.mode);
 document.body.dataset.mode = S.mode;
@@ -1005,13 +1097,18 @@ const from = asked || (last ? fromQuery('?' + last) : null);
 if (from) {
   const f = from.frame, w = f.w || (f.fov ? clamp(f.fov * 0.5, 1.5, 8) : 4), h = f.h || w;
   start = { ra: f.ra, dec: f.dec, w, rot: f.rot || 0 };
-  if (RECIPES[from.recipe]) S.recipe = from.recipe; S.quality = from.quality || 1;
-  if (from.recipe === 'own' && from.rest) { const zs = [...new Set(from.rest.layers.flatMap(L => (L.src.kind === 'band' ? L.src.planes : [])))].slice(0, OWN_MAX); if (zs.length) { S.own = zs.sort((a, b) => a - b); S.recipe = 'own'; } }
+  // the telescope: the link's own (none: SPHEREx, as every link made before 5 Dec 2026), or the one its kind belongs to
+  S.tel = TELS[from.tel] ? from.tel : TEL_IDS.find(t => t !== 'spherex' && kindsOf(t).includes(from.recipe)) || 'spherex';
+  if (RECIPES[from.recipe] && kindsOf(S.tel).includes(from.recipe)) S.recipe = from.recipe; else S.recipe = kindsOf(S.tel)[0]; S.quality = from.quality || 1;
+  if (from.recipe === 'own' && from.rest) { const zs = [...new Set(from.rest.layers.flatMap(L => (L.src.kind === 'band' ? L.src.planes : [])))].filter(z => isBand(S.tel, z)).slice(0, OWN_MAX); if (zs.length) { S.owns[S.tel] = zs.sort((a, b) => a - b); S.recipe = 'own'; } }
+  if (from.rest && !from.rest.layers.every(L => (L.src.kind === 'line' ? L.src.on : L.src.planes).every(z => isBand(S.tel, z)))) from.rest = null;          // layers of another telescope: the link's kind of picture instead
+  // a pixel size of its own (a wide frame): the step nearest to it
+  if (f.scale > 0) { const n = Math.round(Math.log2(f.scale / finest(S.tel))); if (n > 0 && n < scales(S.tel).length && Math.abs(scales(S.tel)[n] / f.scale - 1) < 0.02) S.res = n; }
   const a = w / h, near = SHAPES.reduce((best, s) => (Math.abs(Math.log(s[1] / a)) < Math.abs(Math.log(best[1] / a)) ? s : best));
   if (Math.abs(Math.log(near[1] / a)) < 0.012) S.shape = near[0]; else { S.shape = 'free'; S.ratio = clamp(a, 0.2, 5); }          // a frame typed in Pro keeps its own proportions
   if (Math.abs((f.rot || 0) - galacticUp(f.ra, f.dec)) < 0.6 && Math.abs(f.rot || 0) > 0.6) S.turn = 'level'; else if (Math.abs(f.rot || 0) > 0.6) S.turn = 'free';
   if (asked && asked.frame.w && (asked.rest || q0.get('r'))) S.fromLink = asked;
 }
-marks('shape', 's', S.shape); $('turn').value = S.turn; pickRecipe(S.recipe); pickQuality(S.quality);
+marks('shape', 's', S.shape); $('turn').value = S.turn; { const res = S.res; pickTel(S.tel); S.res = res; } pickRecipe(S.recipe); pickQuality(S.quality);
 initMap(start).then(() => { if (q0.has('guide')) guide.start(q0.get('guide') || 'apod'); else if (!S.fromLink) guide.offer(); }).catch(e => { $('findmsg').textContent = e?.noLibrary ? T.nomap : T.failed; });
 if (new URLSearchParams(location.search).has('debug')) window.__studio = { S, ask, frameFromMap, showOnMap, render, getPicture, take, makeFile, guide, SET };

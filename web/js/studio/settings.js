@@ -2,7 +2,7 @@
 // them (the settings themselves, and the question asked before a large download).
 const KEY = 'chrono-studio-set';
 export const ASK_STEPS = [50, 100, 200, 300, 500, 700, 1000, 0];          // MB; 0 = never ask
-export const MP_STEPS = [2.5, 4, 9, 16];                                  // million pixels
+export const MP_STEPS = [1, 2.5, 4, 9, 16];                               // million pixels: the largest picture; a wider frame gets larger pixels
 export const PREVIEWS = [['fast', 900], ['bal', 1300], ['sharp', 1800]];
 
 export function defaults(phone) { return { ask: 200, askMobile: true, maxMP: phone ? 2.5 : 9, preview: phone ? 900 : 1300, heal: true }; }

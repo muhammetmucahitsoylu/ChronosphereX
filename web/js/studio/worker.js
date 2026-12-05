@@ -1,6 +1,6 @@
 // The picture studio's worker: reads the wavelengths and works the pictures out, away from the page, so that the
 // page stays smooth while megabytes arrive and arrays are crunched. The page talks to it in small messages:
-//   open   { frame, previewMax }        a new frame; forgets the last one
+//   open   { frame, tel, previewMax }   a new frame (of SPHEREx, WISE or DSS); forgets the last one
 //   read   { planes }                   fetch these wavelengths (those not yet here); answers 'bytes', 'plane', 'read'
 //   stop                                give up the reading under way
 //   render { doc, target }              the picture as bytes for a canvas ('small' while editing, 'full' for export)
@@ -10,10 +10,11 @@
 // Every message carries an id that its answer repeats.
 import { makeFrame, makeMap, bytesPerPlane } from './geom.js';
 import { readFrame } from './cube.js';
+import { TELS, planOf } from './sources.js';
 import { Bench } from './render.js';
 import { toBytes, toWords } from './process.js';
 
-let frame = null, map = null, bench = null, stopper = null, line = Promise.resolve(), opened = 0;
+let frame = null, map = null, bench = null, stopper = null, line = Promise.resolve(), opened = 0, tel = 'spherex';
 const say = (m, move) => self.postMessage(m, move || []);
 
 async function read(m, mine) {
@@ -23,7 +24,7 @@ async function read(m, mine) {
   let last = 0;
   try {
     await readFrame(frame, want, {
-      map, signal: stopper.signal,
+      map, tel, signal: stopper.signal,
       onBytes: (got, all) => { const now = Date.now(); if (now - last > 120 || got === all) { last = now; say({ t: 'bytes', id: m.id, got, all }); } },
       onPlane: (z, values, done, total) => {
         if (mine !== opened) return;          // another frame was opened meanwhile
@@ -42,8 +43,10 @@ self.onmessage = e => {
   try {
     if (m.t === 'open') {
       stopper?.abort(); opened++;
-      frame = makeFrame(m.frame); map = makeMap(frame); bench = new Bench(frame.W, frame.H, m.previewMax || 1100);
-      return say({ t: 'opened', id: m.id, frame, tiles: map.tiles.length, tileIds: Array.from(map.tiles), bytesPerPlane: bytesPerPlane(map), w: bench.w, h: bench.h, f: bench.f });
+      tel = TELS[m.tel] ? m.tel : 'spherex'; frame = makeFrame(m.frame);
+      const plan = planOf(tel, frame.scale); map = makeMap(frame, 1, plan.order, plan.bin); bench = new Bench(frame.W, frame.H, m.previewMax || 1100);
+      const per = tel === 'spherex' ? bytesPerPlane(map) : map.tiles.length * TELS[tel].tileBytes;
+      return say({ t: 'opened', id: m.id, frame, tel, order: map.order, bin: map.bin, tiles: map.tiles.length, tileIds: Array.from(map.tiles), bytesPerPlane: per, w: bench.w, h: bench.h, f: bench.f });
     }
     if (!bench) return say({ t: 'error', id: m.id, message: 'no frame' });
     if (m.t === 'stop') { stopper?.abort(); return; }

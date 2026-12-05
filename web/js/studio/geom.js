@@ -1,9 +1,10 @@
-// The picture studio's geometry: which pixels of NASA's SPHEREx all-sky cube make up a frame of sky.
+// The picture studio's geometry: which pixels of a sky map make up a frame of sky.
 //
-// The cube is a HEALPix map (nested scheme) cut into tiles of 512 x 512 pixels at order 5, so its pixels are those
-// of order 14: 12.88 arcseconds each. A frame is a flat picture (tangent plane) centred on a place, north up unless
-// turned. For every pixel of the frame this module finds the four cube pixels around it and their weights; the same
-// table then serves every wavelength.
+// NASA's SPHEREx all-sky cube is a HEALPix map (nested scheme) cut into tiles of 512 x 512 pixels at order 5, so its
+// pixels are those of order 14: 12.88 arcseconds each. The other telescopes' maps (sources.js) are cut the same way at
+// every order from 1 up to their finest (WISE 8: 1.6″, DSS 9: 0.8″), so a wide frame can be read from coarse tiles.
+// A frame is a flat picture (tangent plane) centred on a place, north up unless turned. For every pixel of the frame
+// this module finds the four map pixels around it and their weights; the same table then serves every wavelength.
 //
 // Checked against the Python tools that made the pictures sent to APOD (astropy + astropy-healpix): spike/studio.
 
@@ -13,14 +14,17 @@ export const NATIVE = Math.sqrt(4 * Math.PI / (12 * NSIDE * NSIDE)) / D2R * 3600
 export const BLANK = new Set([50, 51]);                                                 // dichroic channels, empty in the cube
 export const WAVES = [0.753, 0.771, 0.790, 0.809, 0.828, 0.848, 0.868, 0.889, 0.910, 0.932, 0.955, 0.978, 1.001, 1.025, 1.050, 1.075, 1.102, 1.113, 1.139, 1.167, 1.195, 1.224, 1.254, 1.284, 1.315, 1.346, 1.378, 1.412, 1.446, 1.481, 1.517, 1.554, 1.592, 1.631, 1.656, 1.695, 1.735, 1.775, 1.818, 1.861, 1.905, 1.949, 1.995, 2.041, 2.089, 2.139, 2.189, 2.240, 2.292, 2.345, 2.399, 2.445, 2.506, 2.575, 2.646, 2.719, 2.794, 2.871, 2.951, 3.033, 3.118, 3.204, 3.293, 3.383, 3.476, 3.570, 3.667, 3.768, 3.833, 3.867, 3.901, 3.935, 3.970, 4.005, 4.040, 4.076, 4.112, 4.148, 4.184, 4.220, 4.257, 4.294, 4.331, 4.368, 4.405, 4.435, 4.467, 4.500, 4.533, 4.566, 4.600, 4.635, 4.669, 4.704, 4.739, 4.773, 4.808, 4.843, 4.879, 4.915, 4.951, 4.988];
 
-const SPREAD5 = new Int32Array(32);
-for (let v = 0; v < 32; v++) { let r = 0; for (let i = 0; i < 5; i++) r |= ((v >> i) & 1) << (2 * i); SPREAD5[v] = r; }
+/** Arcseconds a pixel in the tiles of a tile order (512 pixels a side): 12.88″ at order 5, twice as fine each order up. */
+export const pixelScale = order => NATIVE * 2 ** (5 - order);
+
+const SPREAD = new Int32Array(512);          // the bits of a number up to 511 spread out (abc -> 0a0b0c), for tile orders up to 9
+for (let v = 0; v < 512; v++) { let r = 0; for (let i = 0; i < 9; i++) r |= ((v >> i) & 1) << (2 * i); SPREAD[v] = r; }
 
 /**
  * A direction as a place on one of HEALPix's twelve base faces: [face, x, y], x and y running 0..NSIDE, the centre
  * of pixel (ix, iy) at (ix + 0.5, iy + 0.5). The same arithmetic as ang2pix, kept before the rounding.
  */
-export function faceXY(raDeg, decDeg, out = [0, 0, 0]) {
+export function faceXY(raDeg, decDeg, out = [0, 0, 0], NSIDE = 1 << ORDER) {
   const z = Math.sin(decDeg * D2R), za = Math.abs(z);
   const tt = (((raDeg / 90) % 4) + 4) % 4;
   if (za <= 2 / 3) {
@@ -39,9 +43,11 @@ export function faceXY(raDeg, decDeg, out = [0, 0, 0]) {
   return out;
 }
 
-/** The order-5 tile that holds pixel (ix, iy) of a face, and where the pixel sits in the tile's 512 x 512 array:
- *  row 511 - (ix mod 512), column iy mod 512 (the rule every one of 180 tiles' own headers gave). */
-const tileOf = (face, ix, iy) => face * 1024 + SPREAD5[ix >> 9] + 2 * SPREAD5[iy >> 9];
+/** The tile (of tile order k, its side tw = 2^b pixels) that holds pixel (ix, iy) of a face, and where the pixel sits
+ *  in the tile's array: row tw - 1 - (ix mod tw), column iy mod tw (the rule every one of 180 SPHEREx tiles' own
+ *  headers gave; the WISE and DSS tiles follow it too: the same tile of each map against SPHEREx's, stars on the same
+ *  places only for this layout, spike/studio/hipsrule.mjs). */
+const tileOf = (face, ix, iy, k, b) => face * 4 ** k + SPREAD[ix >> b] + 2 * SPREAD[iy >> b];
 
 /**
  * A frame: centre (degrees, ICRS), width and height on the sky (degrees), pixel size (arcsec), and the angle by
@@ -83,21 +89,24 @@ export function galacticUp(raDeg, decDeg) {
 }
 
 /**
- * The table that turns cube pixels into the frame. `step` > 1 samples every step-th pixel only (for a quick count
- * of what a frame will cost). Returns
- *   tiles: order-5 tile numbers the frame touches, ascending; a pixel's tile is told by its slot in this list
- *   addr:  for each frame pixel four addresses, slot * 262144 + place in the tile's array
+ * The table that turns map pixels into the frame. `step` > 1 samples every step-th pixel only (for a quick count
+ * of what a frame will cost). `order`: the tiles' order; `bin`: each tile read as blocks of 2^bin x 2^bin pixels
+ * averaged (a wide SPHEREx frame: the cube has tiles of order 5 only, and a block of its pixels is exactly one
+ * HEALPix pixel of a coarser order, so the same rule holds with tiles of 512 / 2^bin pixels a side). Returns
+ *   tiles: tile numbers the frame touches, ascending; a pixel's tile is told by its slot in this list
+ *   addr:  for each frame pixel four addresses, slot * tw^2 + place in the tile's array
  *   fx, fy: the weights along the face's two axes (0..1)
  *   rows:  per slot, the first and last array row that is needed (so only those are fetched)
+ *   tw:    the side of a tile's array (512 / 2^bin)
  */
-export function makeMap(f, step = 1) {
-  const W = Math.ceil(f.W / step), H = Math.ceil(f.H / step), N = W * H;
+export function makeMap(f, step = 1, order = 5, bin = 0) {
+  const tb = 9 - bin, tw = 1 << tb, mask = tw - 1, TP = tw * tw, NSIDE = 1 << (order + tb), W = Math.ceil(f.W / step), H = Math.ceil(f.H / step), N = W * H;
   const rawTile = new Int32Array(4 * N), rawIdx = new Int32Array(4 * N), fx = new Float32Array(N), fy = new Float32Array(N);
   const sky = [0, 0], q = [0, 0, 0], seen = new Map();
   let n = 0;
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++, n++) {
     pixToSky(f, Math.min(f.W - 1, i * step), Math.min(f.H - 1, j * step), sky);
-    faceXY(sky[0], sky[1], q);
+    faceXY(sky[0], sky[1], q, NSIDE);
     const face = q[0], u = q[1] - 0.5, v = q[2] - 0.5;
     let i0 = Math.floor(u), j0 = Math.floor(v), a = u - i0, b = v - j0;
     // at the rim of a base face the neighbour belongs to another face: the nearest pixel of this face stands in (a line one pixel wide)
@@ -107,30 +116,31 @@ export function makeMap(f, step = 1) {
     fx[n] = a; fy[n] = b;
     const k = 4 * n;
     for (let c = 0; c < 4; c++) {
-      const ix = c & 1 ? i1 : i0, iy = c & 2 ? j1 : j0, t = tileOf(face, ix, iy);
-      rawTile[k + c] = t; rawIdx[k + c] = (511 - (ix & 511)) * TILE + (iy & 511);
+      const ix = c & 1 ? i1 : i0, iy = c & 2 ? j1 : j0, t = tileOf(face, ix, iy, order, tb);
+      rawTile[k + c] = t; rawIdx[k + c] = (mask - (ix & mask)) * tw + (iy & mask);
       if (!seen.has(t)) seen.set(t, 0);
     }
   }
   const tiles = Int32Array.from([...seen.keys()].sort((x, y) => x - y)), slotOf = new Map();
   tiles.forEach((t, s) => slotOf.set(t, s));
-  const rows = new Int32Array(2 * tiles.length); for (let s = 0; s < tiles.length; s++) { rows[2 * s] = TILE; rows[2 * s + 1] = -1; }
+  const rows = new Int32Array(2 * tiles.length); for (let s = 0; s < tiles.length; s++) { rows[2 * s] = tw; rows[2 * s + 1] = -1; }
   const addr = rawTile;                                                    // rewritten in place: tile number -> address
   let lastT = -1, lastS = 0;
   for (let k = 0; k < 4 * N; k++) {
     const t = rawTile[k]; if (t !== lastT) { lastT = t; lastS = slotOf.get(t); }
-    const idx = rawIdx[k], row = idx >> 9;
+    const idx = rawIdx[k], row = idx >> tb;
     if (row < rows[2 * lastS]) rows[2 * lastS] = row; if (row > rows[2 * lastS + 1]) rows[2 * lastS + 1] = row;
-    addr[k] = lastS * TILE_PX + idx;
+    addr[k] = lastS * TP + idx;
   }
-  return { W, H, tiles, addr, fx, fy, rows };
+  return { W, H, tiles, addr, fx, fy, rows, order, bin, tw };
 }
 
-/** Bytes one wavelength of a frame takes to fetch, given the rows needed of each tile. */
+/** Bytes one wavelength of a SPHEREx frame takes to fetch, given the rows needed of each tile (each row of a tile
+ *  read in blocks stands for 2^bin rows of the cube). */
 export function bytesPerPlane(map) {
   let rows = 0;
   for (let s = 0; s < map.tiles.length; s++) rows += map.rows[2 * s + 1] - map.rows[2 * s] + 1;
-  return rows * TILE * 4;
+  return rows * (1 << (map.bin || 0)) * TILE * 4;
 }
 
 /**

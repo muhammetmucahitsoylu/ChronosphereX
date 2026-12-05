@@ -2,16 +2,25 @@
 // a scale bar and the directions of north and east. Drawn with the page's own faces on a canvas of any size, so the
 // same code serves the picture on screen and the file that is saved.
 import { direction } from './view.js';
-import { WAVES } from './geom.js';
+import { TELS, waveOf, bandOf } from './sources.js';
 
-export const CREDIT = 'NASA SPHEREx · chronospherex.com';
+/** The credit line: the telescope whose data made the picture, and where it was made. */
+export const creditOf = doc => `${(TELS[doc?.tel] || TELS.spherex).credit} · chronospherex.com`;
+export const CREDIT = creditOf(null);
 const SERIF = '"Instrument Serif", "Iowan Old Style", Georgia, serif', SANS = '"IBM Plex Sans", system-ui, "Segoe UI", sans-serif';
 
 const um = (v, T, n = 2) => v.toFixed(n).replace('.', T.dec);
-/** A layer said in words: "dust · 3.29–3.38 µm", "1.20 µm", "2.58–3.67 µm". `bare`: the wavelengths alone. */
+/** A layer said in words: "dust · 3.29–3.38 µm", "1.20 µm", "2.58–3.67 µm"; WISE's and DSS's by their bands'
+ *  names: "W1 · 3.4 µm", "W3 + W4 · 12–22 µm". `bare`: the wavelengths alone. */
 export function layerName(L, T, lang, bare = false) {
   if (!L) return '';
-  const zs = L.src.kind === 'line' ? L.src.on : L.src.planes, w = zs.map(z => WAVES[z]), lo = Math.min(...w), hi = Math.max(...w);
+  const zs = L.src.kind === 'line' ? L.src.on : L.src.planes;
+  if (bandOf(zs[0])) {
+    const bs = zs.map(bandOf).filter(Boolean).sort((a, b) => a.um - b.um), say = v => String(v).replace('.', T.dec);
+    const waves = bs.length > 1 ? `${say(bs[0].um)}–${say(bs[bs.length - 1].um)}` : say(bs[0].um);
+    return bare ? waves : `${bs.map(b => T['band_' + b.key] || b.key).join(' + ')} · ${waves} µm`;
+  }
+  const w = zs.map(waveOf), lo = Math.min(...w), hi = Math.max(...w);
   const waves = hi - lo < 0.005 ? `${um(lo, T)}` : `${um(lo, T)}–${um(hi, T)}`;
   if (bare) return waves;
   const word = T['k_' + L.id] || (L.feature && T['f_' + L.feature]) || '';
@@ -39,7 +48,7 @@ export function drawMarks(x, W, H, o) {
   if (panels) rects.forEach(r => { const L = on.find(q => q.id === r.id); if (L) text(`${layerName(L, T, lang, true)} µm`, r.x * k + pad, r.y * k + pad + unit * 1.5, unit * 1.7, { weight: 600, fill: '#fff' }); });
 
   // the credit line, bottom right of the whole picture
-  const credit = (name ? `${T.processing.replace('{name}', name)} · ` : '') + CREDIT, creditSize = fit(credit, unit * 1.05, W - 2 * pad);
+  const credit = (name ? `${T.processing.replace('{name}', name)} · ` : '') + creditOf(doc), creditSize = fit(credit, unit * 1.05, W - 2 * pad);
   text(credit, W - pad, H - pad, creditSize, { align: 'right', fill: 'rgba(205,202,196,.9)' });
   x.font = `400 ${Math.round(creditSize)}px ${SANS}`; const creditLeft = W - pad - x.measureText(credit).width;
 

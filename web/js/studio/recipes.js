@@ -6,6 +6,7 @@
 // hydrogen near 4.05 µm (https://spherex.caltech.edu/image/spherex20251218c-spherex-all-sky-map-2025-dust-and-gas).
 // The 'stars' picture uses the three wavelengths of NASA's "Stars and Galaxies" map: 0.83, 1.7 and 4.8 µm.
 import { planeNear, BLANK, WAVES } from './geom.js';
+import { telOf, isBand } from './sources.js';
 
 /** A feature minus its neighbours: the neighbours weighted so that together they stand at the feature's own
  *  wavelength (a straight line through them), which is what makes a plain star cancel out. */
@@ -64,14 +65,34 @@ export const RECIPES = {
     ],
     look: {},
   }),
+  // WISE in its four colours, the way the WISE team colours them: 3.4 µm blue, 4.6 µm cyan, 12 µm green, 22 µm red;
+  // stars come out blue-white, the warm dust of star-forming clouds green and red
+  wise: () => ({
+    layout: 'one', blend: 'add', balance: 'own',
+    layers: [
+      layer('W4', { kind: 'band', planes: [203] }, [1, 0.12, 0.05], { lo: 50, hi: 99.8, k: 8 }),
+      layer('W3', { kind: 'band', planes: [202] }, [0.35, 1, 0.12], { lo: 50, hi: 99.8, k: 8 }),
+      layer('W2', { kind: 'band', planes: [201] }, [0, 0.7, 1], { lo: 50, hi: 99.9, k: 10 }),
+      layer('W1', { kind: 'band', planes: [200] }, [0.15, 0.3, 1], { lo: 50, hi: 99.9, k: 10 }),
+    ],
+    look: { sat: 1.1 },
+  }),
+  // the Digitized Sky Survey's red plates: visible light, in black and white, as the photographic plates took it
+  dss: () => ({
+    layout: 'one', blend: 'add', balance: 'own',
+    layers: [layer('R', { kind: 'band', planes: [300] }, [1, 1, 1], { lo: 40, hi: 99.9, k: 6 })],
+    look: {},
+  }),
 };
 
 /** Pro, step one: a picture from wavelengths of one's own choosing. One layer for each, coloured along the spectrum the
  *  way infrared pictures are by habit (the shortest blue, the longest red, the ones between through green); the blend
  *  is the one of the 'stars' picture, which shares the colours out so that plain stars come out near white. */
 export const OWN_MAX = 8, OWN_START = [around(1.25)[0], around(2.2)[0], around(3.6)[0]];
+/** The bands Pro's own picture starts with, for each telescope (WISE: three of its four, its sharp ones and 12 µm). */
+export const OWN_FIRST = { spherex: OWN_START, wise: [200, 201, 202] };
 export function ownRecipe(planes) {
-  const zs = [...new Set(planes)].filter(z => z >= 0 && z < WAVES.length && !BLANK.has(z)).sort((a, b) => a - b).slice(0, OWN_MAX), n = zs.length;
+  const tel = telOf(planes[0] ?? 0), zs = [...new Set(planes)].filter(z => isBand(tel, z)).sort((a, b) => a - b).slice(0, OWN_MAX), n = zs.length;
   // t: 0 for the shortest wavelength chosen, 1 for the longest: blue, cyan, green, yellow, red
   const hue = t => { const h = (1 - t) * 4, x = +(1 - Math.abs(h % 2 - 1)).toFixed(3); return h < 1 ? [1, x, 0] : h < 2 ? [x, 1, 0] : h < 3 ? [0, 1, x] : [0, x, 1]; };
   const colour = i => (n === 1 ? [1, 1, 1] : n === 2 ? [[0, 0.6, 1], [1, 0.4, 0]][i] : hue(i / (n - 1)));

@@ -6,7 +6,7 @@
 //   line: some wavelengths minus what their neighbours predict there (a gas or dust feature alone)
 // then loses its background, is stretched between a black and a white point along a curve, and is given a colour.
 // The layers are added up; brightness, contrast, colour strength and sharpness are then set for the whole picture.
-import { WAVES } from './geom.js';
+import { waveOf } from './sources.js';
 
 // ---------------------------------------------------------------------------------------------------- small tools
 /** Values at the given percentiles (0..100), from a sample of the finite values. */
@@ -473,7 +473,7 @@ export function toWords(rgb, N, out = new Uint16Array(3 * N)) {
 
 /** How a layer is named by its light: "1.20 µm", "3.0–5.0 µm", "4.04 µm line". Numbers only: words come from the page. */
 export function wavesOf(src) {
-  const f = z => WAVES[z];
+  const f = waveOf;
   if (src.kind === 'line') return { line: src.on.map(f), lo: Math.min(...src.on.map(f)), hi: Math.max(...src.on.map(f)) };
   const w = src.planes.map(f); return { lo: Math.min(...w), hi: Math.max(...w) };
 }
