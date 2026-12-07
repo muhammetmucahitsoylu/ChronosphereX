@@ -1527,3 +1527,7 @@ body:not(.touring):not(.embed) #panel.simple .fullwrap { display: flex; flex-dir
 @media (min-width: 901px) and (min-height: 501px), (min-width: 1101px) {          /* a desk, not a large phone held sideways (which keeps its two columns) */
   body:not(.touring):not(.embed) .app.simplecard { --panelw: clamp(420px, 34vw, 560px); }          /* wider since 28 Nov 2026: the timelapse is the first thing and should be big */
 }
+/* A link that asked for the sky (?point=1: a card's code, "Tonight", the star of a year) on an iPhone, which waits for a
+   press: the note names "Point at the sky", so the opening shows that button, first, upright or on its side, until the
+   phone is held up (js/app.js). Elsewhere a phone's opening leaves it to the menu and the map's corner. */
+body.pointwait #pointbtn2 { display: inline-flex !important; align-items: center; order: -1; }

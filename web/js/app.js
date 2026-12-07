@@ -4470,6 +4470,7 @@ async function pointStart() {
   if (tourIdx >= 0) tourEnd();
   if ($('app').dataset.panel === 'open') closePanel();
   $('welcome').hidden = true;
+  document.body.classList.remove('pointwait');
   document.body.classList.add('pointing');
   for (const id of ['pointbtn', 'pointbtn2']) $(id).setAttribute('aria-pressed', 'true');
   note(pointSaid = T('point.on'), 8000);
@@ -5182,7 +5183,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lookpa
     // at the sky" and looks then. Android's browsers send it at once (they have the same question now, and say no
     // without a press, but send the compass all the same), so there the phone is followed straight away.
     const apple = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if (apple) { findLater = what || ''; note(what ? T('find.press', { name: what }) : T('point.press'), 12000); }
+    // The note names the button to press: on a phone the opening does not show it otherwise (the map's corner button is
+    // under the opening, and has no words), so it shows there, first, until the phone is held up (style.css, pointwait).
+    if (apple) { findLater = what || ''; document.body.classList.add('pointwait'); note(what ? T('find.press', { name: what }) : T('point.press'), 12000); }
     else if (what) findInSky(what); else pointStart();
   }
   if (PAGE_FILES[location.hash.slice(1)]) openSheet(location.hash.slice(1));
