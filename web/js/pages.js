@@ -9,7 +9,6 @@ import { lang } from './lang.js';
 export const TEAM = {
   name: 'The Bright Nobles',
   members: [{ name: 'Muhammet Mücahit Soylu' }, { name: 'Serdar Aydın' }, { name: 'Furkan Küpeli' }],
-  repo: 'https://github.com/muhammetmucahitsoylu/chronosphere',
   instagram: 'https://www.instagram.com/chronospherex_official/',
 };
 
@@ -164,7 +163,7 @@ const ENGLISH = {
       <li><b>Encyclopedia cards:</b> Wikipedia, shown with a link to the article.</li>
     </ul>
     <h2>The code</h2>
-    <p>The code can be read on GitHub: <a href="${TEAM.repo}" target="_blank" rel="noopener">${TEAM.repo.replace('https://', '')}</a>. All rights reserved: it may not be copied, reused or published elsewhere without the team’s permission.</p>
+    <p>All rights to the site’s code are reserved: it may not be copied, reused or published elsewhere without the team’s permission.</p>
     <p>New pictures and short films are on Instagram: <a href="${TEAM.instagram}" target="_blank" rel="noopener">@chronospherex_official</a>.</p>
     <h2>Visit counts</h2>
     <p>We count visits with <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a> so that we know how many people come and from which sites. It sets no cookies and keeps no IP addresses; we see only totals: pages, the sites visitors came from, browsers and countries. If your ad blocker stops it, that is fine.</p>

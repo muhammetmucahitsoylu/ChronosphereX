@@ -136,7 +136,7 @@ export default {
       <li><b>Karty encyklopedyczne:</b> Wikipedia, pokazywane z odnośnikiem do artykułu.</li>
     </ul>
     <h2>Kod</h2>
-    <p>Kod można przeczytać na GitHubie: <a href="${TEAM.repo}" target="_blank" rel="noopener">${TEAM.repo.replace('https://', '')}</a>. Wszelkie prawa zastrzeżone: bez zgody zespołu nie wolno go kopiować, wykorzystywać ani publikować gdzie indziej.</p>
+    <p>Wszelkie prawa do kodu strony zastrzeżone: bez zgody zespołu nie wolno go kopiować, wykorzystywać ani publikować gdzie indziej.</p>
     <p>Nowe obrazy i krótkie filmy są na Instagramie: <a href="${TEAM.instagram}" target="_blank" rel="noopener">@chronospherex_official</a>.</p>
     <h2>Liczba odwiedzin</h2>
     <p>Odwiedziny liczymy za pomocą <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>, żeby wiedzieć, ile osób przychodzi i z jakich stron. Nie używa plików cookie i nie przechowuje adresów IP; widzimy tylko sumy: odwiedzane strony, strony, z których ktoś przyszedł, przeglądarki i kraje. Jeśli twój bloker reklam go zatrzyma, nic się nie stanie.</p>

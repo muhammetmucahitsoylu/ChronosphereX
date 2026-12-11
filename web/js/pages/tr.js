@@ -136,7 +136,7 @@ export default {
       <li><b>Ansiklopedi kartları:</b> Vikipedi; maddeye bağlantıyla birlikte gösterilir.</li>
     </ul>
     <h2>Kod</h2>
-    <p>Kodu GitHub’da okuyabilirsiniz: <a href="${TEAM.repo}" target="_blank" rel="noopener">${TEAM.repo.replace('https://', '')}</a>. Tüm hakları saklıdır: ekibin izni olmadan kopyalanamaz, başka yerde kullanılamaz ya da yayınlanamaz.</p>
+    <p>Sitenin kodunun tüm hakları saklıdır: ekibin izni olmadan kopyalanamaz, başka yerde kullanılamaz ya da yayınlanamaz.</p>
     <p>Yeni görüntüler ve kısa filmler Instagram’da: <a href="${TEAM.instagram}" target="_blank" rel="noopener">@chronospherex_official</a>.</p>
     <h2>Ziyaret sayısı</h2>
     <p>Kaç kişinin geldiğini ve hangi sitelerden geldiğini bilmek için ziyaretleri <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a> ile sayıyoruz. Çerez kullanmaz, IP adresi saklamaz; biz yalnızca toplamları görürüz: sayfalar, ziyaretçilerin geldiği siteler, tarayıcılar ve ülkeler. Reklam engelleyiciniz bunu durdurursa sorun değil.</p>
