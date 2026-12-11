@@ -64,7 +64,20 @@ export const saysBody = text => { const t = String(text).trim(); return WORDS.te
 export async function ephemeris(name, mjd0, n, step = '1d', signal) {
   const q = new URLSearchParams({ '-name': name, '-type': '', '-ep': (mjd0 + 2400000.5).toFixed(5), '-nbd': String(n), '-step': step, '-tscale': 'UTC',
     '-observer': '500', '-theory': 'INPOP', '-teph': '1', '-tcoor': '1', '-rplane': '1', '-mime': 'json', '-output': '--jd' });
-  const r = await fetch(`${MIRIADE}?${q}`, { signal });
+  // Since about 10 Dec 2026 Miriade crashes in spells of a few seconds (HTTP 500, "Segmentation fault"; measured on
+  // 11 Dec: runs of 5 to 10 failures half a second apart, then answers again, whatever the question): a failure of the
+  // service or of the network is asked again after 1, 2, 4 and 8 seconds before giving up.
+  let r;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      r = await fetch(`${MIRIADE}?${q}`, { signal });
+      if (r.status < 500 || attempt >= 4) break;
+    } catch (e) { if (e.name === 'AbortError' || signal?.aborted || attempt >= 4) throw e; }
+    await new Promise((ok, no) => {
+      const t = setTimeout(ok, 1000 * 2 ** attempt);
+      signal?.addEventListener('abort', () => { clearTimeout(t); no(signal.reason ?? new DOMException('aborted', 'AbortError')); }, { once: true });
+    });
+  }
   if ([400, 404, 422].includes(r.status)) return null;
   if (!r.ok) throw new Error(`Miriade ${r.status}`);
   const js = await r.json(), sso = js.sso || {}, par = sso.parameters || {};
