@@ -601,6 +601,7 @@ export default {
   "{0} (magnitude {1}) should have crossed this field ({2}), and the search did not find it. A body that passes in front of a star at every stop is missed, and so is one that was fainter than the catalogue says.": "{0} ({1} kadir) bu alandan geçmiş olmalıydı ({2}), ama arama onu bulamadı. Her çekimde bir yıldızın önünden geçen cisim gözden kaçar; katalogdakinden daha sönük olan da.",
   "Follow it": "İzle",
   "The service that knows the orbits of asteroids and comets (Miriade, Paris Observatory) could not be reached just now.": "Asteroit ve kuyruklu yıldız yörüngelerini bilen hizmete (Miriade, Paris Gözlemevi) şu an ulaşılamadı.",
+  "The service that knows the orbits of asteroids and comets (Miriade, Paris Observatory) is not answering just now. Trying again for up to two minutes…": "Asteroit ve kuyruklu yıldız yörüngelerini bilen hizmet (Miriade, Paris Gözlemevi) şu an yanıt vermiyor. İki dakikaya kadar yeniden deneniyor…",
   "Looking through SPHEREx's exposures for {0}…": "SPHEREx pozlarında aranıyor: {0}…",
   "SPHEREx has not had {0} in view in the exposures published so far.": "{0}, şimdiye kadar yayımlanan SPHEREx pozlarının hiçbirinde görüş alanına girmedi.",
   "This planet never gets far enough from the Sun: SPHEREx looks at the sky roughly 70 to 110 degrees away from the Sun.": "Bu gezegen Güneş’ten hiçbir zaman yeterince uzaklaşmaz: SPHEREx gökyüzüne Güneş’ten yaklaşık 70–110 derece uzaktan bakar.",

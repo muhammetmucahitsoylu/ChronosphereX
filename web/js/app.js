@@ -2911,7 +2911,8 @@ async function startHunt(only = 0) {
   $('welcome').hidden = true;
   note(G`Asteroid hunt: picking a patch of sky that an asteroid crossed while SPHEREx was looking…`);
   let pick = null, reached = true;
-  try { pick = await Bodies.pickHunt(SURVEY0, surveyDays(), undefined, { tries: 10, only: only > 0 ? Math.floor(only) : 0 }); } catch (e) { console.error(e); reached = false; }
+  const slow = () => { if (tok === S.openTok) note(orbitsSlow()); };
+  try { pick = await Bodies.pickHunt(SURVEY0, surveyDays(), undefined, { tries: 10, only: only > 0 ? Math.floor(only) : 0, onWait: slow }); } catch (e) { console.error(e); reached = false; }
   if (tok !== S.openTok) return;
   if (!pick) { note(reached ? G`No field came up this time. Try once more: Menu, “Asteroid hunt”, then “Start a hunt”.` : orbitsDown(), 9000); return; }
   note(''); $('q').value = '';
@@ -3306,7 +3307,9 @@ async function search(text, called = '', mapFov = 0) {
   // the star, not asteroid 3633); a body is opened when no star is known by the name, or when the star catalogues
   // have not answered four seconds after the orbit service has.
   const tok = ++S.openTok, ask = new AbortController();
-  const body = outright ? Promise.resolve(null) : Bodies.lookup(text, SURVEY0, surveyDays(), ask.signal).catch(() => null);
+  let orbitsFailed = false;          // a name no star has and Miriade could not be asked: "could not be reached", not "not found"
+  const body = outright ? Promise.resolve(null) : Bodies.lookup(text, SURVEY0, surveyDays(), ask.signal, () => { if (tok === S.openTok) note(orbitsSlow()); })
+    .catch(e => { if (e.name !== 'AbortError') orbitsFailed = true; return null; });
   const star = resolveName(text).then(r => ({ r, reached: true }), () => ({ r: null, reached: false }));
   const first = await Promise.race([star, body.then(b => (b ? nap(4000).then(() => ({ slow: true })) : star))]);
   if (first.r) ask.abort();          // a star it is: the orbit service need not be asked any further
@@ -3316,7 +3319,7 @@ async function search(text, called = '', mapFov = 0) {
   const { r, reached } = first.slow ? await star : first;
   if (tok !== S.openTok) return;
   if (!r) {
-    note(reached ? T('note.notFound', { name: text }) : T('note.unreachable'), 8000);
+    note(!reached ? T('note.unreachable') : orbitsFailed ? orbitsDown() : T('note.notFound', { name: text }), 8000);
     return;
   }
   note('');
@@ -3331,6 +3334,7 @@ async function search(text, called = '', mapFov = 0) {
  * of that name is known, to true when the request has been dealt with (also when it could only be answered in words).
  */
 const orbitsDown = () => G`The service that knows the orbits of asteroids and comets (Miriade, Paris Observatory) could not be reached just now.`;
+const orbitsSlow = () => G`The service that knows the orbits of asteroids and comets (Miriade, Paris Observatory) is not answering just now. Trying again for up to two minutes…`;
 async function openBody(text, when = null, view = {}, known = null) {
   const led = followedNamed(text);          // an address written before the body became a showcase object, or a name written in full
   if (led) { openTarget(led); return true; }
@@ -3338,7 +3342,8 @@ async function openBody(text, when = null, view = {}, known = null) {
   say(T('note.lookingUpName', { name: Info.localName(text) }));
   let b, visits, fine, v, o, name;
   try {
-    b = known || await Bodies.lookup(text, SURVEY0, surveyDays());
+    const slow = () => say(orbitsSlow());
+    b = known || await Bodies.lookup(text, SURVEY0, surveyDays(), undefined, slow);
     if (!b) return false;
     o = { num: b.kind === 'asteroid' ? b.num : null, name: b.name, cls: b.kind === 'planet' ? 'planet' : b.kind === 'comet' ? 'comet' : b.cls };
     name = Info.bodyName(o);
@@ -3355,7 +3360,7 @@ async function openBody(text, when = null, view = {}, known = null) {
     v = (when && visits.find(x => when >= x.t0 - 1 && when <= x.t1 + 1)) || [...visits].sort((p, q) => q.inField - p.inField || q.t1 - p.t1)[0];
     // its path through that field hour by hour (a fast one: every twenty minutes), with its distance
     const quick = v.rate > 60;
-    fine = await Bodies.ephemeris(b.query, v.from - 0.75, Math.ceil((v.to - v.from + 1.5) * (quick ? 72 : 24)) + 1, quick ? '20m' : '1h');
+    fine = await Bodies.ephemeris(b.query, v.from - 0.75, Math.ceil((v.to - v.from + 1.5) * (quick ? 72 : 24)) + 1, quick ? '20m' : '1h', undefined, slow);
     if (!fine) throw new Error('no path');
   } catch (e) { console.error(e); say(orbitsDown(), 9000); return true; }
   if (tok !== S.openTok) return true;

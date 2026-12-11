@@ -14,6 +14,7 @@ import * as Archive from './archive.js';
 import { stopOf } from './movers.js';
 
 const MIRIADE = 'https://ssp.imcce.fr/webservices/miriade/api/ephemcc.php';
+const MIRIADE_WAITS = [1, 2, 3, ...Array(23).fill(5)];          // seconds between asks of a failing Miriade: 121 in all (see ephemeris)
 const D2R = Math.PI / 180, AU_KM = 149597870.7;
 const sex = s => { const m = String(s).trim().match(/^([+-]?)(\d+)[: ](\d+)[: ]([\d.]+)/); return m ? (m[1] === '-' ? -1 : 1) * (+m[2] + m[3] / 60 + m[4] / 3600) : NaN; };
 const east = (ra, from) => ((ra - from + 540) % 360) - 180;          // degrees of right ascension from one place to another, the short way round
@@ -61,20 +62,23 @@ export const saysBody = text => { const t = String(text).trim(); return WORDS.te
  * from the Sun, visual magnitude (NaN for a comet), degrees from the Sun, arcseconds an hour. Null when Miriade knows
  * no body of that name; throws when it cannot be reached.
  */
-export async function ephemeris(name, mjd0, n, step = '1d', signal) {
+export async function ephemeris(name, mjd0, n, step = '1d', signal, onWait) {
   const q = new URLSearchParams({ '-name': name, '-type': '', '-ep': (mjd0 + 2400000.5).toFixed(5), '-nbd': String(n), '-step': step, '-tscale': 'UTC',
     '-observer': '500', '-theory': 'INPOP', '-teph': '1', '-tcoor': '1', '-rplane': '1', '-mime': 'json', '-output': '--jd' });
-  // Since about 10 Dec 2026 Miriade crashes in spells of a few seconds (HTTP 500, "Segmentation fault"; measured on
-  // 11 Dec: runs of 5 to 10 failures half a second apart, then answers again, whatever the question): a failure of the
-  // service or of the network is asked again after 1, 2, 4 and 8 seconds before giving up.
+  // Since about 10 Dec 2026 Miriade crashes in spells (HTTP 500, "Segmentation fault", whatever the question; measured
+  // on 11 Dec, an ask every 2 to 3 s: spells of 3 to 83 s, between them 6 to 50 s of answers): a failure of the service
+  // or of the network is asked again, soon at first, then every 5 s, for up to two minutes. `onWait` hears of
+  // each wait, so the page can say that it is still trying.
   let r;
   for (let attempt = 0; ; attempt++) {
+    const last = attempt >= MIRIADE_WAITS.length;
     try {
       r = await fetch(`${MIRIADE}?${q}`, { signal });
-      if (r.status < 500 || attempt >= 4) break;
-    } catch (e) { if (e.name === 'AbortError' || signal?.aborted || attempt >= 4) throw e; }
+      if (r.status < 500 || last) break;
+    } catch (e) { if (e.name === 'AbortError' || signal?.aborted || last) throw e; }
+    onWait?.(attempt);
     await new Promise((ok, no) => {
-      const t = setTimeout(ok, 1000 * 2 ** attempt);
+      const t = setTimeout(ok, 1000 * MIRIADE_WAITS[attempt]);
       signal?.addEventListener('abort', () => { clearTimeout(t); no(signal.reason ?? new DOMException('aborted', 'AbortError')); }, { once: true });
     });
   }
@@ -94,10 +98,10 @@ export async function ephemeris(name, mjd0, n, step = '1d', signal) {
   return { num, name: String(sso.name || name).trim(), code, kind: String(sso.type || ''), cls: String(par.dynamical_class || ''), h: par.absolute_magnitude ?? null, query: name, rows };
 }
 /** Look a typed name up: the first of its readings that Miriade knows, day by day from `mjd0` on. */
-export async function lookup(text, mjd0, days, signal) {
+export async function lookup(text, mjd0, days, signal, onWait) {
   const plain = v => fold(v).toLowerCase().replace(/[^a-z0-9]/g, '');
   for (const { q, name } of namesFor(text)) {
-    const e = await ephemeris(q, mjd0, days, '1d', signal);
+    const e = await ephemeris(q, mjd0, days, '1d', signal, onWait);
     if (e && (!name || plain(e.name) === plain(name))) return e;
   }
   return null;
@@ -236,10 +240,10 @@ const galLat = (ra, dec) => 90 - sepDeg(ra, dec, NGP[0], NGP[1]);
  * Returns { body, visit, rows } or null when a handful of picks gave nothing; `tried` is called with each pick.
  * `only` names the asteroid instead of picking one (a link that repeats a hunt): its first fitting visit is taken.
  */
-export async function pickHunt(mjd0, days, signal, { rand = Math.random, tries = 6, tried = null, upTo = 3000, only = 0 } = {}) {
+export async function pickHunt(mjd0, days, signal, { rand = Math.random, tries = 6, tried = null, upTo = 3000, only = 0, onWait = null } = {}) {
   for (let k = 0; k < (only ? 1 : tries); k++) {
     const num = only || 1 + Math.floor(rand() * upTo);
-    const body = await ephemeris(`a:${num}`, mjd0, days, '1d', signal).catch(e => { if (e.name === 'AbortError') throw e; return null; });
+    const body = await ephemeris(`a:${num}`, mjd0, days, '1d', signal, onWait);          // a Miriade that stays down past its waits ends the hunt
     if (tried) tried(num, body);
     if (!body) continue;
     const good = (await visitsOf(body.rows, signal)).filter(v => v.v <= 16.5 && v.inField >= 3 && v.size === 10 && v.rate <= 45 && Math.abs(galLat(v.ra, v.dec)) >= 12);

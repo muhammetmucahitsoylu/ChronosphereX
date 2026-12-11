@@ -601,6 +601,7 @@ export default {
   "{0} (magnitude {1}) should have crossed this field ({2}), and the search did not find it. A body that passes in front of a star at every stop is missed, and so is one that was fainter than the catalogue says.": "{0} (magnitud {1}) debió de cruzar este campo ({2}) y la búsqueda no lo encontró. Un cuerpo que en cada toma pasa por delante de una estrella se escapa, y también uno que era más débil de lo que dice el catálogo.",
   "Follow it": "Seguirlo",
   "The service that knows the orbits of asteroids and comets (Miriade, Paris Observatory) could not be reached just now.": "No se pudo contactar ahora mismo con el servicio que conoce las órbitas de asteroides y cometas (Miriade, Observatorio de París).",
+  "The service that knows the orbits of asteroids and comets (Miriade, Paris Observatory) is not answering just now. Trying again for up to two minutes…": "El servicio que conoce las órbitas de asteroides y cometas (Miriade, Observatorio de París) no responde ahora mismo. Se sigue intentando durante dos minutos como máximo…",
   "Looking through SPHEREx's exposures for {0}…": "Buscando {0} en las exposiciones de SPHEREx…",
   "SPHEREx has not had {0} in view in the exposures published so far.": "En las exposiciones publicadas hasta ahora, SPHEREx no ha tenido a la vista {0}.",
   "This planet never gets far enough from the Sun: SPHEREx looks at the sky roughly 70 to 110 degrees away from the Sun.": "Este planeta nunca se aleja lo suficiente del Sol: SPHEREx mira el cielo a unos 70 a 110 grados del Sol.",
