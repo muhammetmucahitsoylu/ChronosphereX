@@ -23,7 +23,7 @@ const TEXT = {
     'search.go': 'Go',
     'nav.tour': 'Guided tour',
     'nav.language': 'Language',
-    'nav.privacy': 'Privacy', 'nav.app': 'Android app', 'app.title': 'The ChronosphereX app', 'app.go': 'Free on Google Play',
+    'nav.privacy': 'Privacy', 'nav.app': 'Android app', 'app.title': 'The ChronosphereX app', 'home.title': 'Add to Home Screen', 'home.go': 'Opens like an app', 'home.s1': 'Press Share', 'home.s1b': 'Not there? Press ••• first.', 'home.s2': 'Pick Add to Home Screen', 'home.s2b': 'It is further down the list.', 'home.s3': 'Press Add', 'home.s3b': 'Done: its icon is on your Home Screen.', 'app.go': 'Free on Google Play',
 
     'hero.eyebrow': 'NASA SPHEREx · 102 infrared colours · the whole sky, twice a year',
     'hero.title': 'The sky is not still.',
@@ -159,7 +159,7 @@ const TEXT = {
     'search.go': 'Git',
     'nav.tour': 'Rehberli tur',
     'nav.language': 'Dil',
-    'nav.privacy': 'Gizlilik', 'nav.app': 'Android uygulaması', 'app.title': 'ChronosphereX uygulaması', 'app.go': 'Google Play’de ücretsiz',
+    'nav.privacy': 'Gizlilik', 'nav.app': 'Android uygulaması', 'app.title': 'ChronosphereX uygulaması', 'home.title': 'Ana ekrana ekle', 'home.go': 'Uygulama gibi açılır', 'home.s1': 'Paylaş’a bas', 'home.s1b': 'Görünmüyorsa önce ••• düğmesine bas.', 'home.s2': 'Ana Ekrana Ekle’yi seç', 'home.s2b': 'Listede biraz aşağıda.', 'home.s3': 'Ekle’ye bas', 'home.s3b': 'Tamam: simgesi ana ekranında.', 'app.go': 'Google Play’de ücretsiz',
 
     'hero.eyebrow': 'NASA SPHEREx · 102 kızılötesi renk · tüm gökyüzü, yılda iki kez',
     'hero.title': 'Gökyüzü yerinde durmuyor.',
@@ -295,7 +295,7 @@ const TEXT = {
     'search.go': 'Los',
     'nav.tour': 'Geführte Tour',
     'nav.language': 'Sprache',
-    'nav.privacy': 'Datenschutz', 'nav.app': 'Android-App', 'app.title': 'Die App ChronosphereX', 'app.go': 'Kostenlos bei Google Play',
+    'nav.privacy': 'Datenschutz', 'nav.app': 'Android-App', 'app.title': 'Die App ChronosphereX', 'home.title': 'Zum Home-Bildschirm', 'home.go': 'Öffnet sich wie eine App', 'home.s1': 'Tippe auf „Teilen“', 'home.s1b': 'Nicht zu sehen? Zuerst auf ••• tippen.', 'home.s2': 'Wähle „Zum Home-Bildschirm“', 'home.s2b': 'Etwas weiter unten in der Liste.', 'home.s3': 'Tippe auf „Hinzufügen“', 'home.s3b': 'Fertig: Das Symbol liegt auf dem Home-Bildschirm.', 'app.go': 'Kostenlos bei Google Play',
 
     'hero.eyebrow': 'NASA SPHEREx · 102 Infrarotfarben · der ganze Himmel, zweimal im Jahr',
     'hero.title': 'Der Himmel steht nicht still.',
@@ -431,7 +431,7 @@ const TEXT = {
     'search.go': 'OK',
     'nav.tour': 'Visite guidée',
     'nav.language': 'Langue',
-    'nav.privacy': 'Confidentialité', 'nav.app': 'Appli Android', 'app.title': 'L’appli ChronosphereX', 'app.go': 'Gratuite sur Google Play',
+    'nav.privacy': 'Confidentialité', 'nav.app': 'Appli Android', 'app.title': 'L’appli ChronosphereX', 'home.title': 'Sur l’écran d’accueil', 'home.go': 'S’ouvre comme une appli', 'home.s1': 'Touchez « Partager »', 'home.s1b': 'Pas visible ? Touchez d’abord •••.', 'home.s2': 'Choisissez « Sur l’écran d’accueil »', 'home.s2b': 'Un peu plus bas dans la liste.', 'home.s3': 'Touchez « Ajouter »', 'home.s3b': 'C’est fait : l’icône est sur l’écran d’accueil.', 'app.go': 'Gratuite sur Google Play',
 
     'hero.eyebrow': 'NASA SPHEREx · 102 couleurs infrarouges · tout le ciel, deux fois par an',
     'hero.title': 'Le ciel ne tient pas en place.',
@@ -567,7 +567,7 @@ const TEXT = {
     'search.go': 'Szukaj',
     'nav.tour': 'Przewodnik',
     'nav.language': 'Język',
-    'nav.privacy': 'Prywatność', 'nav.app': 'Aplikacja na Androida', 'app.title': 'Aplikacja ChronosphereX', 'app.go': 'Za darmo w Google Play',
+    'nav.privacy': 'Prywatność', 'nav.app': 'Aplikacja na Androida', 'app.title': 'Aplikacja ChronosphereX', 'home.title': 'Na ekran początkowy', 'home.go': 'Otwiera się jak aplikacja', 'home.s1': 'Stuknij „Udostępnij”', 'home.s1b': 'Nie widać? Najpierw stuknij •••.', 'home.s2': 'Wybierz „Do ekranu początkowego”', 'home.s2b': 'Nieco niżej na liście.', 'home.s3': 'Stuknij „Dodaj”', 'home.s3b': 'Gotowe: ikona jest na ekranie początkowym.', 'app.go': 'Za darmo w Google Play',
 
     'hero.eyebrow': 'NASA SPHEREx · 102 barwy podczerwieni · całe niebo, dwa razy w roku',
     'hero.title': 'Niebo nie stoi w miejscu.',
@@ -702,7 +702,7 @@ const TEXT = {
     'search.go': 'Ir',
     'nav.tour': 'Visita guiada',
     'nav.language': 'Idioma',
-    'nav.privacy': 'Privacidad', 'nav.app': 'App para Android', 'app.title': 'La app ChronosphereX', 'app.go': 'Gratis en Google Play',
+    'nav.privacy': 'Privacidad', 'nav.app': 'App para Android', 'app.title': 'La app ChronosphereX', 'home.title': 'Añadir a pantalla de inicio', 'home.go': 'Se abre como una app', 'home.s1': 'Pulsa «Compartir»', 'home.s1b': '¿No aparece? Pulsa antes •••.', 'home.s2': 'Elige «Añadir a pantalla de inicio»', 'home.s2b': 'Un poco más abajo en la lista.', 'home.s3': 'Pulsa «Añadir»', 'home.s3b': 'Listo: el icono está en la pantalla de inicio.', 'app.go': 'Gratis en Google Play',
 
     'hero.eyebrow': 'NASA SPHEREx · 102 colores infrarrojos · todo el cielo, dos veces al año',
     'hero.title': 'El cielo no está quieto.',

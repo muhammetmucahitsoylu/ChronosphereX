@@ -28,7 +28,7 @@ button:disabled { opacity: .35; cursor: default; }
 .herobtns a.ghost { text-decoration: none; display: inline-flex; align-items: center; }
 #huntbtn { display: none; }          /* the asteroid hunt is a line of the menu since 27 Nov 2026, no longer a button of the opening */
 #starlink { display: none; }          /* a phone's opening has it; elsewhere it is a line of the menu */          /* the link to the game, among the buttons */
-html:not(.appline) .nav a.navapp { display: none !important; }          /* the Android app: not on an iPhone, not in the app itself (index.html, head) */
+html:not(.appline) .nav a.navapp, html:not(.homeline) .nav a.navhome { display: none !important; }          /* the Android app: not on an iPhone, not in the app itself (index.html, head) */
 .appcard { display: none; }          /* its card: Android phones held upright, further down */
 .navlinks a.navgame, .navlinks a.navsocial { display: none; }          /* the same link in the menu, for screens too short to hold another button */
 /* Safari draws its own light-coloured menu button unless told otherwise, so the arrow is drawn here. */
@@ -304,6 +304,12 @@ html.wait-words .hero, html.wait-words .nav, html.wait-words #search, html.wait-
 .lookpanel { position: fixed; z-index: 90; top: calc(var(--top) + var(--sat, 0px) + 8px); right: 12px; width: min(360px, calc(100vw - 24px)); max-height: calc(100vh - var(--top) - 24px); overflow: auto; overscroll-behavior: contain;
   display: grid; gap: 8px; padding: 14px 16px 16px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 16px; box-shadow: 0 18px 50px #000a; }
 .lookpanel[hidden] { display: none; }
+.homesteps { list-style: none; margin: 16px 0 6px; padding: 0; display: grid; gap: 10px; }
+.homesteps li { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
+.homesteps svg, .homesteps img { flex: none; width: 40px; height: 40px; border-radius: 9px; }
+.homesteps svg { padding: 5px; fill: none; stroke: var(--ember); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.homesteps b { display: block; font: 500 16px/1.3 var(--sans); color: var(--ink); }
+.homesteps small { display: block; margin-top: 2px; font: 13.5px/1.35 var(--sans); color: var(--ink-2); }
 .lookhead { display: flex; align-items: center; justify-content: space-between; }
 .lookhead h2 { margin: 0; font: 400 25px/1 var(--serif); }
 .lookx { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-2); background: none; color: var(--ink-2); font-size: 20px; line-height: 1; cursor: pointer; }
@@ -1172,13 +1178,13 @@ dl#meta dd { margin: 0; overflow-wrap: anywhere; font-family: var(--mono); font-
 }
 /* the app on Google Play, last on an Android phone's opening: its icon, one line, and a cross that puts it away for good */
 @media (max-width: 900px) and (orientation: portrait) {
-  .appoffer .appcard { order: 3; align-self: stretch; max-width: 520px; display: flex; align-items: center; margin-top: 10px; background: color-mix(in srgb, var(--surface, #121722) 95%, transparent); border: 1px solid var(--line-2); border-radius: 14px; }
-  .appcard a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 6px 0 6px 6px; text-decoration: none; }
+  .appoffer #appcard, .homeoffer #homecard { order: 3; align-self: stretch; max-width: 520px; display: flex; align-items: center; margin-top: 10px; background: color-mix(in srgb, var(--surface, #121722) 95%, transparent); border: 1px solid var(--line-2); border-radius: 14px; }
+  .appcard .appmain { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 6px 0 6px 6px; text-align: left; text-decoration: none; }
   .appcard img { flex: none; width: 44px; height: 44px; border-radius: 10px; }
   .appcard b { display: block; font: 500 15px/1.25 var(--sans); color: var(--ink); }
   .appgo { display: block; margin-top: 1px; font: 500 13.5px/1.3 var(--sans); color: var(--ember); }
   .appgo::after { content: " \2192"; }
-  .appcard button { flex: none; width: 46px; height: 46px; font-size: 22px; line-height: 1; color: var(--ink-2); }
+  .appcard .appx { flex: none; width: 46px; height: 46px; font-size: 22px; line-height: 1; color: var(--ink-2); }
 }
 /* a tall phone: room for the two cards one under the other, with their full words */
 @container stage (max-width: 600px) and (min-height: 740px) {
@@ -1191,8 +1197,8 @@ dl#meta dd { margin: 0; overflow-wrap: anywhere; font-family: var(--mono); font-
 @container stage (max-width: 600px) and (max-height: 620px) { .hero > .lede { display: none; } }
 @container stage (max-width: 600px) and (max-height: 540px) { .hero h1 { font-size: 32px; } }          /* the smallest phones: the title on one line also where it is long (French), so that it stays clear of the map chooser */
 @container stage (max-width: 600px) and (max-height: 470px) { .hero .heroshot, .hero .shots { display: none; } }
-@container stage (max-width: 600px) and (min-height: 541px) and (max-height: 615px) { .appoffer .hero > .startwith { display: none; } }          /* the app's card stands in its place until it is closed */
-@container stage (max-width: 600px) and (max-height: 540px) { .appoffer .hero .appcard { display: none; } }
+@container stage (max-width: 600px) and (min-height: 541px) and (max-height: 615px) { :is(.appoffer, .homeoffer) .hero > .startwith { display: none; } }          /* the app's card stands in its place until it is closed */
+@container stage (max-width: 600px) and (max-height: 540px) { .appoffer #appcard, .homeoffer #homecard { display: none; } }
 @container stage (max-width: 340px) { .startkind { display: none; } }          /* the narrowest phones: the name alone, on the label's line, so that a long title (German) stays clear of the map chooser */
 @media (max-width: 380px) {
   .heroshot img { width: 52px; }

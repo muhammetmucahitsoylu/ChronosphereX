@@ -4803,6 +4803,7 @@ const BACK = {
   sheet: { on: () => !$('sheetwrap').hidden, undo: () => closeSheet() },
   menu: { on: () => $('nav').classList.contains('open'), undo: () => closeMenu() },
   look: { on: () => !$('lookpanel').hidden, undo: () => closeSettings() },
+  home: { on: () => !$('homepanel').hidden, undo: () => { $('homepanel').hidden = true; } },
   search: { on: () => $('top').classList.contains('searching'), undo: () => { searchBox(false); $('q').blur(); } },
 };
 // backKeys: the layers above the ground, innermost last. backSteps: how many of them each history step undoes.
@@ -4850,7 +4851,7 @@ function backStart() {
   if (backOn || S.embed) return;
   backOn = true; backGround = backLayers().length;
   const watch = new MutationObserver(backSync);
-  for (const el of [$('welcome'), $('app'), document.body, $('sheetwrap'), $('nav'), $('top'), $('lookpanel')]) watch.observe(el, { attributes: true, attributeFilter: ['hidden', 'class', 'data-panel'] });
+  for (const el of [$('welcome'), $('app'), document.body, $('sheetwrap'), $('nav'), $('top'), $('lookpanel'), $('homepanel')]) watch.observe(el, { attributes: true, attributeFilter: ['hidden', 'class', 'data-panel'] });
 }
 // From the first touch on: what the page does by itself while it opens is the ground, not a step.
 if (matchMedia('(pointer: coarse)').matches || matchMedia('(display-mode: standalone)').matches) {
@@ -4881,6 +4882,14 @@ function seatOffline() {
   if (phone) $('navlinks').appendChild(keptEl); else keptEl.remove();
 }
 seatOffline(); window.addEventListener('resize', seatOffline);
+// an iPhone: how the site is put on the home screen, in three pictured steps; from its card and from the menu
+const homeShut = () => { $('homepanel').hidden = true; };
+const homeShow = () => { closeMenu?.(); closeSettings(); $('homepanel').hidden = false; $('homex').focus({ preventScroll: true }); };
+$('homego').onclick = homeShow; $('homex').onclick = homeShut;
+$('homelink').onclick = e => { e.preventDefault(); homeShow(); };
+$('homeclose').onclick = () => { document.documentElement.classList.remove('homeoffer'); try { localStorage.setItem('chrono-homecard', 'closed'); } catch { /* private mode */ } };
+document.addEventListener('pointerdown', e => { if (!$('homepanel').hidden && !e.target.closest('#homepanel, #homego')) homeShut(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') homeShut(); });
 // the Android app's card on a phone's opening: closed once, it stays away (its line in the menu remains)
 $('appclose').onclick = () => { document.documentElement.classList.remove('appoffer'); try { localStorage.setItem('chrono-appcard', 'closed'); } catch { /* private mode */ } };
 /** Sky-map tiles the guided tour shows: the wide views, the colour sweep and each of the five stops. */

@@ -10,8 +10,26 @@
 <script>
 // Where the Android app is offered: its card on the opening of an Android phone's browser (until it is closed), its line
 // in the menu everywhere but on an iPhone or iPad and in the app itself. Known before anything is drawn: nothing jumps.
+// An iPhone or iPad has no app to fetch: there a browser that can do it (not the window inside Instagram and the like)
+// offers "Add to Home Screen" the same way. Opened from the home screen the site has a memory of its own, apart from
+// Safari's, so the language picked there is not known: the first time it takes the phone's.
 (function () { var h = document.documentElement, u = navigator.userAgent;
-  if (window.ChronoApp || /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return;
+  if (window.ChronoApp) return;
+  if (/iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) {
+    try {
+      if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
+        if (!localStorage.getItem('chrono-lang')) {
+          var l = (navigator.languages || [navigator.language || 'en']).map(function (x) { return x.slice(0, 2).toLowerCase(); }).filter(function (x) { return /^(en|tr|de|fr|pl|es)$/.test(x); })[0];
+          if (l) localStorage.setItem('chrono-lang', l);
+        }
+        return;
+      }
+      if (!/(Version|CriOS|FxiOS|EdgiOS)\/.*Safari\//.test(u)) return;
+      h.classList.add('homeline');
+      if (!localStorage.getItem('chrono-homecard')) h.classList.add('homeoffer');
+    } catch (e) { /* private mode */ }
+    return;
+  }
   h.classList.add('appline');
   try { if (/Android/.test(u) && !localStorage.getItem('chrono-appcard')) h.classList.add('appoffer'); } catch (e) { /* private mode: no way to remember that it was closed, so it is not shown */ }
 })();
@@ -110,6 +128,7 @@ try { var L = new URLSearchParams(location.search).get('lang') || localStorage.g
         <a href="#glossary" id="navgloss" class="ic ic-howread" data-t="nav.glossary">Glossary</a>
         <a href="about.html" data-sheet="about" class="ic ic-info">About</a>
         <a class="ic ic-phone navsocial navapp" href="https://play.google.com/store/apps/details?id=com.chronospherex.app&amp;referrer=utm_source%3Dchronospherex.com%26utm_medium%3Dsite%26utm_campaign%3Dmenu" target="_blank" rel="noopener" data-t="nav.app">Android app</a>
+        <a class="ic ic-phone navsocial navhome" id="homelink" href="#" data-t="home.title">Add to Home Screen</a>
         <a class="ic ic-instagram navsocial" href="https://www.instagram.com/chronospherex_official/" target="_blank" rel="noopener">Instagram</a>
         <a class="ic ic-shield navsocial" href="privacy.html" data-t="nav.privacy">Privacy</a>
       </div>
@@ -186,8 +205,13 @@ try { var L = new URLSearchParams(location.search).get('lang') || localStorage.g
         </div>
         <!-- an Android phone's browser: the app on Google Play (html.appoffer, set in the head) -->
         <div class="appcard" id="appcard">
-          <a href="https://play.google.com/store/apps/details?id=com.chronospherex.app&amp;referrer=utm_source%3Dchronospherex.com%26utm_medium%3Dsite%26utm_campaign%3Dcard"><img src="icon-192.png" width="44" height="44" alt=""><span><b data-t="app.title">The ChronosphereX app</b> <span class="appgo" data-t="app.go">Free on Google Play</span></span></a>
-          <button type="button" id="appclose" aria-label="Close" data-t-label="set.close">×</button>
+          <a class="appmain" href="https://play.google.com/store/apps/details?id=com.chronospherex.app&amp;referrer=utm_source%3Dchronospherex.com%26utm_medium%3Dsite%26utm_campaign%3Dcard"><img src="icon-192.png" width="44" height="44" alt=""><span><b data-t="app.title">The ChronosphereX app</b> <span class="appgo" data-t="app.go">Free on Google Play</span></span></a>
+          <button type="button" class="appx" id="appclose" aria-label="Close" data-t-label="set.close">×</button>
+        </div>
+        <!-- an iPhone's or iPad's browser: the site on the home screen (html.homeoffer); a press shows how (#homepanel) -->
+        <div class="appcard" id="homecard">
+          <button type="button" class="appmain" id="homego" aria-haspopup="dialog"><img src="icon-192.png" width="44" height="44" alt=""><span><b data-t="home.title">Add to Home Screen</b> <span class="appgo" data-t="home.go">Opens like an app</span></span></button>
+          <button type="button" class="appx" id="homeclose" aria-label="Close" data-t-label="set.close">×</button>
         </div>
         <p class="offline" id="offline"></p>
       </div>
@@ -388,6 +412,16 @@ try { var L = new URLSearchParams(location.search).get('lang') || localStorage.g
   <h3 data-t="set.look">Colours</h3><div class="lookgrid" id="lookgrid"></div>
   <h3 data-t="set.map">Sky map</h3><div class="lookgrid" id="mapgrid"></div>
   <button type="button" class="nightset" id="nightset" aria-pressed="false"><svg viewBox="0 0 256 256" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M227.89,147.89A96,96,0,1,1,108.11,28.11,96.09,96.09,0,0,0,227.89,147.89Z" fill="#ff7b39" opacity="0.45"/><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg><span data-t="set.night">Night mode</span><i class="sw" aria-hidden="true"></i></button>
+</div>
+
+<!-- an iPhone: the site on the home screen, in three pictured steps (the names are the ones iOS itself uses) -->
+<div class="lookpanel" id="homepanel" role="dialog" aria-labelledby="hometitle" hidden>
+  <div class="lookhead"><h2 id="hometitle" data-t="home.title">Add to Home Screen</h2><button type="button" class="lookx" id="homex" aria-label="Close" data-t-label="set.close">×</button></div>
+  <ol class="homesteps">
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3M8.3 6.5 12 2.9l3.7 3.6M8 10H6.2A1.7 1.7 0 0 0 4.5 11.7v7.6A1.7 1.7 0 0 0 6.2 21h11.6a1.7 1.7 0 0 0 1.7-1.7v-7.6a1.7 1.7 0 0 0-1.7-1.7H16"/></svg><span><b data-t="home.s1">Press Share</b><small data-t="home.s1b">Not there? Press ••• first.</small></span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.6"/><path d="M12 8.4v7.2M8.4 12h7.2"/></svg><span><b data-t="home.s2">Pick Add to Home Screen</b><small data-t="home.s2b">It is further down the list.</small></span></li>
+    <li><img src="icon-192.png" width="40" height="40" alt=""><span><b data-t="home.s3">Press Add</b><small data-t="home.s3b">Done: its icon is on your Home Screen.</small></span></li>
+  </ol>
 </div>
 
 <div class="coach" id="coach" hidden role="region" aria-label="A walk through the panel" aria-live="polite">
