@@ -23,7 +23,7 @@ const TEXT = {
     'search.go': 'Go',
     'nav.tour': 'Guided tour',
     'nav.language': 'Language',
-    'nav.privacy': 'Privacy',
+    'nav.privacy': 'Privacy', 'nav.app': 'Android app', 'app.title': 'The ChronosphereX app', 'app.go': 'Free on Google Play',
 
     'hero.eyebrow': 'NASA SPHEREx · 102 infrared colours · the whole sky, twice a year',
     'hero.title': 'The sky is not still.',
@@ -159,7 +159,7 @@ const TEXT = {
     'search.go': 'Git',
     'nav.tour': 'Rehberli tur',
     'nav.language': 'Dil',
-    'nav.privacy': 'Gizlilik',
+    'nav.privacy': 'Gizlilik', 'nav.app': 'Android uygulaması', 'app.title': 'ChronosphereX uygulaması', 'app.go': 'Google Play’de ücretsiz',
 
     'hero.eyebrow': 'NASA SPHEREx · 102 kızılötesi renk · tüm gökyüzü, yılda iki kez',
     'hero.title': 'Gökyüzü yerinde durmuyor.',
@@ -295,7 +295,7 @@ const TEXT = {
     'search.go': 'Los',
     'nav.tour': 'Geführte Tour',
     'nav.language': 'Sprache',
-    'nav.privacy': 'Datenschutz',
+    'nav.privacy': 'Datenschutz', 'nav.app': 'Android-App', 'app.title': 'Die App ChronosphereX', 'app.go': 'Kostenlos bei Google Play',
 
     'hero.eyebrow': 'NASA SPHEREx · 102 Infrarotfarben · der ganze Himmel, zweimal im Jahr',
     'hero.title': 'Der Himmel steht nicht still.',
@@ -431,7 +431,7 @@ const TEXT = {
     'search.go': 'OK',
     'nav.tour': 'Visite guidée',
     'nav.language': 'Langue',
-    'nav.privacy': 'Confidentialité',
+    'nav.privacy': 'Confidentialité', 'nav.app': 'Appli Android', 'app.title': 'L’appli ChronosphereX', 'app.go': 'Gratuite sur Google Play',
 
     'hero.eyebrow': 'NASA SPHEREx · 102 couleurs infrarouges · tout le ciel, deux fois par an',
     'hero.title': 'Le ciel ne tient pas en place.',
@@ -567,7 +567,7 @@ const TEXT = {
     'search.go': 'Szukaj',
     'nav.tour': 'Przewodnik',
     'nav.language': 'Język',
-    'nav.privacy': 'Prywatność',
+    'nav.privacy': 'Prywatność', 'nav.app': 'Aplikacja na Androida', 'app.title': 'Aplikacja ChronosphereX', 'app.go': 'Za darmo w Google Play',
 
     'hero.eyebrow': 'NASA SPHEREx · 102 barwy podczerwieni · całe niebo, dwa razy w roku',
     'hero.title': 'Niebo nie stoi w miejscu.',
@@ -702,7 +702,7 @@ const TEXT = {
     'search.go': 'Ir',
     'nav.tour': 'Visita guiada',
     'nav.language': 'Idioma',
-    'nav.privacy': 'Privacidad',
+    'nav.privacy': 'Privacidad', 'nav.app': 'App para Android', 'app.title': 'La app ChronosphereX', 'app.go': 'Gratis en Google Play',
 
     'hero.eyebrow': 'NASA SPHEREx · 102 colores infrarrojos · todo el cielo, dos veces al año',
     'hero.title': 'El cielo no está quieto.',

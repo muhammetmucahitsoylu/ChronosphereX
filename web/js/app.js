@@ -4881,6 +4881,8 @@ function seatOffline() {
   if (phone) $('navlinks').appendChild(keptEl); else keptEl.remove();
 }
 seatOffline(); window.addEventListener('resize', seatOffline);
+// the Android app's card on a phone's opening: closed once, it stays away (its line in the menu remains)
+$('appclose').onclick = () => { document.documentElement.classList.remove('appoffer'); try { localStorage.setItem('chrono-appcard', 'closed'); } catch { /* private mode */ } };
 /** Sky-map tiles the guided tour shows: the wide views, the colour sweep and each of the five stops. */
 /** Size of the map, in pixels, during the tour: with no object open (wide) and with one open (open). */
 function tourSizes() {
