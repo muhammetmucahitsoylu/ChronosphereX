@@ -4,6 +4,7 @@
 import { propagate, epochNow } from './core.js';
 import { G, lang } from './lang.js';
 import { load as loadSkyNames } from './names.js';
+import { fold } from './topics.js';
 
 // Strasbourg first; its mirrors when it is down. Since 18 November 2026 Strasbourg's servers are off after a security
 // incident and the old Harvard address (simbad.harvard.edu) no longer answers; CDS names these two mirrors instead
@@ -361,6 +362,10 @@ let vizBase = null;
 async function vizier(source, ra, dec, radiusArcmin, cols, sortBy, max = 600, { text = [], extra = '' } = {}) {
   const query = `?-source=${encodeURIComponent(source)}&-c=${ra.toFixed(6)}${dec >= 0 ? '%2B' : ''}${dec.toFixed(6)}&-c.rm=${radiusArcmin.toFixed(2)}`
     + `&-out=${cols.join(',')}${extra}&-out.max=${max}&-sort=${sortBy}`;
+  return vizierRows(query, text);
+}
+/** The rows a VizieR query answers (`query` from "?" on), from CDS or its first mirror that answers. */
+async function vizierRows(query, text = []) {
   const order = vizBase ? [vizBase, ...VIZIER.filter(u => u !== vizBase)] : VIZIER;
   let last = new Error('VizieR unreachable');
   for (const base of order) {
@@ -417,6 +422,107 @@ export async function fieldStars(ra, dec, radiusArcmin) {
     + `WHERE CONTAINS(POINT('ICRS', b.ra, b.dec), CIRCLE('ICRS', ${ra.toFixed(6)}, ${dec.toFixed(6)}, ${(radiusArcmin / 60 + 0.05).toFixed(5)})) = 1 AND b.pmra IS NOT NULL`);
   return { cat: 'simbad', epoch: 2000.0, sources: rows.map(r => ({ id: r.main_id, ra: r.ra, dec: r.dec, pmra: r.pmra, pmdec: r.pmdec, plx: r.plx_value,
     g: r.G ?? r.V ?? (Math.hypot(r.pmra || 0, r.pmdec || 0) > 100 ? 10 : 17) })) };
+}
+
+// ---------------------------------------------------------------- names when the name resolvers cannot be reached
+// On 19 December 2026 Sesame (CDS) answered at neither of its addresses, and SIMBAD, the search's last resort, was down
+// too: whatever name was typed, the search said that it could not reach the catalogue. Then a name is looked up in what
+// the site holds itself: the brightest stars and the famous clusters, nebulae and galaxies of data/sky.json, and the
+// 2414 named stars of data/birthstars.json (Proxima Centauri, Kapteyn's Star, Tau Ceti, ...); and a catalogue number in
+// that catalogue, in VizieR: HIP, HD, Gaia DR3, NGC, IC and Messier (through the NGC 2000.0's names). A star's motion
+// and parallax come from Hipparcos or Gaia, so that a nearby star opens where it is today, not where it was in 2000.
+const nameKey = s => fold(s).replace(/ /g, '');          // "Barnard’s Star", "barnards star", "BARNARD'S STAR"
+let births = null;
+const loadBirths = () => (births ||= fetch('data/birthstars.json').then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+  .catch(e => { births = null; throw e; }));
+
+/** The search's answer for a place in the sky: { name, ra2000, dec2000, pmra, pmdec, plx, ra, dec } (ra, dec: today). */
+function answer(name, ra2000, dec2000, m) {
+  const r = { name, ra2000, dec2000, pmra: m?.pmra ?? null, pmdec: m?.pmdec ?? null, plx: m?.plx ?? null };
+  [r.ra, r.dec] = propagate({ ra: ra2000, dec: dec2000, pmra: r.pmra, pmdec: r.pmdec }, 2000, yearNow());
+  return r;
+}
+
+/** A star's proper motion, parallax and exact place in 2000: the Hipparcos star, or else the Gaia DR3 one, that was at
+ *  this place in 2000 (within `within`″) and is about as bright as `v` (Gaia's G of a red dwarf is up to two and a half
+ *  magnitudes below its V). The nearest such star, when there are several. */
+async function motionOf(ra2000, dec2000, v, within = 6) {
+  const was = (x, epoch, m) => {
+    const [ra, dec] = propagate(x, epoch, 2000), off = sep(ra2000, dec2000, ra, dec);
+    return off < within && (v == null || m == null || Math.abs(m - v) < 3) ? { ra, dec, off } : null;
+  };
+  const nearest = (list, get) => list.map(x => ({ x, at: get(x) })).filter(c => c.at).sort((a, b) => a.at.off - b.at.off)[0] || null;
+  // 3′ holds the fastest star in both: Barnard's moved 91″ from 1991.25 to 2000, and 166″ from 2000 to 2016
+  const [hip, gaia] = await Promise.all([
+    vizier('I/311/hip2', ra2000, dec2000, 3, HIP_COLS, 'Hpmag', 30).catch(() => []),
+    vizier('I/355/gaiadr3', ra2000, dec2000, 3, GAIA_COLS, 'Gmag', 40, { text: ['Source'], extra: v != null ? `&Gmag=%3C${(v + 1).toFixed(1)}` : '' }).catch(() => []),
+  ]);
+  const h = nearest(hip.filter(h => h.RArad != null && h.pmRA != null), h => was({ ra: h.RArad, dec: h.DErad, pmra: h.pmRA, pmdec: h.pmDE }, 1991.25, h.Hpmag));
+  if (h) return { pmra: h.x.pmRA, pmdec: h.x.pmDE, plx: h.x.Plx, ra2000: h.at.ra, dec2000: h.at.dec };
+  const g = nearest(gaia.filter(g => g.RA_ICRS != null && g.pmRA != null), g => was({ ra: g.RA_ICRS, dec: g.DE_ICRS, pmra: g.pmRA, pmdec: g.pmDE }, 2016.0, g.Gmag));
+  return g ? { pmra: g.x.pmRA, pmdec: g.x.pmDE, plx: g.x.Plx, ra2000: g.at.ra, dec2000: g.at.dec } : null;
+}
+/** A star from a list: its motion found, and its place from the catalogue that gave the motion when the list's is rough. */
+async function starHere(name, ra2000, dec2000, v, within = 6) {
+  const m = await motionOf(ra2000, dec2000, v, within).catch(() => null);
+  return within > 6 && m ? answer(name, m.ra2000, m.dec2000, m) : answer(name, ra2000, dec2000, m);
+}
+
+/**
+ * A star or an object by its name or catalogue number, without the name resolvers: null when it is not known here.
+ * Throws when a catalogue number was to be looked up and VizieR could not be reached.
+ */
+export async function byNameHere(text) {
+  const key = nameKey(text);
+  if (!key) return null;
+  const [sky, birth] = await Promise.all([loadSkyNames().catch(() => null), loadBirths().catch(() => null)]);
+  // the brightest stars: by their name, their Bayer name as SIMBAD writes it ("alf Ori") or written out ("Alpha Orionis")
+  for (const [name, ra, dec, v, id] of sky?.stars || []) {
+    if ([name, id, ...wikiTitles([`* ${id}`])].some(n => nameKey(n) === key)) return starHere(name, ra, dec, v);
+  }
+  for (const [name, ra, dec, , , v, , , also] of birth?.stars || []) {
+    if (nameKey(name) === key || (also && nameKey(also) === key)) return starHere(name, ra, dec, v);
+  }
+  // clusters, nebulae and galaxies: "M31 Andromeda" is found as "M31", "M 31" and "Andromeda"
+  for (const [name, ra, dec, , id] of sky?.deep || []) {
+    if ([name, id, name.replace(/^M\d+\s+/, '')].some(n => nameKey(n) === key)) return answer(name, ra, dec, null);
+  }
+  return byNumber(text.trim().replace(/\s+/g, ' '));
+}
+
+async function byNumber(t) {
+  const pad = (n, w) => String(+n).padStart(w);
+  let m = t.match(/^hip ?(\d{1,6})$/i);
+  if (m) {
+    const [h] = await vizierRows(`?-source=I/311/hip2&HIP=${+m[1]}&-out=${HIP_COLS.join(',')}`);
+    if (!h || h.RArad == null) return null;
+    const [ra, dec] = propagate({ ra: h.RArad, dec: h.DErad, pmra: h.pmRA, pmdec: h.pmDE }, 1991.25, 2000);
+    return answer(`HIP ${+m[1]}`, ra, dec, { pmra: h.pmRA, pmdec: h.pmDE, plx: h.Plx });
+  }
+  if ((m = t.match(/^gaia(?: ?dr3)? ?(\d{6,20})$/i))) {
+    const [g] = await vizierRows(`?-source=I/355/gaiadr3&Source=${m[1]}&-out=${GAIA_COLS.join(',')}`, ['Source']);
+    if (!g || g.RA_ICRS == null) return null;
+    const [ra, dec] = propagate({ ra: g.RA_ICRS, dec: g.DE_ICRS, pmra: g.pmRA, pmdec: g.pmDE }, 2016.0, 2000);
+    return answer(`Gaia DR3 ${m[1]}`, ra, dec, { pmra: g.pmRA, pmdec: g.pmDE, plx: g.Plx });
+  }
+  if ((m = t.match(/^hd ?(\d{1,6})$/i))) {
+    const [h] = await vizierRows(`?-source=III/135A&HD=${+m[1]}&-out=HD,_RAJ2000,_DEJ2000,Vmag`);
+    // the Henry Draper Catalogue's places are good to a minute of arc or so: the star is the Hipparcos or Gaia one there
+    return h && h._RAJ2000 != null ? starHere(`HD ${+m[1]}`, h._RAJ2000, h._DEJ2000, h.Vmag, 90) : null;
+  }
+  // The NGC 2000.0 (VII/118) writes its numbers right-aligned: "  224", "I 434", and Messier's as "M  31"
+  let ngc = null, name = null;
+  if ((m = t.match(/^(?:m|messier) ?(\d{1,3})$/i))) {
+    const [n] = await vizierRows(`?-source=VII/118/names&Object=${encodeURIComponent('M' + pad(m[1], 4))}&-out=Object,Name`, ['Object', 'Name']);
+    if (!n?.Name) return null;
+    ngc = n.Name; name = `M${+m[1]}`;
+  } else if ((m = t.match(/^(ngc|ic) ?(\d{1,4})$/i))) {
+    ngc = (m[1].toLowerCase() === 'ic' ? 'I ' : '') + m[2]; name = `${m[1].toUpperCase()} ${+m[2]}`;
+  }
+  if (!ngc) return null;
+  const ic = ngc.match(/^I ?(\d+)$/);
+  const [o] = await vizierRows(`?-source=VII/118/ngc2000&Name=${encodeURIComponent(ic ? 'I' + pad(ic[1], 4) : pad(ngc, 5))}&-out=Name,_RAJ2000,_DEJ2000`, ['Name']);
+  return o && o._RAJ2000 != null ? answer(name, o._RAJ2000, o._DEJ2000, null) : null;
 }
 
 // ------------------------------------------------------------ bodies of the solar system

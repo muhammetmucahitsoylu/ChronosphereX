@@ -3198,6 +3198,16 @@ function setStatus(text, frac) {
 }
 
 // ------------------------------------------------------------ search
+let sesameFailed = 0;          // when the name resolver last answered at neither address
+/** A name without the name resolvers (Info.byNameHere): also a topic's name in any of the six languages ("Kutup
+ *  Yıldızı" is Polaris, "Andromeda Galaksisi" a place in the sky). Throws when VizieR was needed and did not answer. */
+async function nameHere(name) {
+  const key = Topics.fold(name);
+  const it = key && Object.values(Topics.ITEMS).find(it => it.name && it.do && (it.do.name || it.do.sky)
+    && [...(typeof it.name === 'string' ? [it.name] : Object.values(it.name)), ...(it.words || [])].some(n => Topics.fold(n) === key));
+  if (it?.do.sky) return { name: Topics.say(it.name, Lang.lang), ra2000: it.do.sky[0], dec2000: it.do.sky[1], pmra: null, pmdec: null, plx: null, ra: it.do.sky[0], dec: it.do.sky[1] };
+  return Info.byNameHere(it?.do.name || name);
+}
 async function resolveName(name) {
   const parse = xml => {
     const num = (s, tag) => { const m = s.match(new RegExp(`<${tag}>\\s*([-+0-9.eE]+)`)); return m ? +m[1] : null; };
@@ -3214,6 +3224,10 @@ async function resolveName(name) {
   // one service in two places), so that a day on which Strasbourg does not answer costs nothing. Then SIMBAD
   // itself, which knows exact identifiers.
   let answered = false;                       // did any service answer at all?
+  // Sesame failed a moment ago: what the site holds is looked at first, so that a known name does not wait for it
+  let looked = false;
+  const here = () => { if (looked) return null; looked = true; return nameHere(name).catch(() => null); };
+  if (Date.now() - sesameFailed < 5 * 60000) { const v = await here(); if (v) return v; }
   const ask = async base => {
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
     try { const r = await fetch(base + encodeURIComponent(name), { signal: ctl.signal }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return parse(await r.text()); }
@@ -3221,9 +3235,10 @@ async function resolveName(name) {
   };
   try {
     const v = await Promise.any(['https://cds.unistra.fr/cgi-bin/nph-sesame/-oxp/SNV?', 'https://vizier.cfa.harvard.edu/viz-bin/nph-sesame/-oxp/SNV?'].map(ask));
-    answered = true;
+    answered = true; sesameFailed = 0;
     if (v) return v;
-  } catch { /* neither could be reached */ }
+  } catch { sesameFailed = Date.now(); /* neither could be reached */ }
+  { const v = await here(); if (v) return v; }
   if (API) {
     try { const r = await fetch(`${API}/api/resolve?q=${encodeURIComponent(name)}`); if (r.ok) return await r.json(); } catch { /* fall through */ }
   }
