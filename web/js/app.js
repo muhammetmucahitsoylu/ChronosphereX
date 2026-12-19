@@ -3713,7 +3713,7 @@ $('copylink').onclick = async () => {
 };
 $('savepng').onclick = () => {
   if (!S.seq.length) return exportNote(G`Nothing to save yet.`);
-  cv.toBlob(b => { if (b) { download(b, `chronosphere_${slugOf()}_D${S.det}_${S.mode}.png`); exportNote(G`Image saved.`); } }, 'image/png');
+  cv.toBlob(b => { if (b) { download(b, `chronospherex_${slugOf()}_D${S.det}_${S.mode}.png`); exportNote(G`Image saved.`); } }, 'image/png');
 };
 $('savecsv').onclick = () => {
   const pts = S.pts || [];
@@ -3731,7 +3731,7 @@ $('savecsv').onclick = () => {
     : own ? `${slugOf()}${path ? ', followed along its orbit' : S.sel?.follow ? ', following its catalogued motion' : ''}` : `a spot in the field of ${slugOf()}`;
   const pos = `# ChronosphereX: ${what}. RA ${sra.toFixed(6)} Dec ${sdec.toFixed(6)} (ICRS). SPHEREx level-2 exposures from NASA/IPAC IRSA.\n# ${location.href}\n`;
   const name = own ? slugOf() : `${sra.toFixed(5)}_${sdec >= 0 ? '+' : ''}${sdec.toFixed(5)}`;
-  download(new Blob([pos + head.join(',') + '\n' + rows.join('\n') + '\n'], { type: 'text/csv' }), `chronosphere_${name}_measurements.csv`);
+  download(new Blob([pos + head.join(',') + '\n' + rows.join('\n') + '\n'], { type: 'text/csv' }), `chronospherex_${name}_measurements.csv`);
   exportNote(G`${pts.length} measurements saved.`);
 };
 /**
@@ -3779,7 +3779,7 @@ async function saveReport() {
     'Places: centroids in exposures resampled to 3.1 arcsec pixels. Astrometry of each exposure by the SPHEREx pipeline, tied to Gaia DR3.',
     'pos1 to pos3: the spacecraft at mid-exposure, from the keywords X_SC, Y_SC, Z_SC of each exposure.',
     'Archival data: the Minor Planet Center asks to be contacted before such observations are submitted.']);
-  download(new Blob([text], { type: 'text/plain' }), `chronosphere_${(id.permID || id.provID || id.trkSub).replace(/[^A-Za-z0-9]+/g, '_')}_positions_ades.psv`);
+  download(new Blob([text], { type: 'text/plain' }), `chronospherex_${(id.permID || id.provID || id.trkSub).replace(/[^A-Za-z0-9]+/g, '_')}_positions_ades.psv`);
   showReportAsk(false);
   exportNote(G`${obs.length} positions saved, in the Minor Planet Center's format.`);
 }
@@ -3839,7 +3839,7 @@ $('savevideo').onclick = async () => {
   S.idx = 0; show(); filmFrame(name); rec.start();
   for (let k = 0; k < n; k++) { S.idx = k % S.seq.length; show(); await held(k === 0 ? hold + 700 : k === n - 1 ? hold + 1000 : hold); }
   rec.stop(); await finished; stream.getTracks().forEach(t => t.stop());
-  const ext = type.includes('mp4') ? 'mp4' : 'webm', file = new File(chunks, `chronosphere_${slugOf()}_D${S.det}_${S.mode}.${ext}`, { type: type.split(';')[0] });
+  const ext = type.includes('mp4') ? 'mp4' : 'webm', file = new File(chunks, `chronospherex_${slugOf()}_D${S.det}_${S.mode}.${ext}`, { type: type.split(';')[0] });
   // On a phone or tablet the film can go straight to another app: that needs a fresh press, so it is offered beside
   // saving it. On a computer it is saved at once, as before (some desktop browsers can share files too, but there a
   // file in the downloads folder is what is wanted).
