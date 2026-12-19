@@ -3,6 +3,7 @@
 
 import { propagate, epochNow } from './core.js';
 import { G, lang } from './lang.js';
+import { load as loadSkyNames } from './names.js';
 
 // Strasbourg first; its mirrors when it is down. Since 18 November 2026 Strasbourg's servers are off after a security
 // incident and the old Harvard address (simbad.harvard.edu) no longer answers; CDS names these two mirrors instead
@@ -72,8 +73,16 @@ const pointOf = (m, aim) => Math.min(aim, m == null ? 40 : Math.min(200, Math.ma
 const GLARE_MAX = 75;
 const glareOf = m => (m == null ? 0 : Math.min(GLARE_MAX, Math.max(0, 10 + (6 - m) * 6)));
 const reachOf = (m, aim, glare = false) => Math.max(pointOf(m, aim), glare ? glareOf(m) : 0);
-const magOf = c => c.mags.K ?? c.mags.J ?? c.mags.V ?? null;
+const magOf = c => c.mags.K ?? c.mags.J ?? c.mags.V ?? c.mags.Hp ?? c.mags.G ?? null;          // Hp and G: from the star catalogues (below)
 export const identify = (ra, dec, radiusArcsec = 12, aimArcsec = 0, glare = false) => identifyFull(ra, dec, radiusArcsec, aimArcsec, glare).then(x => x.best);
+
+// When SIMBAD cannot be reached at any of its addresses (19 December 2026: Strasbourg off for a month, both its mirrors
+// down at once), a tapped star is still found, in the star catalogues VizieR serves: Hipparcos for the brightest (Gaia
+// leaves out stars brighter than about the third magnitude, Betelgeuse among them) and Gaia DR3 for the rest. Their
+// names come from the list of bright stars the site holds (data/sky.json); a galaxy or a nebula is not found this way.
+// SIMBAD is given a head start, and is still asked every time, so that the site goes back to it once it answers again.
+const SIMBAD_HEAD = 6000, SIMBAD_DOWN = 5 * 60000;
+let simbadFailed = 0;          // when SIMBAD last failed at every address
 
 /**
  * Like identify, and also: `moved`, a star that catalogues list at this spot (where it was in
@@ -81,6 +90,21 @@ export const identify = (ra, dec, radiusArcsec = 12, aimArcsec = 0, glare = fals
  */
 export async function identifyFull(ra, dec, radiusArcsec = 12, aimArcsec = 0, glare = false) {
   const r = Math.max(radiusArcsec, 4), aim = Math.min(aimArcsec, 200);
+  const simbad = fromSimbad(ra, dec, r, aim, glare);
+  simbad.then(() => { simbadFailed = 0; }, () => { simbadFailed = Date.now(); });
+  // SIMBAD failed a moment ago: the star catalogues are asked at once, not after its head start
+  const head = Date.now() - simbadFailed < SIMBAD_DOWN ? 0 : SIMBAD_HEAD;
+  const first = await Promise.race([simbad.then(x => ({ x }), e => ({ e })), new Promise(res => setTimeout(res, head, null))]);
+  if (first?.x) return first.x;
+  // Nothing found in the star catalogues is no answer: SIMBAD might list a galaxy or a nebula there. So it is SIMBAD's
+  // answer, or its failure (the page then says that the catalogue could not be reached), not "nothing catalogued here".
+  const stars = fromStarCatalogues(ra, dec, r, aim, glare).then(x => (x.best || x.moved ? x : null));
+  if (first?.e) return stars.then(x => { if (!x) throw first.e; return x; }, () => { throw first.e; });
+  // SIMBAD is slow: whichever of the two answers first
+  return Promise.any([simbad, stars.then(x => x || simbad)]).catch(e => { throw e.errors[0]; });
+}
+
+async function fromSimbad(ra, dec, r, aim, glare) {
   const here = `POINT('ICRS', ${ra.toFixed(6)}, ${dec.toFixed(6)})`, away = `DISTANCE(POINT('ICRS', b.ra, b.dec), ${here})`;
   // The sky is crowded: a minute of arc around the centre of the Milky Way holds three thousand
   // catalogued objects. So the catalogue is asked for the nearest ones, and for the bright ones
@@ -96,15 +120,57 @@ export async function identifyFull(ra, dec, radiusArcsec = 12, aimArcsec = 0, gl
     ]).then(a => a.flat()) : [],
     adql(`SELECT TOP 40 ${COLS} ${FROM} WHERE ${cone(ra, dec, 0.13)} AND (b.pmra*b.pmra + b.pmdec*b.pmdec) > 40000`).catch(() => []),
   ]);
+  return choose([...near, ...bright, ...movers].filter(row => row.ra != null).map(row => shape(row, ra, dec)), ra, dec, r, aim, glare);
+}
+
+const GAIA_COLS = ['Source', 'RA_ICRS', 'DE_ICRS', 'pmRA', 'pmDE', 'Plx', 'e_Plx', 'Gmag', 'PGal', 'PQSO'];
+const HIP_COLS = ['HIP', 'RArad', 'DErad', 'pmRA', 'pmDE', 'Plx', 'e_Plx', 'Hpmag'];
+/** The same question asked of the star catalogues: Hipparcos (positions of 1991.25) and Gaia DR3 (of 2016.0). */
+async function fromStarCatalogues(ra, dec, r, aim, glare) {
+  const gaia = (radiusArcsec, sortBy, max, extra) => vizier('I/355/gaiadr3', ra, dec, radiusArcsec / 60, GAIA_COLS, sortBy, max, { text: ['Source'], extra });
+  const [near, hip, bright, movers, sky] = await Promise.all([
+    gaia(r + 6, '_r', 30, '&-out.add=_r'),
+    // Hipparcos is sparse (a star in a third of a square degree): all of it within 8′, which also holds its fastest movers
+    vizier('I/311/hip2', ra, dec, 8, HIP_COLS, 'Hpmag', 60).catch(() => []),
+    aim > 4 || glare ? gaia(Math.max(aim, glare ? GLARE_MAX : 0) + 6, 'Gmag', 60, '&Gmag=%3C13').catch(() => []) : [],
+    gaia(0.13 * 3600, 'Gmag', 40, '&PM=%3E200').catch(() => []),
+    loadSkyNames().catch(() => null),
+  ]);
+  const star = (id, x, epoch, mags, src) => {
+    const [ra2000, dec2000] = propagate({ ra: x.ra, dec: x.dec, pmra: x.pmra, pmdec: x.pmdec }, epoch, 2000);
+    const c = shape({ oid: null, main_id: id, otype: '*', description: 'Star', ra: ra2000, dec: dec2000, pmra: x.pmra, pmdec: x.pmdec,
+      plx_value: x.plx, plx_err: x.plxErr }, ra, dec);
+    c.mags = mags; c.src = src; c.wiki = [];
+    c.gloss = G`A star. The catalogue that describes objects could not be reached just now: its place, motion and distance here come from the ${src} star catalogue.`;
+    // one of the brightest stars, by its name: at its place, and about as bright (not a faint star beside it)
+    const named = sky?.stars?.find(s => Math.abs(s[3] - (mags.Hp ?? mags.G ?? 99)) < 2 && sep(ra2000, dec2000, s[1], s[2]) < 20);
+    if (named) { c.name = named[0]; c.mainId = `* ${named[4]}`; c.wiki = [named[0], ...wikiTitles([c.mainId])]; }
+    return c;
+  };
+  const hips = hip.filter(h => h.RArad != null).map(h => star(`HIP ${h.HIP}`, { ra: h.RArad, dec: h.DErad, pmra: h.pmRA, pmdec: h.pmDE, plx: h.Plx, plxErr: h.e_Plx }, 1991.25, { Hp: h.Hpmag }, 'Hipparcos'));
+  const gaias = [...near, ...bright, ...movers].filter(g => g.RA_ICRS != null)
+    .map(g => Object.assign(star(`Gaia DR3 ${g.Source}`, { ra: g.RA_ICRS, dec: g.DE_ICRS, pmra: g.pmRA, pmdec: g.pmDE, plx: g.Plx, plxErr: g.e_Plx }, 2016.0, { G: g.Gmag }, 'Gaia DR3'),
+      { notStar: g.PGal > 0.5 || g.PQSO > 0.5 }))          // Gaia's own guess from its colours: the heart of a galaxy (M87's), a quasar
+    .filter(g => !hips.some(h => sep(g.ra2000, g.dec2000, h.ra2000, h.dec2000) < 2));          // a Hipparcos star is listed once, under its Hipparcos number
+  const found = choose([...hips, ...gaias], ra, dec, r, aim, glare), b = found.best;
+  // Only what is surely a star is told. Not a point Gaia takes for a galaxy or a quasar, nor one in the middle of a famous
+  // galaxy, nebula or cluster (a quarter of its width, at most 2′), where SIMBAD would name that: in the middle of M31,
+  // Gaia lists only the points it resolves around the core. A Hipparcos star is a star wherever it is (the Trapezium).
+  if (b?.src === 'Gaia DR3' && (b.notStar || sky?.deep?.some(d => sep(ra, dec, d[1], d[2]) < Math.min(d[3] * 15, 120)))) return { best: null, moved: null };
+  return found;
+}
+
+/** Of the catalogued objects around a spot (each as `shape` gives it), the one meant, or the star that was here in 2000. */
+function choose(all, ra, dec, r, aim, glare) {
   // Planets and sub-components share their host's coordinates: prefer the host.
   const minor = c => /^(Pl|Pl\?|ev|err|reg|\?)$/.test(c.otype) ? 1 : 0;
   const seen = new Set(), cands = [], gone = [];
-  for (const row of [...near, ...bright, ...movers]) {
-    if (row.ra == null || seen.has(row.oid)) continue;
-    seen.add(row.oid);
-    const c = shape(row, ra, dec);
+  for (const c of all) {
+    const key = c.oid ?? c.mainId;
+    if (seen.has(key)) continue;
+    seen.add(key);
     if (c.dist <= Math.max(r, reachOf(magOf(c), aim, glare))) cands.push(c);
-    else if (c.dist > 15 && sep(ra, dec, row.ra, row.dec) <= r + 3 && Math.hypot(row.pmra || 0, row.pmdec || 0) >= 100) gone.push(c);
+    else if (c.dist > 15 && sep(ra, dec, c.ra2000, c.dec2000) <= r + 3 && Math.hypot(c.pmra || 0, c.pmdec || 0) >= 100) gone.push(c);
   }
   gone.sort((a, b) => minor(a) - minor(b) || Math.hypot(b.pmra, b.pmdec) - Math.hypot(a.pmra, a.pmdec) || (a.mags.K ?? 99) - (b.mags.K ?? 99));
   const moved = gone[0] || null;
@@ -289,10 +355,12 @@ export function gloss(otype, sptype = '') {
 const VIZIER = ['https://vizier.cds.unistra.fr/viz-bin/asu-tsv', 'https://vizier.cfa.harvard.edu/viz-bin/asu-tsv', 'https://vizier.idia.ac.za/viz-bin/asu-tsv'];
 let vizBase = null;
 
-/** Rows of a VizieR catalogue around a position, brightest first. Tries CDS, then its mirrors at Harvard and at IDIA. */
-async function vizier(source, ra, dec, radiusArcmin, cols, sortBy, max = 600) {
+/** Rows of a VizieR catalogue around a position, brightest first. Tries CDS, then its mirrors at Harvard and at IDIA.
+ *  `text`: columns kept as written (Gaia's source numbers have 19 digits, more than a number holds); `extra`: more of
+ *  the query, e.g. a condition on a column ("&Gmag=%3C13") or the distance from the centre ("&-out.add=_r"). */
+async function vizier(source, ra, dec, radiusArcmin, cols, sortBy, max = 600, { text = [], extra = '' } = {}) {
   const query = `?-source=${encodeURIComponent(source)}&-c=${ra.toFixed(6)}${dec >= 0 ? '%2B' : ''}${dec.toFixed(6)}&-c.rm=${radiusArcmin.toFixed(2)}`
-    + `&-out=${cols.join(',')}&-out.max=${max}&-sort=${sortBy}`;
+    + `&-out=${cols.join(',')}${extra}&-out.max=${max}&-sort=${sortBy}`;
   const order = vizBase ? [vizBase, ...VIZIER.filter(u => u !== vizBase)] : VIZIER;
   let last = new Error('VizieR unreachable');
   for (const base of order) {
@@ -307,7 +375,7 @@ async function vizier(source, ra, dec, radiusArcmin, cols, sortBy, max = 600) {
       const names = lines[bar - 2].split('\t').map(s => s.trim()), rows = [];
       for (let i = bar + 1; i < lines.length && lines[i].trim(); i++) {
         const v = lines[i].split('\t');
-        rows.push(Object.fromEntries(names.map((k, j) => [k, v[j] === undefined || v[j].trim() === '' ? null : +v[j]])));
+        rows.push(Object.fromEntries(names.map((k, j) => [k, v[j] === undefined || v[j].trim() === '' ? null : text.includes(k) ? v[j].trim() : +v[j]])));
       }
       return rows;
     } catch (e) { last = e; }

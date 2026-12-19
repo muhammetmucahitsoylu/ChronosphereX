@@ -4993,8 +4993,9 @@ async function keepLastObjects(list, say) {
       // page makes when the object is opened. The service worker keeps their answers.
       const found = await Info.identifyFull(o.ra, o.dec, 10, 6).catch(() => null);
       if (found?.best) {
-        const ids = await Info.aliases(found.best.oid);
-        const card = await Info.wikipedia(Info.wikiTitles([found.best.mainId, ...ids])).catch(() => null);
+        // found in the star catalogues while SIMBAD was down: its encyclopedia titles come with it
+        const titles = found.best.wiki || Info.wikiTitles([found.best.mainId, ...await Info.aliases(found.best.oid)]);
+        const card = await Info.wikipedia(titles).catch(() => null);
         if (card?.thumb) await isPhoto(card.thumb);          // loads the encyclopedia's picture, which keeps it
       }
       await Info.gaiaStars(o.ra, o.dec, TRY_SIZE * 0.75 + 0.5).catch(() => null);

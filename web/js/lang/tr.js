@@ -130,6 +130,7 @@ export default {
   "Nothing catalogued at this spot": "Bu noktada kataloglanmış bir şey yok",
   "{0} was at this spot in the year 2000, which is where catalogues still list it. It moves {1}″ a year and is now {2}′ away.": "{0} 2000 yılında bu noktadaydı; kataloglar onu hâlâ burada gösteriyor. Yılda {1}″ hareket ediyor ve şimdi {2}′ uzakta.",
   "The catalogue that names objects could not be reached just now, so this spot is not identified.": "Nesnelere ad veren kataloğa şu an ulaşılamadı; bu yüzden bu nokta tanımlanamadı.",
+  "A star. The catalogue that describes objects could not be reached just now: its place, motion and distance here come from the {0} star catalogue.": "Bir yıldız. Nesneleri tanıtan kataloğa şu an ulaşılamadı; buradaki konumu, hareketi ve uzaklığı {0} yıldız kataloğundan.",
   "No catalogue lists an object exactly here. SPHEREx still has images of this patch: what do you see?": "Hiçbir katalog tam burada bir nesne göstermiyor. SPHEREx’in yine de bu bölgenin görüntüleri var: siz ne görüyorsunuz?",
   "Position today": "Bugünkü konum",
   "Position": "Konum",

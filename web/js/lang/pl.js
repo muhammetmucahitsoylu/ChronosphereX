@@ -130,6 +130,7 @@ export default {
   "Nothing catalogued at this spot": "W tym miejscu nic nie skatalogowano",
   "{0} was at this spot in the year 2000, which is where catalogues still list it. It moves {1}″ a year and is now {2}′ away.": "{0} w roku 2000 znajdowała się w tym miejscu i tam wciąż podają ją katalogi. Porusza się o {1}″ na rok i jest teraz {2}′ stąd.",
   "The catalogue that names objects could not be reached just now, so this spot is not identified.": "Katalog nazywający obiekty jest teraz nieosiągalny, dlatego to miejsce nie zostało zidentyfikowane.",
+  "A star. The catalogue that describes objects could not be reached just now: its place, motion and distance here come from the {0} star catalogue.": "Gwiazda. Katalog opisujący obiekty jest teraz nieosiągalny: jej położenie, ruch i odległość pochodzą tu z katalogu gwiazd {0}.",
   "No catalogue lists an object exactly here. SPHEREx still has images of this patch: what do you see?": "Żaden katalog nie podaje obiektu dokładnie tutaj. SPHEREx ma jednak obrazy tego fragmentu: co widzisz?",
   "Position today": "Pozycja dzisiaj",
   "Position": "Pozycja",
