@@ -1,6 +1,6 @@
 // The map library, Aladin Lite (CDS, GPL-3.0), from the package CDS publishes on npm, at a fixed version. It is not part
 // of this site's own files, which are not under the GPL (see sky.js). Each address below gives the same file, byte for
-// byte (checked against the npm package itself on 5 December 2026: 2,390,678 bytes, SHA-256 bed9c8ef1d1e8350…).
+// byte (checked against the npm package itself on 21 December 2026: 2,622,096 bytes, SHA-256 b09213ee2e2a5f1a…).
 //
 // Until that day the page imported it from jsDelivr alone, at the top of its code: a network that refused jsDelivr
 // stopped the whole page, not only the map (measured: none of the page's code ran, so search, the buttons and the
@@ -8,9 +8,9 @@
 // Fastly-only name, for a network that blocks the first name; esm.sh's untouched copy (?raw), another company.
 // unpkg.com is left out: from Turkey its connection is reset. CDS's own address was down that week.
 export const ALADIN = [
-  'https://cdn.jsdelivr.net/npm/aladin-lite@3.8.2/dist/aladin.js',
-  'https://fastly.jsdelivr.net/npm/aladin-lite@3.8.2/dist/aladin.js',
-  'https://esm.sh/aladin-lite@3.8.2/dist/aladin.js?raw',
+  'https://cdn.jsdelivr.net/npm/aladin-lite@3.9.5/dist/aladin.js',
+  'https://fastly.jsdelivr.net/npm/aladin-lite@3.9.5/dist/aladin.js',
+  'https://esm.sh/aladin-lite@3.9.5/dist/aladin.js?raw',
 ];
 
 let asked = null;
@@ -36,4 +36,18 @@ export function loadAladin({ patience = 15000, limit = 60000 } = {}) {
   });
   asked.catch(() => { asked = null; });          // a later call (a retry) asks again
   return asked;
+}
+
+/**
+ * A map whose box changes size keeps its width in degrees, which this site is written for. Aladin Lite up to 3.8 did so;
+ * 3.9 keeps the scale of the picture instead, so a map narrowed by the object panel would zoom in by as much.
+ */
+export function keepWidth(al) {
+  const v = al.view;
+  if (!v?.wasm?.resize) return;          // another build of the library: leave its own behaviour
+  v.debounceResize = () => {
+    const wide = al.getFov()[0];
+    v.wasm.resize(v.width, v.height);
+    v.setFoV(wide);
+  };
 }

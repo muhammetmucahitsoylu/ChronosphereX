@@ -2,10 +2,10 @@
 
 // Aladin Lite (CDS, GPL-3.0) is loaded from the package CDS publishes on npm, at a fixed version, from the first of
 // several addresses that answers (aladin.js): it is not part of this site's own files, which are not under the GPL.
-// jsDelivr's copy is byte for byte the one this site carried in web/vendor until 22 November 2026 (only the last line
-// ending differed). The service worker keeps it for offline use like the site's own files. It is asked for when the
+// Version 3.8.2 until 21 December 2026: it drew the SPHEREx cube in zigzags when zoomed in on an AMD Radeon 780M (Mesa
+// 26.2.4); 3.9.5 draws it right (keepWidth in aladin.js makes up for what else changed). The service worker keeps it for offline use like the site's own files. It is asked for when the
 // map starts, not at the top of this file: a library that cannot be downloaded leaves the map out, not the page.
-import { loadAladin } from './aladin.js';
+import { loadAladin, keepWidth } from './aladin.js';
 import { tileUrl, tilesInView, orderFor } from './healpix.js';
 loadAladin().catch(() => {});          // asked for at once, as the import at the top used to be: init() waits for this same download
 
@@ -528,6 +528,7 @@ export async function init(selector, { onClick, onFov, still: wanted = true } = 
     backgroundColor: 'rgb(5, 7, 12)',
     log: false,          // the library would otherwise report this page's address to its makers on every visit
   });
+  keepWidth(al);
   for (const [k, v] of Object.entries(OWN_CMAPS)) { try { al.addColormap(k, v); } catch { /* an older library: the built-in scales only */ } }
   // A finger's tap reaches the library twice: as the touch, and a few milliseconds later as the mouse click the
   // browser makes of it. The first has done its work by then (a dive into a wide view has already changed the

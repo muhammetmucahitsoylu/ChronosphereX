@@ -1,6 +1,6 @@
 // The picture studio's page (studio.html): choose a frame on the map, read its wavelengths from NASA's archive,
 // adjust the picture, take it away. The arithmetic runs in a worker (worker.js); this file is the screen.
-import { loadAladin } from '../aladin.js';          // the map library, from the first of its addresses that answers
+import { loadAladin, keepWidth } from '../aladin.js';          // the map library, from the first of its addresses that answers
 import { STR, LANGS } from './words.js';
 import { makeFrame, galacticUp, WAVES, BLANK, planeNear } from './geom.js';
 import { cost, SOURCES } from './cube.js';
@@ -248,6 +248,7 @@ async function initMap(start) {
     showSettingsControl: false, showShareControl: false, showZoomControl: false, showCooLocation: false, showFov: false, showStatusBar: false, showContextMenu: false,
     backgroundColor: 'rgb(5, 7, 12)', log: false,
   });
+  keepWidth(S.al);
   try { S.al.contextMenu = null; S.al.on('rightClickMove', () => {}); } catch { /* cosmetic */ }
   layFrame(); showOnMap(start.ra, start.dec, start.w, start.rot ?? 0);
   for (const ev of ['positionChanged', 'zoomChanged']) { try { S.al.on(ev, () => { if (S.turn === 'level' && ev === 'positionChanged') applyTurn(); tell(); }); } catch { /* older builds */ } }
