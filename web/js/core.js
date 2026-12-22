@@ -285,6 +285,46 @@ export function inGlow(s, { stars, sat }, scale) {
     || stars.some(b => b !== s && b.flux > s.flux && s.flux < b.flux * 0.006 * Math.pow(40 / Math.max(40, dist(b)), 2.2));
 }
 
+/** The holes stars leave in a stacked image, where they are too bright for the camera: groups of missing pixels in the
+ *  brightest part of the field, [[x, y], …] each. A few flagged pixels, or a strip along the rim no exposure covers, are none. */
+function starHoles(img, n, sat) {
+  const lit = Float32Array.from(img.filter(v => v === v)).sort(); if (!lit.length) return [];
+  const bright = lit[Math.floor(lit.length * 0.8)], seen = new Uint8Array(n * n), sure = new Set(sat.map(([i, j]) => j * n + i)), out = [];
+  for (let p0 = 0; p0 < n * n; p0++) {
+    if (seen[p0] || img[p0] === img[p0]) continue;
+    const group = [p0], around = []; let rim = false, known = false; seen[p0] = 1;
+    for (let k = 0; k < group.length; k++) {
+      const p = group[k], i = p % n, j = (p - i) / n; if (sure.has(p)) known = true;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= n || b >= n) { rim = true; continue; }
+        const q = b * n + a; if (img[q] === img[q]) around.push(img[q]); else if (!seen[q]) { seen[q] = 1; group.push(q); }
+      }
+    }
+    around.sort((a, b) => a - b);
+    if (known || (!rim && group.length >= 6 && around[around.length >> 1] > bright)) out.push(group.map(p => [p % n, Math.floor(p / n)]));
+  }
+  return out;
+}
+/**
+ * The star meant by a press at (x, y) aimed no better than `aim` arcseconds, on a stacked image: a star so bright that its
+ * core is missing, if the press fell in its glare; else the brightest within reach, where a full `aim` away costs as much
+ * as 2.5 magnitudes (the rule info.js has for the catalogues). Null where no clear star stands.
+ */
+export function pressed(img, n, scale, noise, sig, x, y, aim) {
+  const { stars, sat } = fieldStars(img, n, scale, noise, sig, 3), away = (i, j) => Math.hypot(i - x, j - y) * scale;
+  const hole = starHoles(img, n, sat).map(h => ({ h, d: Math.min(...h.map(p => away(...p))) })).filter(o => o.d <= Math.min(45, 1.5 * aim)).sort((a, b) => a.d - b.d)[0];
+  if (hole) {
+    const { h, d } = hole, mid = k => h.reduce((s, p) => s + p[k], 0) / h.length, cx = mid(0), cy = mid(1);
+    const m = f => h.reduce((s, p) => s + f(p[0] - cx, p[1] - cy), 0) / h.length, xx = m(x => x * x), yy = m((x, y) => y * y), xy = m((x, y) => x * y);
+    const lean = Math.hypot((xx - yy) / 2, xy), mean = (xx + yy) / 2, long = h.length > 12 && mean + lean > 1.45 * (mean - lean);          // 1.2 times as long as wide
+    // two bright stars in one hole (Albireo): its middle is neither, or the brighter one, and a well aimed finger knows better
+    return d < scale && (long || (aim < 12 && away(cx, cy) > 1.5 * aim)) ? { x, y } : { x: cx, y: cy };
+  }
+  const cost = s => 2.5 * away(s.x, s.y) / aim - 2.5 * Math.log10(s.flux);
+  const best = stars.filter(s => away(s.x, s.y) <= aim).sort((a, b) => cost(a) - cost(b))[0];
+  return best ? snap(img, n, best.x, best.y, sig, 2.5) : null;
+}
+
 /** Aperture photometry in mJy. Returns null when the aperture touches masked pixels. */
 export function aperture(img, n, scale, x, y, sigma, rApArcsec = 9.2, rIn = 18, rOut = 30) {
   const ra = rApArcsec / scale, ri = rIn / scale, ro = rOut / scale, R = Math.ceil(ro);

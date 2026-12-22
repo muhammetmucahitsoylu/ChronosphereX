@@ -159,11 +159,11 @@ function tallyOpened() {
   else tally('object-opened', 'An object opened by the visitor');
 }
 
-async function go({ ra, dec, size, target = null, track = null, det, mode, info = null, hunt = null, fly = true, keepZoom = false, called = '', mapFov = 0 }) {
+async function go({ ra, dec, size, target = null, track = null, det, mode, info = null, hunt = null, fly = true, keepZoom = false, called = '', mapFov = 0, press = null, same = false }) {
   coachEnd();
   // Another object opens as the simple card; the same one (widened, re-centred, another detector) keeps what was chosen.
   const away = Math.abs(dec - S.dec) > 1 / 60 || Math.abs(((ra - S.ra + 540) % 360) - 180) * Math.cos(dec * Math.PI / 180) > 1 / 60;
-  if (away || target !== S.target) { panelFull = fullFromLink || wantsData(); fullFromLink = false; tallyOpened(); }
+  if (!same && (away || target !== S.target)) { panelFull = fullFromLink || wantsData(); fullFromLink = false; tallyOpened(); }
   S.abort?.abort(); S.abort = new AbortController();
   const gen = ++S.gen;
   stop();
@@ -171,8 +171,10 @@ async function go({ ra, dec, size, target = null, track = null, det, mode, info 
     called, head: null, grid: null, dets: {}, seq: [], idx: 0, sel: null, gaia: null, catwise: null, deep: null, off: new Set(), stacks: null, epochs: null, pts: [], bandCache: {}, stackCache: {}, haloDets: [], years: null });
   S.info = info; S.infoState = info ? 'done' : 'loading'; S.wiki = null; S.found = null; S.moved = null; S.find = {};
   S.movers = null; S.bodyMemo = null; S.scMemo = null; S.hunt = hunt; S.expect = null;
+  // pressed on the map, and no catalogue has said yet which star it was: { ra, dec, r, aim, asked } (openAt), how well it was aimed in arcseconds
+  S.press = press; S.aim = press ? clamp(press.aim, 9.2, 40) : 0; S.autoSel = null; S.ringSet = 0;
   S.detPicked = !!det; S.autoNote = ''; S.rest = null; S.perExposure = 0;
-  S.again = () => go({ ra, dec, size: S.size, target, track, det: S.det, mode: S.mode, info, hunt, fly: false });
+  S.again = () => go({ ra, dec, size: S.size, target, track, det: S.det, mode: S.mode, info, hunt, fly: false, press: S.press });
   S.wantPlay = !calmMotion();          // the sequence starts playing by itself once it has loaded
   S.busyUntil = performance.now() + 9000;
   if (det) S.det = det;
@@ -187,7 +189,7 @@ async function go({ ra, dec, size, target = null, track = null, det, mode, info 
     const layout = opening ? () => { syncCard(); openPanel(); } : cardFlips() && !isSide() ? syncCard : null;
     if (fly) Sky.flyTo(ra, dec, width, { layout });
     else if (layout) Sky.reshape(layout);
-    Sky.mark(ra, dec, S.size, target ? nameOf(target) : info ? info.name : called || track?.name || '');
+    markHere(target ? nameOf(target) : info ? info.name : called || track?.name || '');
   }
   syncCard(); openPanel();
   const mapFirst = Sky.isReady() ? Promise.race([Sky.onItsWay(), nap(450)]) : null;
@@ -213,18 +215,23 @@ async function go({ ra, dec, size, target = null, track = null, det, mode, info 
       // other detectors are counted (one that turns out not to cover the spot costs as much as one that does)
       const n = Math.min(+S.head.avail[S.det] || 0, Archive.MAX_PER_DET), spent = Archive.bytesRead() - read0;
       S.perExposure = n && spent ? spent / n : 0;
-      // Where the detector on show cannot show the target, the longest wavelengths are read as well, and the pictures
-      // move there if they show it (autoDetector, of what is here): a star whose core is saturated is faintest there,
-      // and a catalogued object too faint to see at short wavelengths (a cold brown dwarf) is brightest there. A spot
-      // where no catalogue has anything is left as it is: nothing says there is more to find.
-      const far = [6, 5, 4].find(d => d !== S.det && !S.dets[d] && +S.head.avail[d] > 0), why = far && restWaits() ? shownBadly() : null;
-      if (why === 'saturated' || (why === 'faint' && S.info)) { await loadDet(far, gen); if (gen !== S.gen) return; autoDetector(); }
+      await lookFar(gen); if (gen !== S.gen) return;
       // (asked again: "All measurements" may have been pressed while those were being read)
       if (restWaits()) { S.rest = 'later'; setStatus(''); renderMotion(); maybeAutoplay(); renderFindings(); restSay(); return; }
     }
     if (gen !== S.gen) return;
     await loadRest(gen);
   } catch (e) { loadFailed(e, gen); }
+}
+/**
+ * Where the detector on show cannot show the target, the longest wavelengths are read as well, and the pictures move
+ * there if they show it (autoDetector, of what is here): a star whose core is saturated is faintest there, and a
+ * catalogued object too faint to see at short wavelengths (a cold brown dwarf) is brightest there. A spot where no
+ * catalogue has anything is left as it is: nothing says there is more to find.
+ */
+async function lookFar(gen) {
+  const far = [6, 5, 4].find(d => d !== S.det && !S.dets[d] && +S.head.avail[d] > 0), why = far && restWaits() ? shownBadly() : null;
+  if (why === 'saturated' || (why === 'faint' && S.info)) { await loadDet(far, gen); if (gen === S.gen) autoDetector(); }
 }
 window.addEventListener('online', () => { if (S.failed) S.failed(); });
 
@@ -535,7 +542,10 @@ function rebuild() {
     idx = i < 0 ? seq.length - 1 : i;
   }
   S.idx = clamp(idx, 0, Math.max(0, seq.length - 1));
-  if (!S.sel && !S.hunt) defaultSelection();          // on a hunt nothing is circled until a body has been found
+  // on a hunt nothing is circled until a body has been found; the star pressed is chosen again while its first pictures
+  // come in, and then stays the one measured, whatever detector is looked at
+  if ((!S.sel || (S.aim && (!S.ringSet || S.ringSet === S.det) && S.sel === S.autoSel && !S.sel.follow)) && !S.hunt) defaultSelection();
+  if (S.dets[S.det]?.done) S.ringSet = 'done'; else if (S.deep) S.ringSet ||= S.det;          // the detector it is chosen in
   $('seek').max = Math.max(0, seq.length - 1);
   renderModes(); renderMotion(); renderScan(); renderYears();
   show();
@@ -563,7 +573,7 @@ function yearsSeq(stacks) {
  */
 async function loadYears() {
   if (!S.grid) return;
-  const gen = S.gen, det = S.det, Y = S.years ||= { frames: null, files: new Set() };
+  const gen = S.gen, det = S.det, Y = S.years ||= { frames: null, files: new Set() }, gone = () => gen !== S.gen || Y !== S.years;          // gone: the name came meanwhile, and with it better pictures (takeStar)
   Y.need = det;
   if (Y.busy) return;
   const entry = isPreset() ? S.yearsIdx?.[S.target.slug] : builtNear();
@@ -578,7 +588,7 @@ async function loadYears() {
       Y.src = 'built'; Y.grid = entry.grid; Y.entry = entry;
       const dir = entry.dir || (isPreset() ? S.target.slug : Object.keys(S.yearsIdx).find(k => S.yearsIdx[k] === entry));
       const got = await Promise.all(want.map(f => Years.loadBuilt(`data/${dir}/${f}?v=${encodeURIComponent(entry.built)}`, S.abort.signal)));
-      if (gen !== S.gen) return;
+      if (gone()) return;
       Y.frames = [...(Y.frames || []), ...got.flat()]; want.forEach(f => Y.files.add(f));
     } else {
       Y.src = 'maps'; Y.grid = null;
@@ -588,19 +598,19 @@ async function loadYears() {
         Y.night = Info.twomassNight(S.grid.ra, S.grid.dec).catch(() => nap(1500).then(() => Info.twomassNight(S.grid.ra, S.grid.dec)).catch(() => null));
         Y.night.then(v => {
           Y.mjd2 = v;
-          if (v == null || gen !== S.gen || !Y.frames?.some(f => f.guessed)) return;
+          if (v == null || gone() || !Y.frames?.some(f => f.guessed)) return;
           dateTwomass(Y);
           if (S.mode === 'years' && !Y.busy) rebuild();
         });
       }
       const [got] = await Promise.all([Years.loadMaps(S.grid, bands, S.abort.signal), Promise.race([Y.night, nap(15000)])]);
-      if (gen !== S.gen) return;
+      if (gone()) return;
       Y.frames = [...(Y.frames || []), ...got.frames];
       Y.missing = [...(Y.missing || []), ...got.missing];
       dateTwomass(Y);
     }
   } catch (e) {
-    if (e.name === 'AbortError' || gen !== S.gen) return;
+    if (e.name === 'AbortError' || gone()) return;
     Y.failed = true; Y.frames ||= [];
   } finally { if (gen === S.gen) Y.busy = false; }
   setStatus('');
@@ -707,7 +717,8 @@ function renderYears() {
       el.innerHTML = out;
       el.querySelector('[data-wider]')?.addEventListener('click', e => {
         const size = +e.currentTarget.dataset.wider;
-        go({ ra: S.ra, dec: S.dec, size, target: S.target, track: S.track, info: S.info, det: S.det, mode: 'years', fly: true });
+        const [ra, dec] = middle();
+        go({ ra, dec, size, target: S.target, track: S.track, info: S.info, det: S.det, mode: 'years', fly: true, press: S.press, same: true });
       });
       return;
     }
@@ -976,12 +987,24 @@ function yearsBrightness(el, name) {
 const lamRange = fr => { const v = fr.map(f => f.lam).sort((a, b) => a - b); return v.length > 1 ? `${fx(v[0], 2)}–${fx(v[v.length - 1], 2)} µm` : `${fx(v[0], 2)} µm`; };
 
 function defaultSelection() {
-  if (S.track) { S.sel = { follow: true }; return; }
+  const was = pressedStar();
+  S.sel = ringPlace(); S.autoSel = S.sel;          // the page's own choice, until the visitor picks another star
+  const now = pressedStar();
+  if (now && !(was && sepArcsec(...was, ...now) < 3)) { if (Sky.isReady()) markHere(S.info?.name || S.called || ''); syncUrl(); }          // the map and the address mean the star too
+}
+function ringPlace() {
+  if (S.track) return { follow: true };
   // The place asked for is the middle of the field. The ring settles on a star that stands there to within 1.5 pixels
   // (4.6″ in a field of 5′), never on a brighter one farther off, which would be measured under this one's name.
   const n = S.grid.n, c = (n - 1) / 2;
-  S.sel = S.deep ? C.snap(S.deep, n, c, c, S.deepSig, 1.5) : { x: c, y: c };
+  if (!S.deep) return { x: c, y: c };
+  // Pressed on the map, where a finger is wider than a star, and no catalogue has said yet which star it was: the one
+  // the pictures show there. A place asked for by its coordinates has no `aim`.
+  const meant = S.aim && C.pressed(S.deep, n, S.grid.scale, pct(usable(S.det).map(f => f.sig), 0.5), S.deepSig, c, c, S.aim);
+  return meant ? { ...meant, meant: true } : C.snap(S.deep, n, c, c, S.deepSig, 1.5);
 }
+/** The star the pictures show where the map was pressed, [ra, dec], while the page's own ring is on it; else null. */
+const pressedStar = () => (S.grid && S.autoSel?.meant && S.sel === S.autoSel ? C.gridToSky(S.grid, S.sel.x, S.sel.y) : null);
 /** Where the catalogued target should be on a date: its year-2000 position, moved by its proper
  *  motion and, for nearby stars, by its parallax. Returned in grid pixels. */
 function trackPos(mjd, g = S.grid) {
@@ -1417,7 +1440,7 @@ function openLink(search) {
   if (q.has('ra') && q.has('dec')) {
     const st = (q.get('star') || '').split(',').map(Number), track = st.length === 5 && st.every(v => v === v)
       ? { ra2000: st[0], dec2000: st[1], pmra: st[2], pmdec: st[3], plx: st[4] || null, name: q.get('name') || '' } : null;
-    return go({ ra: +q.get('ra'), dec: +q.get('dec'), size: +(q.get('fov') || q.get('size') || 5), det, mode, ...(track ? { track } : {}) });
+    return go({ ra: +q.get('ra'), dec: +q.get('dec'), size: +(q.get('fov') || q.get('size') || 5), det, mode, ...(track ? { track } : { press: pressOf(q) }) });
   }
 }
 let cmpLib = null;
@@ -1674,14 +1697,17 @@ function storyNextOf() {
   const i = STORY_NEXT.indexOf(S.target?.slug), slug = STORY_NEXT[(i + 1) % STORY_NEXT.length];
   return (S.targets || []).find(t => t.slug === slug) || null;
 }
-function storyQuiet(rows) {
+function storyQuiet(rows, say) {
   const f = S.find || {}, calm = to => rows.some(([t, r]) => t === to && r.cls === 'none');
   const still = calm('motion'), steady = calm('lccheck');
   const kind = f.why === 'bright' ? 'bright' : f.why === 'faint' && !f.motion ? 'faint' : still && steady ? 'calm' : still ? 'calmMove' : steady ? 'calmLight' : '';          // only what was measured is said
-  if (!kind) return '';
-  const next = storyNextOf();
-  return `<p class="kick">${esc(T('story.what'))}</p><div class="leadtxt"><h3>${esc(T(`story.${kind.startsWith('calm') ? 'calm' : kind}.h`))}</h3><p>${esc(T(`story.${kind}.p`))}</p></div>`
-    + (next ? `<button type="button" class="nextobj" data-next="${esc(next.slug)}">${esc(T('story.seeChange', { name: nameOf(next) }))}</button>` : '');
+  const next = storyNextOf(), go = next ? `<button type="button" class="nextobj" data-next="${esc(next.slug)}">${esc(T('story.seeChange', { name: nameOf(next) }))}</button>` : '';
+  if (!kind) {          // nothing is sure: that is what is said (until 22 Dec 2026 the story had no first line then)
+    const r = rows.find(([t, x]) => ANSWERS.some(q => q.to === t) && x.cls === 'unsure')?.[1]; if (!r) return '';
+    const [big, sub] = answerSplit(say(r) || r.html);
+    return `<p class="kick">${esc(T('story.what'))}</p><div class="leadtxt">${big ? `<h3>${big}</h3>` : ''}${sub ? `<p>${sub}</p>` : ''}</div>${go}`;
+  }
+  return `<p class="kick">${esc(T('story.what'))}</p><div class="leadtxt"><h3>${esc(T(`story.${kind.startsWith('calm') ? 'calm' : kind}.h`))}</h3><p>${esc(T(`story.${kind}.p`))}</p></div>${go}`;
 }
 const STORY_ORDER = ['motion', 'lccheck', 'molecules', 'movers'];
 function storyLeadOf(rows) {
@@ -1816,7 +1842,7 @@ function renderFindings() {
   const rows = ready ? [['here', here], ['motion', f.motion], ['scan', f.motion ? null : f.scan], ['lccheck', f.change], ['molecules', f.bands], ['movers', S.sel?.trail ? null : f.movers || stillLooking()]].filter(r => r[1] && say(r[1])) : [];
   const cards = !!rows.length && cardsOn(), story = cards && simple;
   // the story: the finding that leads in a box of its own (above the yearly motion), the other checks as lines under
-  const lead = story ? storyLeadOf(rows) : null, lb = $('leadbox'), quiet = story && !lead && ready ? storyQuiet(rows) : '', leadHtml = lead ? storyLeadHtml(lead, say) : quiet;
+  const lead = story ? storyLeadOf(rows) : null, lb = $('leadbox'), quiet = story && !lead && ready ? storyQuiet(rows, say) : '', leadHtml = lead ? storyLeadHtml(lead, say) : quiet;
   if (lb.dataset.was !== leadHtml) { lb.dataset.was = leadHtml; lb.innerHTML = leadHtml; lb.className = `leadbox ${lead ? lead[1].cls : quiet ? 'quiet' : ''}`; }
   lb.hidden = !leadHtml;
   const html = !rows.length ? '' : story ? storyRowsHtml(rows, say, lead, !!quiet) : cards ? resultsHtml(rows, say) : G`<h2>What the measurements say</h2><ul>${rows.map(([to, r]) => G`<li class="${r.cls}"><button type="button" data-to="${to}" title="Show how this was measured">${say(r)}</button></li>`).join('')}</ul>`;
@@ -2262,15 +2288,59 @@ function closePanel() {
 const HOME_TITLE = Lang.lang === 'en' ? document.title : `ChronosphereX — ${T('hero.title').replace(/\.$/, '')}`;
 
 /** Find out what the selected spot is, then look for an encyclopedia card. */
+/** Where the catalogued star of this field stands today, [ra, dec], or null: a star pressed on the map is not exactly in the middle of its field. */
+function starToday() {
+  const k = S.track;
+  return !S.target && k && !k.eph && !k.body && k.ra2000 != null ? C.propagate({ ra: k.ra2000, dec: k.dec2000, pmra: k.pmra, pmdec: k.pmdec }, 2000, yearNow()) : null;
+}
+/** The middle of a new field of the same thing: the star, when its field was opened beside it. */
+const middle = () => { const st = starToday(); return st && sepArcsec(S.ra, S.dec, ...st) > 8 ? st : [S.ra, S.dec]; };
+/** The field on the map, with the ring and the name on the star itself. */
+const markHere = name => Sky.mark(S.ra, S.dec, S.size, name, starToday() || pressedStar());
+/**
+ * The catalogue has said which star was pressed after its field had been opened without a name (openAt): the ring goes to
+ * it and follows it, unless the visitor has picked another star meanwhile. A star too near the edge to be measured in
+ * this field gets a field of its own (false: that one is loading now).
+ */
+function takeStar(b) {
+  const free = !S.sel || S.sel === S.autoSel;
+  if (free && farOff([b.ra, b.dec])) {
+    go({ ra: b.ra, dec: b.dec, size: S.size, track: b, info: b, keepZoom: true, same: true, ...(S.detPicked ? { det: S.det } : {}) });
+    return false;
+  }
+  S.info = b; S.track = b; S.press = null; S.aim = 0;
+  if (S.years?.src !== 'built' && builtNear()) S.years = null;          // its images of every half year instead of the sky maps shown for a spot
+  S.again = () => go({ ra: S.ra, dec: S.dec, size: S.size, track: b, info: b, det: S.det, mode: S.mode, fly: false });
+  if (free) S.sel = null;
+  if (Sky.isReady()) markHere(b.name);
+  if (S.grid) { rebuild(); refreshPlots(); }
+  syncUrl();
+  if (free && S.rest === 'later') { const gen = S.gen; lookFar(gen).then(() => { if (gen === S.gen) { renderFindings(); restSay(); } }).catch(e => loadFailed(e, gen)); }          // go() had asked before there was a name
+  return true;
+}
+/** Too far from the middle of the field to be measured well in it. */
+const farOff = at => sepArcsec(S.ra, S.dec, ...at) > S.size * 60 * 0.3;
+/** The catalogue has nothing where the map was pressed: the ring belongs where the finger was, not on a brighter star beside it. */
+function takeSpot() {
+  const moved = S.sel && S.sel === S.autoSel && S.sel.meant;
+  S.press = null; S.aim = 0;
+  if (moved) { S.sel = null; if (Sky.isReady()) markHere(''); if (S.grid) { rebuild(); refreshPlots(); } }
+  syncUrl();
+}
 async function loadInfo(gen) {
   try {
     if (!S.info) {
-      const found = await Info.identifyFull(S.ra, S.dec, 10, 6).catch(() => null);      // within one SPHEREx pixel, the brightest object is the one whose light is seen
+      const press = S.press, at = starToday() || [S.ra, S.dec];          // a press is looked up as widely as the finger was wide
+      const found = await (press ? press.asked ||= Info.identifyFull(press.ra, press.dec, press.r, press.aim, true) : Info.identifyFull(at[0], at[1], 10, 6)).catch(() => null);      // within one SPHEREx pixel, the brightest object is the one whose light is seen
+      if (press && !found) press.asked = null;          // asked anew with the next field
       if (gen !== S.gen) return;
       if (!found) { S.infoState = 'failed'; renderAbout(); return; }          // the catalogue did not answer
-      S.info = found.best; S.moved = found.moved;
+      S.moved = found.moved;
+      if (press && found.best) { if (!takeStar(found.best)) return; }
+      else { S.info = found.best; if (press) takeSpot(); }
+      if (S.info?.src && S.track?.name && S.info.name === S.info.mainId) S.info.name = S.track.name;          // the star catalogues know only a number: the name the link or the search came with stays
       if (S.info && S.called) S.info.name = S.called;          // picked by this name: it keeps it (the catalogue calls Polaris "North Star")
-      if (S.info && !S.target && Sky.isReady()) Sky.mark(S.ra, S.dec, S.size, S.info.name);      // now the marker can carry its name
+      if (S.info && !S.target && Sky.isReady()) markHere(S.info.name);      // now the marker can carry its name
     }
     S.infoState = 'done'; renderAbout();
     if (S.target && 'info' in S.target) { S.wiki = S.target.wikiCard || null; renderAbout(); localWiki(gen); return; }      // baked in: no look-up needed
@@ -2281,7 +2351,7 @@ async function loadInfo(gen) {
       const ids = await Info.aliases(S.info.oid);
       if (gen !== S.gen) return;
       const common = Info.commonName(ids);          // "Kapteyn's Star" reads better than "HD 33793"
-      if (common && !S.target && !S.called) { S.info.name = common; renderAbout(); if (Sky.isReady()) Sky.mark(S.ra, S.dec, S.size, common); }
+      if (common && !S.target && !S.called) { S.info.name = common; renderAbout(); if (Sky.isReady()) markHere(common); }
       titles.push(...Info.wikiTitles([S.info.mainId, ...ids]));
     }
     if (gen !== S.gen || !titles.length) return;
@@ -2361,9 +2431,9 @@ function renderAbout() {
     if (b.mag === b.mag) fact(G`Brightness`, G`magnitude ${fx(b.mag, 1)}`, G`one SPHEREx exposure reaches about 19`, G`How bright it looked on those days, from ${b.source}`);
     fact(G`Distance`, G`${fx(b.sun, 1)} au from the Sun`, G`${fx(b.earth, 1)} au from Earth; 1 au is the distance from the Earth to the Sun`, G`On those days, from ${b.source}`);
   } else {
-  const [sra, sdec] = C.fmtSex(S.ra, S.dec).split(' ');
+  const [ra, dec] = starToday() || [S.ra, S.dec], [sra, sdec] = C.fmtSex(ra, dec).split(' ');
   fact(fast ? G`Position today` : G`Position`, `${sra}<br>${sdec}`,
-    fast ? G`${fx(pm * (yearNow() - 2000), 0)}″ from its year-2000 place` : `${S.ra.toFixed(5)}°, ${S.dec >= 0 ? '+' : ''}${S.dec.toFixed(5)}°`,
+    fast ? G`${fx(pm * (yearNow() - 2000), 0)}″ from its year-2000 place` : `${ra.toFixed(5)}°, ${dec >= 0 ? '+' : ''}${dec.toFixed(5)}°`,
     fast ? G`Catalogues list where a star was in the year 2000. This one has moved since; the position shown is for today.` : G`Right ascension and declination (ICRS)`);
   if (pmSrc) {
     fact(G`Moves across the sky`, G`${fx(pm, pm < 0.1 ? 3 : 2)}″ per year`,
@@ -2386,7 +2456,7 @@ function renderAbout() {
   const w = S.wiki;
   // The encyclopedia's picture sits in the header only when it is a photograph (see isPhoto).
   const thumb = w?.thumb ? `<a class="thumb" href="${esc(w.url)}" target="_blank" rel="noopener" title="Wikipedia: ${esc(w.title)}"${photos.get(w.thumb) === true ? '' : ' hidden'}><img src="${esc(w.thumb)}" alt="${G`${esc(w.title)}, image from Wikipedia`}"></a>` : '';
-  const links = [...(w ? [{ label: 'Wikipedia', title: G`Encyclopedia article: ${w.title}`, url: w.url }] : []), ...(t?.links || []).map(l => ({ ...l, title: G(l.title) })), ...(body ? (body.kind === 'planet' ? [] : Info.bodyLinks(body.number || body.id || t?.label)) : Info.externalLinks(S.ra, S.dec, i))]
+  const links = [...(w ? [{ label: 'Wikipedia', title: G`Encyclopedia article: ${w.title}`, url: w.url }] : []), ...(t?.links || []).map(l => ({ ...l, title: G(l.title) })), ...(body ? (body.kind === 'planet' ? [] : Info.bodyLinks(body.number || body.id || t?.label)) : Info.externalLinks(...(starToday() || [S.ra, S.dec]), i))]
     .map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.title)}">${l.label}</a>`).join('');
   // The story first: under the name come what to look for and the pictures. Where it is, how far, how many exposures and
   // the links to other catalogues are one press away, folded under the name.
@@ -3435,12 +3505,20 @@ async function openAt(ra, dec, mapFov) {
   const preset = S.targets.find(t => !t.follow && sepArcsec(ra, dec, t.ra, t.dec) < Math.max(20, Math.min(aim, 60)));          // a followed body is not at the place the list gives for it any more
   if (preset && size === preset.size) return openTarget(preset);
   note(T('note.lookingUp'));
-  const info = await Info.identify(ra, dec, r, aim, true).catch(() => null);          // by hand: a click inside a bright star's glare means the star
+  // The pictures do not wait for the name. It says which star was meant, and a catalogue at hand answers within a
+  // second or so; but on 22 December 2026, with every address of SIMBAD down, a press showed nothing for 8 to 89
+  // seconds, while the pictures themselves needed three. So the field opens without a name, which follows (takeStar).
+  const press = { ra, dec, r, aim, asked: Info.identifyFull(ra, dec, r, aim, true) };          // by hand: a click inside a bright star's glare means the star
+  const soon = await Promise.race([press.asked.catch(() => { press.asked = null; }), nap(NAME_WAIT)]);          // the answer; nothing where it failed or is still on its way
   if (tok !== S.openTok) return;
   note('');
+  const info = soon?.best;
   if (info) go({ ra: info.ra, dec: info.dec, size, track: info, info, keepZoom: true });
-  else go({ ra, dec, size, keepZoom: true });
+  else go({ ra, dec, size, keepZoom: true, press: soon ? null : press });
 }
+const NAME_WAIT = 1200;          // ms
+/** A press nobody could name yet, from the address of its field (syncUrl). */
+const pressOf = q => (+q.get('aim') > 0 ? { ra: +q.get('ra'), dec: +q.get('dec'), r: clamp(2.4 * q.get('aim'), 8, 90), aim: clamp(+q.get('aim'), 5, 200), asked: null } : null);
 
 let noteTimer = 0;
 function note(text, ms) {
@@ -3455,7 +3533,10 @@ function syncUrl() {
   if (isPreset()) p.set('target', S.target.slug);
   else if (S.track?.body?.query) { p.set('sso', S.track.body.query); p.set('at', S.track.body.from.toFixed(2)); p.set('fov', S.size); }          // a body opened by name: the name, and which of its visits
   else {
-    p.set('ra', S.ra.toFixed(5)); p.set('dec', S.dec.toFixed(5)); p.set('fov', S.size);
+    // the field's own middle, under which this device keeps it; the star beside it goes along below, or how wide the press
+    // was that nobody could name yet
+    const st = starToday(), [ra, dec] = st && farOff(st) ? st : [S.ra, S.dec];
+    p.set('ra', ra.toFixed(5)); p.set('dec', dec.toFixed(5)); p.set('fov', S.size); if (S.press) p.set('aim', Math.round(S.press.aim));
     // a catalogued star in the ring: its place in 2000, its motion and parallax, and its name go with the link, so that
     // whoever opens it gets the star followed and measured (its walk in the Years view), not only the place
     const k = S.track;
@@ -3620,7 +3701,7 @@ function searchBox(on) { $('top').classList.toggle('searching', on); $('searchbt
 $('searchbtn').onclick = () => { closeMenu(); searchBox(true); $('q').focus(); };
 $('search').addEventListener('focusout', e => { if (!$('search').contains(e.relatedTarget) && $('finder').hidden) searchBox(false); });
 $('q').addEventListener('keydown', e => { if (e.key === 'Escape' && $('top').classList.contains('searching')) $('q').blur(); });
-$('fov').onchange = () => { if (S.grid || S.ra) go({ ra: S.ra, dec: S.dec, size: +$('fov').value, target: S.target, track: S.track, hunt: S.hunt, info: S.info?.body || S.info?.hunt ? S.info : null }); };
+$('fov').onchange = () => { const [ra, dec] = middle(); if (S.grid || S.ra) go({ ra, dec, size: +$('fov').value, target: S.target, track: S.track, hunt: S.hunt, info: S.info?.body || S.info?.hunt ? S.info : null, press: S.press, same: true }); };
 $('play').onclick = () => { S.wantPlay = false; S.playing ? stop() : play(); };
 $('prev').onclick = () => { S.wantPlay = false; stop(); step(-1); };
 $('next').onclick = () => { S.wantPlay = false; stop(); step(1); };
@@ -3767,7 +3848,7 @@ $('savecsv').onclick = () => {
   // Say which spot was measured: the object itself, or another star the user circled in its field.
   const trail = S.sel?.trail, path = bodyStops();
   const own = !trail && (!!S.sel?.follow || !S.grid || (S.sel && Math.hypot(S.sel.x - (S.grid.n - 1) / 2, S.sel.y - (S.grid.n - 1) / 2) < 3));
-  const [sra, sdec] = trail ? C.gridToSky(S.grid, trail.sightings[0].x, trail.sightings[0].y) : own ? [S.ra, S.dec] : C.gridToSky(S.grid, S.sel.x, S.sel.y);
+  const [sra, sdec] = trail ? C.gridToSky(S.grid, trail.sightings[0].x, trail.sightings[0].y) : own ? starToday() || [S.ra, S.dec] : C.gridToSky(S.grid, S.sel.x, S.sel.y);
   const what = trail ? `${bodyLabel(trail)}, a body of the solar system passing through the field of ${slugOf()}, followed from stop to stop; the position is where it was first seen`
     : own ? `${slugOf()}${path ? ', followed along its orbit' : S.sel?.follow ? ', following its catalogued motion' : ''}` : `a spot in the field of ${slugOf()}`;
   const pos = `# ChronosphereX: ${what}. RA ${sra.toFixed(6)} Dec ${sdec.toFixed(6)} (ICRS). SPHEREx level-2 exposures from NASA/IPAC IRSA.\n# ${location.href}\n`;
@@ -4316,6 +4397,23 @@ $('tournext').onclick = () => {
 $('tourback').onclick = () => tourGo(tourIdx - 1);
 $('tourclose').onclick = tourEnd;
 // "Explore the sky": the welcome goes, and the map says what to do next (it used to say nothing at all)
+// On a phone the opening's words lie over the whole map (they scroll when the text is large) and used to swallow every
+// press, under a first step that says "Tap a spot" (22 December 2026). A press beside the words goes to the map; one on
+// the three steps does what "Explore the sky" does.
+let pressedAt = null;          // a press that closes a panel, a drag, or letting go of a selected text is no press on the sky
+document.addEventListener('pointerdown', e => {
+  const busy = !$('lookpanel').hidden || !$('homepanel').hidden || $('nav').classList.contains('open') || $('top').classList.contains('searching') || !getSelection().isCollapsed;
+  pressedAt = busy ? null : { on: e.target, x: e.clientX, y: e.clientY };
+}, true);          // before the panels close themselves
+$('welcome').addEventListener('click', e => {
+  const w = $('welcome'), at0 = pressedAt; pressedAt = null;
+  if (!at0 || Math.hypot(e.clientX - at0.x, e.clientY - at0.y) > 10 || !getSelection().isCollapsed || (e.target === w && at0.on !== w)) return;
+  if (e.target.closest('.steps')) { $('hidewelcome').click(); return; }
+  if (e.target !== w || !Sky.isReady()) return;
+  const r = $('map').getBoundingClientRect(), at = Sky.worldAt(e.clientX - r.left, e.clientY - r.top);
+  if (!at) return;
+  w.hidden = true; Sky.hush(400); openAt(at[0], at[1], Sky.fov());
+});
 $('hidewelcome').onclick = () => { $('welcome').hidden = true; if (!rguide.offer()) note(T('note.explore'), 14000); };          // the first time, the guide is offered instead of the hint
 
 // ------------------------------------------------------------ article sheets
@@ -5228,7 +5326,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lookpa
   if (q.has('ra') && q.has('dec')) {
     const st = (q.get('star') || '').split(',').map(Number), track = st.length === 5 && st.every(v => v === v)
       ? { ra2000: st[0], dec2000: st[1], pmra: st[2], pmdec: st[3], plx: st[4] || null, name: q.get('name') || '' } : null;
-    return go({ ra: +q.get('ra'), dec: +q.get('dec'), size: +(q.get('fov') || q.get('size') || 5), det, mode, ...(track ? { track } : {}) });
+    return go({ ra: +q.get('ra'), dec: +q.get('dec'), size: +(q.get('fov') || q.get('size') || 5), det, mode, ...(track ? { track } : { press: pressOf(q) }) });
   }
   if (q.get('sso')) return openBody(q.get('sso'), +q.get('at') || null, { det, mode, size: +q.get('fov') || 0 }).then(known => { if (!known) note(T('note.notFound', { name: q.get('sso') }), 8000); });
   if (q.has('hunt')) return startHunt(+q.get('hunt') || 0);          // ?hunt=1292 repeats the hunt for that asteroid: for testing, and for showing one to somebody

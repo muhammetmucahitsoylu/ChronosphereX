@@ -838,7 +838,10 @@ function chosen() {
   try { if (new URLSearchParams(location.search).get('lang') === 'xx') return 'xx'; } catch { /* no address */ }      // a test language, see PSEUDO
   try { const q = new URLSearchParams(location.search).get('lang'); if (q && TEXT[q]) { try { localStorage.setItem(STORE, q); } catch { /* private mode */ } return q; } } catch { /* no address */ }
   try { const s = localStorage.getItem(STORE); if (s && TEXT[s]) return s; } catch { /* private mode */ }
-  return 'en';          // English unless a language was picked: the same page for everyone who follows a link
+  // On a first visit the browser's language, where the site has it, as the game, the star of a year and "Tonight" do (until
+  // 22 December 2026 this page alone opened in English for everybody). Not kept: only a language that was picked is.
+  try { for (const l of navigator.languages || [navigator.language]) { const k = String(l).slice(0, 2).toLowerCase(); if (TEXT[k]) return k; } } catch { /* no list */ }
+  return 'en';
 }
 /** The language in use, fixed for the life of the page (picking another one reloads it). */
 export const lang = chosen();

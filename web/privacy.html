@@ -160,9 +160,11 @@ if (lang !== 'tr' && lang !== 'en') lang = (navigator.languages || [navigator.la
 function show(l) {
   for (const id of ['en', 'tr']) document.getElementById(id).hidden = id !== l;
   document.documentElement.lang = l; pick.value = l; document.title = `${l === 'tr' ? 'Gizlilik' : 'Privacy'} · ChronosphereX`;
-  document.querySelector('.logo').href = `./?lang=${l}`;
 }
-pick.onchange = () => show(pick.value);
+// Back to the sky in the language that page had: this one has only two of its six, and an address with lang= is kept as a choice.
+const logo = document.querySelector('.logo'), came = q.get('lang');
+logo.href = came ? `./?lang=${encodeURIComponent(came)}` : './';
+pick.onchange = () => { show(pick.value); logo.href = `./?lang=${pick.value}`; };
 show(lang);
 </script>
 </body>

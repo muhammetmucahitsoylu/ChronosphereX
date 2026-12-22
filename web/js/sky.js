@@ -807,7 +807,7 @@ function glide(ra, dec, targetFov) {
 
 /** Mark the selected spot: a named ring that stays visible at any zoom, and the footprint of the SPHEREx stamp. */
 let markSize = 5;                    // the field marked on the map, in arcminutes
-export function mark(ra, dec, sizeArcmin, label = '') {
+export function mark(ra, dec, sizeArcmin, label = '', star = null) {          // `star`: where the ring goes when that is not the middle of the field
   markSize = sizeArcmin || 5;
   try {
     overlay?.removeAll();
@@ -817,7 +817,7 @@ export function mark(ra, dec, sizeArcmin, label = '') {
   try {
     tag?.removeAll();
     const short = label.length > 22 ? `${label.slice(0, 21)}…` : label;
-    tag?.addSources([A.source(ra, dec, { name: short ? `  ${short}` : '' })]);
+    tag?.addSources([A.source(star ? star[0] : ra, star ? star[1] : dec, { name: short ? `  ${short}` : '' })]);
   } catch { /* marker is cosmetic */ }
 }
 export function clearMark() { try { overlay?.removeAll(); tag?.removeAll(); } catch { /* ignore */ } }
