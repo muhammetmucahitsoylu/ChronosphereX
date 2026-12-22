@@ -141,11 +141,29 @@ const Store = {
   },
 };
 
+/**
+ * One line for the visit counter (GoatCounter: totals only, see privacy.html), which counts it once a visit. The
+ * counter's script comes after the page: what an address opens at once waits for it.
+ */
+function tally(path, title) {
+  if (!window.goatcounter?.count && document.readyState !== 'complete') { window.addEventListener('load', () => tally(path, title), { once: true }); return; }
+  try { window.goatcounter?.count?.({ path, title, event: true }); } catch { /* blocked: fine */ }
+}
+let openedOne = false;
+/** That an object was opened, never which one: by the visitor's own press or search, by the address they came with, or by the guide. */
+function tallyOpened() {
+  const byAddress = !openedOne && /[?&](target|ra|sso|hunt)=/.test(location.search);
+  openedOne = true;
+  if (byAddress) tally('object-by-link', 'An object opened by a link');
+  else if (rguide.on || document.body.classList.contains('touring')) tally('object-by-guide', 'An object opened by the guide');
+  else tally('object-opened', 'An object opened by the visitor');
+}
+
 async function go({ ra, dec, size, target = null, track = null, det, mode, info = null, hunt = null, fly = true, keepZoom = false, called = '', mapFov = 0 }) {
   coachEnd();
   // Another object opens as the simple card; the same one (widened, re-centred, another detector) keeps what was chosen.
   const away = Math.abs(dec - S.dec) > 1 / 60 || Math.abs(((ra - S.ra + 540) % 360) - 180) * Math.cos(dec * Math.PI / 180) > 1 / 60;
-  if (away || target !== S.target) { panelFull = fullFromLink || wantsData(); fullFromLink = false; }
+  if (away || target !== S.target) { panelFull = fullFromLink || wantsData(); fullFromLink = false; tallyOpened(); }
   S.abort?.abort(); S.abort = new AbortController();
   const gen = ++S.gen;
   stop();
@@ -3553,7 +3571,7 @@ const Finder = (() => {
       else if (d.href) location.href = d.href + (L() !== 'en' ? `?lang=${L()}` : '');
     });
   }
-  const count = path => { try { window.goatcounter?.count?.({ path: `search-${path}`, title: path, event: true }); } catch { /* blocked: fine */ } };
+  const count = path => tally(`search-${path}`, path);
   q.addEventListener('focus', () => { if (!shown()) render(); });
   q.addEventListener('input', () => { inTopic = null; render(); });
   q.addEventListener('keydown', e => {
