@@ -213,11 +213,13 @@ export function subtract(a, b) {
   return o;
 }
 
-/** Brightness-weighted centroid in a small box; falls back to the input position. */
+/** Brightness-weighted centroid within `r` pixels (any number, not only a whole one) of a place; null where nothing stands above the ground. */
 export function centroid(img, n, x, y, r = 3) {
-  const x0 = Math.round(x), y0 = Math.round(y);
+  // The loops step from pixel to pixel: a radius of 2.5 taken as it stood gave places between the pixels, where the
+  // image holds nothing, and so never a centroid (until 22 Dec 2026 a tapped star was measured where the finger fell).
+  const x0 = Math.round(x), y0 = Math.round(y), R = Math.ceil(r);
   const vals = [];
-  for (let j = y0 - r - 3; j <= y0 + r + 3; j++) for (let i = x0 - r - 3; i <= x0 + r + 3; i++) {
+  for (let j = y0 - R - 3; j <= y0 + R + 3; j++) for (let i = x0 - R - 3; i <= x0 + R + 3; i++) {
     if (i < 0 || j < 0 || i >= n || j >= n) continue;
     const v = img[j * n + i]; if (v === v) vals.push(v);
   }
@@ -225,7 +227,7 @@ export function centroid(img, n, x, y, r = 3) {
   vals.sort((a, b) => a - b);
   const bg = vals[vals.length >> 1];
   let sw = 0, sx = 0, sy = 0, peak = -Infinity;
-  for (let j = y0 - r; j <= y0 + r; j++) for (let i = x0 - r; i <= x0 + r; i++) {
+  for (let j = y0 - R; j <= y0 + R; j++) for (let i = x0 - R; i <= x0 + R; i++) {
     if (i < 0 || j < 0 || i >= n || j >= n) continue;
     if (Math.hypot(i - x, j - y) > r + 0.5) continue;
     const v = img[j * n + i] - bg; if (!(v > 0)) continue;
@@ -245,6 +247,42 @@ export function locate(img, n, x, y, r = 3) {
     m = next;
   }
   return m;
+}
+/**
+ * The place to measure for a press at (x, y): the middle of the star there, where something clear (five times the
+ * image's noise `sig`) stands within `reach` pixels; else the very place pressed.
+ */
+export function snap(img, n, x, y, sig, reach = 3.5) {
+  const m = locate(img, n, x, y, 2.5);
+  return m && m.peak > 5 * sig && Math.hypot(m.x - x, m.y - y) <= reach ? { x: m.x, y: m.y } : { x, y };
+}
+
+/**
+ * The clear stars of a stacked image, and the pixels where one is so bright that its core is missing: { stars: [{ x, y,
+ * flux }], sat: [[x, y]] }. `noise`: per-pixel noise of one exposure; `sig`: of the stack; `edge`: pixels left out along the rim.
+ */
+export function fieldStars(img, n, scale, noise, sig, edge) {
+  const stars = [], sat = [];
+  for (let j = 2; j < n - 2; j++) for (let i = 2; i < n - 2; i++) {
+    const v = img[j * n + i];
+    if (v !== v) { if ([img[j * n + i - 1], img[j * n + i + 1], img[(j - 1) * n + i], img[(j + 1) * n + i]].some(u => u > 40 * sig)) sat.push([i, j]); continue; }
+    if (!(v > 0) || i < edge || j < edge || i >= n - edge || j >= n - edge) continue;
+    let top = true;
+    for (let dj = -2; dj <= 2 && top; dj++) for (let di = -2; di <= 2; di++) { const u = img[(j + dj) * n + i + di]; if (u !== u || u > v) { top = false; break; } }
+    if (!top) continue;
+    const a = aperture(img, n, scale, i, j, noise);
+    if (a && a.flux > 6.5 * a.err) stars.push({ x: i, y: j, flux: a.flux });
+  }
+  return { stars, sat };
+}
+/**
+ * Does the light at `s` ({ x, y, flux }) stand in the glow of a brighter star, so that what that star does would be
+ * read as its own? Within 90″ of a saturated star; or fainter than the glow a brighter one still has at that distance.
+ */
+export function inGlow(s, { stars, sat }, scale) {
+  const dist = b => Math.hypot(b.x - s.x, b.y - s.y) * scale;
+  return sat.some(([i, j]) => Math.hypot(i - s.x, j - s.y) * scale < 90)
+    || stars.some(b => b !== s && b.flux > s.flux && s.flux < b.flux * 0.006 * Math.pow(40 / Math.max(40, dist(b)), 2.2));
 }
 
 /** Aperture photometry in mJy. Returns null when the aperture touches masked pixels. */
@@ -511,6 +549,8 @@ export function bandDepths(pts, table = MOLECULES, body = false) {
     if (m && body) { const e = v.map(p => p.err).sort((a, b) => a - b); m.err = Math.max(m.err, e[e.length >> 1] / Math.sqrt(v.length)); }
     return m;
   };
+  // Starlight fades towards longer wavelengths, at most as fast as a very hot body does: with the square of the wavelength.
+  const hot = (from, to) => (from / to) ** 2;
   return table.map(m => {
     if (pts.some(p => p.halo && p.lam >= m.band[0] && p.lam <= m.band[1])) return { ...m, depth: null, why: 'star too bright to tell' };
     const core = stat(inRange(m.band));
@@ -529,6 +569,15 @@ export function bandDepths(pts, table = MOLECULES, body = false) {
       // Not clear enough: either the spot is faint, or it is bright but its measurements disagree.
       const near = pts.filter(p => !p.halo && p.err > 0 && p.lam >= m.band[0] - 0.3 && p.lam <= m.band[1] + 0.3).map(p => p.flux / p.err).sort((a, b) => a - b);
       return { ...m, depth: null, why: near.length && near[near.length >> 1] > 10 ? 'too uneven to tell' : 'too faint to tell' };
+    }
+    // A star's band with a comparison window on its short side only (carbon monoxide at 2.3 microns: beyond it the detector
+    // ends): the level under it is somewhere between flat and the steepest fall starlight can have. Only what lies below
+    // the one is a dip, and only what lies above the other a glow. Against a flat level alone, the plain fall of light
+    // read as a dip of 12 to 16 % (until 22 Dec 2026: 8 of 25 ordinary field stars were said to show "traces of carbon monoxide or methane").
+    if (!body && m.side.includes(null)) {
+      const low = cont * hot(sides[0].c, mid);
+      if (core.med < low) { cont = low; cerr *= hot(sides[0].c, mid); }
+      else if (core.med <= cont) return { ...m, depth: 0, err: Math.hypot(core.err, cerr) / cont };
     }
     return { ...m, depth: 1 - core.med / cont, err: Math.hypot(core.err, cerr * core.med / cont) / cont };
   });

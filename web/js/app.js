@@ -309,7 +309,7 @@ async function loadDet(det, gen) {
   } else {
     const key = liveKey(S.ra, S.dec, S.size, det);
     const cached = await Store.get(key);
-    if (cached) cached.forEach(handle);
+    if (cached && Archive.wholeEnough(cached)) cached.forEach(handle);          // one kept while reads were failing (possible until 22 Dec 2026) is read anew
     else {
       try {
         // Straight from NASA's open data, in this browser: no server of ours is involved.
@@ -317,7 +317,7 @@ async function loadDet(det, gen) {
         S.found.then(v => { if (gen === S.gen && !S.expect) { S.expect = {}; for (const f of v) if (f.dist <= 1.75) S.expect[f.det] = (S.expect[f.det] || 0) + 1; renderHunt(); } }).catch(() => {});
         const lines = [];
         await Archive.stream(S.ra, S.dec, S.size, det, line => { lines.push(line); handle(line); }, S.abort.signal, await S.found);
-        if (gen === S.gen) Store.put(key, lines);
+        if (gen === S.gen && Archive.wholeEnough(lines)) Store.put(key, lines);          // a read with holes in it is shown, not kept
       } catch (e) {
         if (e.name === 'AbortError' || !API) throw e;
         await C.loadStream(`${API}/api/stream?ra=${S.ra.toFixed(6)}&dec=${S.dec.toFixed(6)}&size=${S.size}&det=${det}`, handle, S.abort.signal);
@@ -959,13 +959,10 @@ const lamRange = fr => { const v = fr.map(f => f.lam).sort((a, b) => a - b); ret
 
 function defaultSelection() {
   if (S.track) { S.sel = { follow: true }; return; }
-  const n = S.grid.n, c = (n - 1) / 2, R = Math.min(c - 12, 45 / S.grid.scale);
-  let bx = c, by = c, bv = -Infinity;
-  if (S.deep) for (let j = Math.round(c - R); j <= c + R; j++) for (let i = Math.round(c - R); i <= c + R; i++) {
-    const v = S.deep[j * n + i]; if (v > bv && Math.hypot(i - c, j - c) <= R) { bv = v; bx = i; by = j; }
-  }
-  const hit = S.deep && C.centroid(S.deep, n, bx, by, 2.5);
-  S.sel = hit ? { x: hit.x, y: hit.y } : { x: c, y: c };
+  // The place asked for is the middle of the field. The ring settles on a star that stands there to within 1.5 pixels
+  // (4.6″ in a field of 5′), never on a brighter one farther off, which would be measured under this one's name.
+  const n = S.grid.n, c = (n - 1) / 2;
+  S.sel = S.deep ? C.snap(S.deep, n, c, c, S.deepSig, 1.5) : { x: c, y: c };
 }
 /** Where the catalogued target should be on a date: its year-2000 position, moved by its proper
  *  motion and, for nearby stars, by its parallax. Returned in grid pixels. */
@@ -1671,7 +1668,7 @@ function storyQuiet(rows) {
 const STORY_ORDER = ['motion', 'lccheck', 'molecules', 'movers'];
 function storyLeadOf(rows) {
   for (const to of STORY_ORDER) { const r = rows.find(x => x[0] === to && x[1].cls === 'found'); if (r) return r; }
-  return rows.find(x => x[0] === 'lccheck' && x[1].cls === 'unsure') || null;          // a change that could not be checked against neighbours still leads
+  return rows.find(x => x[0] === 'lccheck' && x[1].cls === 'unsure' && !x[1].mixed) || null;          // a change that could not be checked against neighbours still leads
 }
 /** The brightness of each visit as a circle (its area the brightness), beside the same for the ordinary stars around it. */
 function storyCircles(v) {
@@ -1942,6 +1939,21 @@ function findComparisons(targetFlux = 0) {
   return peaks.filter(p => clear(p) && !peaks.some(q => q !== p && q.v > 0.3 * p.v && Math.hypot(q.x - p.x, q.y - p.y) < crowd))
     .slice(0, 5).map(p => C.centroid(img, n, p.x, p.y, 2) || p);
 }
+const MIXED_CHANGE = () => G`<b>Its light is mixed with a brighter star’s.</b> The change seen here may be that star’s, so nothing is concluded about this spot.`;
+const MIXED_MOVE = () => G`<b>Its light is mixed with a brighter star’s.</b> So whether this spot itself moves cannot be told here.`;
+/**
+ * Is the light in the ring mixed with that of a brighter star of the field (its glow, or a blend with one within
+ * `close` arcseconds)? Then what that star does, or where its glow lies, would be told of the spot.
+ */
+function ringInGlow(close = 13) {
+  const g = S.grid, p = S.sel?.follow ? S.track && S.stacks?.length ? trackPos(S.stacks[S.stacks.length >> 1].mjd) : null : S.sel?.x != null ? [S.sel.x, S.sel.y] : null;
+  if (!p || !S.deep) return false;
+  const noise = pct(usable(S.det).map(f => f.sig), 0.5), a = C.aperture(S.deep, g.n, g.scale, p[0], p[1], noise);
+  if (!a) return false;          // its own core is missing: it is the bright one
+  const me = { x: p[0], y: p[1], flux: a.flux }, field = C.fieldStars(S.deep, g.n, g.scale, noise, S.deepSig, 4);
+  field.stars = field.stars.filter(b => Math.hypot(b.x - me.x, b.y - me.y) > 2);          // the spot itself
+  return C.inGlow(me, field, g.scale) || field.stars.some(b => b.flux > me.flux && Math.hypot(b.x - me.x, b.y - me.y) * g.scale < close);
+}
 /**
  * How much did the circled spot change from visit to visit, and how much did ordinary stars in the
  * very same images change? If they stayed steady and the spot did not, the change is in the sky.
@@ -1997,6 +2009,7 @@ function realityCheck(lc) {
   else if (change >= Math.max(3 * steady, 0.08) && sig >= 5) { word = 'real'; verdict = G`<b>The change is real.</b> The spot ${biggest.rel > 1 ? G`brightened` : G`faded`} by ${pc(change)} between visits in D${S.det}, while ${stars} in the same images stayed constant to within ${pc(steady)}.`; }
   else if (change >= Math.max(2 * steady, 0.04) && sig >= 3) { word = 'maybe'; verdict = G`Possibly changing: ${pc(change)} between visits in D${S.det}, against ${pc(steady)} for ${stars} in the same images. Worth a closer look.`; }
   else { word = 'steady'; verdict = G`<b>No significant change.</b> Between visits the spot differs by ${pc(change)} in D${S.det}; ${stars} in the same images differ by up to ${pc(steady)}.`; }
+  if ((word === 'real' || word === 'maybe') && ringInGlow()) { word = 'mixed'; verdict = MIXED_CHANGE(); }
   const lvTop = Math.max(1, ...target.map(t => t.rel));
   const rows = visits.length <= 6 ? G`<table class="t"><thead><tr><th>${S.head.split ? G`Month` : G`Visit`}</th><th>This spot</th><th>Ordinary stars</th></tr></thead><tbody>${target.map((t, i) =>
     `<tr><td><i style="background:${C.EPOCH_COLORS[t.k % C.EPOCH_COLORS.length]}"></i>${C.fmtMonth((eps[t.k][0] + eps[t.k][1]) / 2)}</td><td class="lvl"><span aria-hidden="true"><i style="width:${(Math.min(1, t.rel / lvTop) * 100).toFixed(0)}%;background:${C.EPOCH_COLORS[t.k % C.EPOCH_COLORS.length]}"></i></span>${i ? `×${fx(t.rel, 2)}` : G`reference`}</td><td>${i ? (steadyAt(i) == null ? '–' : G`within ${pc(steadyAt(i))}`) : ''}</td></tr>`).join('')}</tbody></table>` : '';
@@ -2008,6 +2021,7 @@ function realityCheck(lc) {
       plain: biggest.rel > 1 ? G`<b>It got brighter.</b> Its light rose by ${pc(change)} between the visits, while the stars around it stayed steady.`
         : G`<b>It got fainter.</b> Its light dropped by ${pc(change)} between the visits, while the stars around it stayed steady.` }
     : word === 'maybe' ? { cls: 'unsure', html: G`<b>Possibly changing:</b> ${pc(change)} between visits in D${S.det}, against ${pc(steady)} for the stars nearby.`, plain: G`<b>It may be changing a little.</b> The difference is too small to be sure.` }
+    : word === 'mixed' ? { cls: 'unsure', html: MIXED_CHANGE(), plain: MIXED_CHANGE(), mixed: true }
     : word === 'steady' ? { cls: 'none', html: G`<b>Brightness steady:</b> within ${pc(change)} between visits in D${S.det}, like the stars nearby.`, plain: G`<b>Its brightness did not change.</b> It is as steady as the stars around it.` }
     : spread >= 0.08 ? { cls: 'unsure', html: G`<b>Varies by ${pc(spread)}</b> from visit to visit in D${S.det}; there are no ordinary stars here to check it against.`, plain: G`<b>Its brightness differs from visit to visit.</b> There are no ordinary stars nearby to compare it with, so this is not certain.` } : null;
   if (S.find.change) S.find.change.viz = { bars, comps: comps.length, steady, real: word === 'real', change, up: biggest.rel > 1, det: S.det, sig };
@@ -2032,21 +2046,10 @@ function scanField() {
   const med = v => { const s = [...v].sort((a, b) => a - b); return s[s.length >> 1]; };
   const noise = pct(frames.map(f => f.sig), 0.5), edge = Math.ceil(34 / g.scale);
   // every clear, unsaturated star
-  const stars = [], sat = [];
-  for (let j = 2; j < n - 2; j++) for (let i = 2; i < n - 2; i++) {
-    const v = img[j * n + i];
-    if (v !== v) { if ([img[j * n + i - 1], img[j * n + i + 1], img[(j - 1) * n + i], img[(j + 1) * n + i]].some(u => u > 40 * S.deepSig)) sat.push([i, j]); continue; }
-    if (!(v > 0) || i < edge || j < edge || i >= n - edge || j >= n - edge) continue;
-    let top = true;
-    for (let dj = -2; dj <= 2 && top; dj++) for (let di = -2; di <= 2; di++) { const u = img[(j + dj) * n + i + di]; if (u !== u || u > v) { top = false; break; } }
-    if (!top) continue;
-    const a = C.aperture(img, n, g.scale, i, j, noise);
-    if (a && a.flux > 6.5 * a.err) stars.push({ x: i, y: j, flux: a.flux });
-  }
+  const field = C.fieldStars(img, n, g.scale, noise, S.deepSig, edge), { stars } = field;
   const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y) * g.scale;
   const usableStars = stars.filter(s =>
-    !sat.some(([i, j]) => Math.hypot(i - s.x, j - s.y) * g.scale < 90)                                   // in the glow of a saturated star
-    && !stars.some(b => b !== s && b.flux > s.flux && s.flux < b.flux * 0.006 * Math.pow(40 / Math.max(40, dist(s, b)), 2.2))   // in the glow of a brighter one
+    !C.inGlow(s, field, g.scale)                                                                         // in the glow of a brighter star
     && !stars.some(b => b !== s && b.flux > 0.3 * s.flux && dist(s, b) < 13)                             // blended with a neighbour
     && !stars.some(b => b !== s && b.flux > s.flux && dist(s, b) < 25));                                 // a brighter star close enough to pull its position
   if (usableStars.length < 4) return { checked: usableStars.length, flags: [] };
@@ -2682,6 +2685,11 @@ function renderMotion() {
     }
     const catDir = compass(S.track.pmra, S.track.pmdec);
     sum('found', G`<b>Moving ${fx(rate, 1)}″ a year</b> towards the ${dir}. The catalogue says ${fx(catPm, 1)}″${catDir === dir ? '' : G` towards the ${catDir}`}.`, plainMoving(rate, dir), { ...(every ? { e: every.e, n: every.n } : { e: oE, n: oN }), rate, margin, cat: catPm, dets: every?.dets });
+    return;
+  }
+  if (d > Math.max(3 * sigma, 1.5) && ringInGlow(25)) {          // the scan of the field leaves such stars out for the same reason
+    el.innerHTML = `<p class="hint verdict">${MIXED_MOVE()}</p>`;
+    sum('unsure', MIXED_MOVE(), MIXED_MOVE());
     return;
   }
   if (d > Math.max(3 * sigma, 1.5) && !lightMoved(first.st, end.st, first.m, end.m)) {
@@ -3620,6 +3628,8 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('nav').classList.contains('open')) return closeMenu();
   if (coachAt >= 0 && e.key === 'Escape') return coachEnd();
   if (tourIdx >= 0 && e.key === 'Escape') return tourEnd();
+  // A focused control keeps its own keys: the space bar presses a button or ticks a box, the arrows move a slider.
+  if (!$('sheetwrap').hidden || e.target.closest?.(e.key === ' ' ? 'button, a, summary, input, select, textarea, [role=button]' : 'input, select, textarea')) return;
   if (e.key === ' ') { e.preventDefault(); S.wantPlay = false; S.playing ? stop() : play(); }
   else if (e.key === 'ArrowRight') { S.wantPlay = false; stop(); step(1); }
   else if (e.key === 'ArrowLeft') { S.wantPlay = false; stop(); step(-1); }
@@ -3688,10 +3698,8 @@ function pick(X, Y) {
   const [gx, gy] = c2g(X, Y), it = S.seq[S.idx];
   // Clicking on the tracked target's predicted spot re-attaches the moving aperture.
   if (S.track && it) { const t = trackPos(it.mjd); if (Math.hypot(t[0] - gx, t[1] - gy) < 3) { S.sel = { follow: true }; paint(); renderMotion(); refreshPlots(); return; } }
-  const img = it && it.img ? it.img : S.deep;
-  const hit = img && C.centroid(img, S.grid.n, gx, gy, 2.5);
-  const was = S.sel?.trail;
-  S.sel = hit ? { x: hit.x, y: hit.y } : { x: gx, y: gy };
+  const own = !!it?.img, img = own ? it.img : S.deep, was = S.sel?.trail;
+  S.sel = img ? C.snap(img, S.grid.n, gx, gy, own ? it.sig : S.deepSig) : { x: gx, y: gy };          // the middle of the star pressed, not where the finger fell
   if (was || S.mode === 'trail') { S.mode = 'frames'; rebuild(); renderMovers(); syncUrl(); }
   paint(); renderMeta(); renderMotion(); refreshPlots();
 }
@@ -5028,8 +5036,7 @@ async function keepLastObjects(list, say) {
         tell(T('off.det', { d: det }));
         const lines = [];
         await Archive.stream(o.ra, o.dec, TRY_SIZE, det, line => lines.push(line), undefined, frames);
-        const end = lines.find(l => l.t === 'done');
-        if (end && end.failed <= 0.1 * (end.n + end.failed + 1)) await Store.put(key, lines); else whole = false;
+        if (Archive.wholeEnough(lines)) await Store.put(key, lines); else if (lines.find(l => l.t === 'done')?.failed !== 0) whole = false;          // no picture and no failure: there is nothing to keep here
       }
       if (whole) await Store.put(liveKey(o.ra, o.dec, TRY_SIZE, 'kept'), [{ t: 'kept', name: o.name, at: Date.now() }]); else failed++;
     } catch { failed++; }

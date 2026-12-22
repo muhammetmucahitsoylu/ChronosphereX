@@ -60,16 +60,38 @@ function keysOf(m, f) {
 }
 
 /**
+ * One cell of the index, asked for twice at most. Every cell of the sky has a file, so anything but a whole one is a
+ * failure and is said: taken for an empty cell (until 22 Dec 2026), it left out up to three quarters of a place's exposures in silence.
+ */
+async function readCell(url, rec, signal) {
+  for (let again = true; ; again = false) {
+    try {
+      const r = await fetch(url, { signal });
+      if (!r.ok) throw new Error(`sky index: HTTP ${r.status}`);
+      const buf = await r.arrayBuffer();
+      if (buf.byteLength % rec) throw new Error('sky index: a cell came incomplete');
+      return buf;
+    } catch (e) {
+      if (signal?.aborted || !again) throw e;
+      await new Promise(done => setTimeout(done, 400));
+    }
+  }
+}
+/** Is a finished read ({ t: 'done', n, failed }) whole enough to be kept on the device and shown again instead of reading anew? */
+export const wholeEnough = lines => {
+  const end = lines.find(l => l.t === 'done');
+  return !!end && end.n > 0 && !(end.failed > 0.1 * (end.n + end.failed + 1));
+};
+
+/**
  * The exposures listed in some cells of the index for which `near(ra, dec, mjd)` gives a distance (degrees) from the
  * place asked about; it returns null for an exposure that is of no interest.
  */
 async function readCells(cells, near, signal) {
   const m = await manifest(), rec = m.recordBytes || 18;
-  const bufs = await Promise.all(cells.map(([b, i]) =>
-    fetch(`${m.base}c/${b}_${i}.bin?v=${encodeURIComponent(m.built || '')}`, { signal }).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null)));
+  const bufs = await Promise.all(cells.map(([b, i]) => readCell(`${m.base}c/${b}_${i}.bin?v=${encodeURIComponent(m.built || '')}`, rec, signal)));
   const out = [];
   for (const buf of bufs) {
-    if (!buf) continue;
     const dv = new DataView(buf);
     for (let o = 0; o + rec <= buf.byteLength; o += rec) {
       const fra = dv.getFloat32(o, true), fdec = dv.getFloat32(o + 4, true), mjd = 60000 + dv.getFloat32(o + 8, true);
