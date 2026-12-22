@@ -47,7 +47,7 @@ export function orderFor(fovDeg, widthPx, maxOrder, tileWidth = 512) {
  */
 export function tilesInView(ra0, dec0, fovDeg, W, H, maxOrder, withParent = false) {
   const top = orderFor(fovDeg, W, maxOrder), out = new Map();
-  const r = Math.PI / 180, a0 = ra0 * r, d0 = dec0 * r, half = Math.sin(Math.min(fovDeg, 179) / 2 * r) * 1.12, N = 16;
+  const r = Math.PI / 180, a0 = ra0 * r, d0 = dec0 * r, half = (fovDeg > 180 ? fovDeg / 180 : Math.sin(Math.min(fovDeg, 179) / 2 * r)) * 1.12, N = 16;          // past 180 degrees: the whole globe, with room beside it
   for (let o = withParent ? Math.max(0, top - 1) : top; o <= top; o++) {
     for (let j = -N; j <= N; j++) for (let i = -N; i <= N; i++) {
       const X = half * i / N, Y = half * (H / W) * j / N, rho = Math.hypot(X, Y);

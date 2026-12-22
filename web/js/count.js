@@ -27,7 +27,7 @@
 			e: !!(vars.event || goatcounter.event),
 			s: window.screen.width,
 			b: is_bot(),
-			q: location.search,
+			q: vars.event ? '' : location.search,  // ChronosphereX: what was pressed goes without the address, which names the object on show
 		}
 
 		var rcb, pcb, tcb  // Save callbacks to apply later.

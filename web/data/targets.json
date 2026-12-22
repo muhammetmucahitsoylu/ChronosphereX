@@ -511,6 +511,120 @@
   }
  },
  {
+  "slug": "bh3",
+  "wiki": "Gaia BH3",
+  "query": "LS II +14 13",
+  "label": "Gaia BH3",
+  "kind": "orbit",
+  "aside": true,
+  "thumb": false,
+  "view": {
+   "det": 2,
+   "mode": "epochs"
+  },
+  "type": "Star that circles a black hole",
+  "sp": "G",
+  "dist": {
+   "plx": 1.6933,
+   "err": 0.0164,
+   "src": "parallax from Gaia Collaboration 2024"
+  },
+  "pm": {
+   "pmra": -28.214,
+   "pmdec": -155.36,
+   "src": "Gaia DR4"
+  },
+  "blurb": "An ordinary-looking star, about 1,900 light-years away. The Gaia space telescope found the black hole it circles; hence the name (BH: black hole).",
+  "look": "The star in the ring looks like any other here. Its swing around the black hole is over a hundred times smaller than one pixel of this picture. Gaia, a space telescope that measures the places of stars, followed it for five years.",
+  "ra": 294.827792,
+  "dec": 14.930506,
+  "size": 5,
+  "resolved": {
+   "name": "LS  II +14   13",
+   "otype": "SB?",
+   "ra2000": 294.82796478,
+   "dec2000": 14.93166972,
+   "pmra": -22.235,
+   "pmdec": -155.276,
+   "plx": 1.6443,
+   "epoch": 2026.97,
+   "ra": 294.8277923638145,
+   "dec": 14.930506324282277
+  },
+  "built": "2026-12-22T07:20:38Z",
+  "summary": {
+   "total": 493,
+   "avail": {
+    "1": 65,
+    "2": 106,
+    "3": 76,
+    "4": 64,
+    "5": 108,
+    "6": 74
+   },
+   "releases": {
+    "spherex_dr1": 378,
+    "spherex_qr3": 115
+   },
+   "epochs": [
+    [
+     60790.751655,
+     60815.413682
+    ],
+    [
+     60931.662868,
+     60980.436295
+    ],
+    [
+     61139.084469,
+     61173.912342
+    ],
+    [
+     61299.101911,
+     61346.687702
+    ]
+   ]
+  },
+  "links": [
+   {
+    "label": "Gaia 2024",
+    "title": "The discovery: Gaia Collaboration 2024, A&A 686, L2",
+    "url": "https://doi.org/10.1051/0004-6361/202449763"
+   }
+  ],
+  "info": {
+   "oid": 2738212,
+   "mainId": "LS  II +14   13",
+   "name": "LS II +14 13",
+   "otype": "SB?",
+   "type": "Star",
+   "ra2000": 294.82796478,
+   "dec2000": 14.93166972,
+   "pmra": -22.235,
+   "pmdec": -155.276,
+   "plx": 1.6443,
+   "plxErr": 0.069,
+   "sptype": null,
+   "redshift": null,
+   "mags": {
+    "V": null,
+    "J": 9.635,
+    "K": 9.075
+   },
+   "ra": 294.827792,
+   "dec": 14.930506,
+   "dist": 0,
+   "others": []
+  },
+  "wikiCard": {
+   "title": "Gaia BH3",
+   "extract": "Gaia BH3 is a binary system consisting of a metal-poor giant star with spectral type G and a stellar-mass black hole. Gaia BH3 is located 1926 light years away in the constellation of Aquila. Gaia BH3 is the first black hole discovered from preliminary Gaia DR4 astrometric data.",
+   "description": "Binary system in Aquila",
+   "url": "https://en.wikipedia.org/wiki/Gaia_BH3",
+   "thumb": null
+  }
+ },
+ {
   "slug": "pluto",
   "query": "Pluto",
   "label": "Pluto",

@@ -5,7 +5,7 @@ import { STR, LANGS } from './words.js';
 import { makeFrame, galacticUp, WAVES, BLANK, planeNear } from './geom.js';
 import { cost, SOURCES } from './cube.js';
 import { RECIPES, LINES, lineSrc, around, ownRecipe, OWN_MAX, OWN_FIRST } from './recipes.js';
-import { TELS, TEL_IDS, telOf, bandOf, bandsOf, isBand, finest, scales, tileUrl } from './sources.js';
+import { TELS, TEL_IDS, telOf, bandOf, bandsOf, isBand, finest, scales, tileUrl, fieldNear } from './sources.js';
 import { planesOf, DEFAULT_LOOK } from './process.js';
 import { png16, tiff16, fits, toQuery, fromQuery } from './files.js';
 import { drawMarks, layerName } from './marks.js';
@@ -34,13 +34,15 @@ const MAX_DEG = 60;          // the widest frame: wider, the flat picture of a c
 const SHAPES = [['1:1', 1], ['4:5', 4 / 5], ['3:4', 3 / 4], ['9:16', 9 / 16], ['3:2', 3 / 2], ['16:9', 16 / 9]];
 // places whose pictures were looked at before they were listed (spike/studio/batch.mjs): [key, ra, dec, width in degrees, shape, recipe, turn]
 const PLACES = [['p_orion', 83.9, -4.2, 4.5, '3:4', 'gas'], ['p_carina', 161.0, -59.7, 4, '1:1', 'gas'], ['p_cygnus', 308.0, 41.5, 6, '3:2', 'gas'], ['p_rosette', 98.0, 4.95, 3, '1:1', 'gas'],
-  ['p_rho', 246.7, -23.6, 4, '1:1', 'gas'], ['p_tarantula', 84.7, -69.1, 2.2, '1:1', 'gas'], ['p_m17', 275.2, -16.2, 3, '1:1', 'gas'], ['p_gc', 266.894, -29.196, 4.5, '3:2', 'dust', 'level'], ['p_m31', 10.68, 41.27, 4, '3:2', 'stars']];
+  ['p_rho', 246.7, -23.6, 4, '1:1', 'gas'], ['p_tarantula', 84.7, -69.1, 2.2, '1:1', 'gas'], ['p_m17', 275.2, -16.2, 3, '1:1', 'gas'], ['p_gc', 266.894, -29.196, 4.5, '3:2', 'dust', 'level'], ['p_m31', 10.68, 41.27, 4, '3:2', 'stars'],
+  // Roman's own: shown when it is the telescope chosen, instead of the others (the guide counts on the order above)
+  ['p_gc', 266.4168, -29.0078, 0.05, '1:1', 'roman', 'north', 'roman'], ['p_trapezium', 83.8268, -5.3802, 0.04, '1:1', 'roman', 'north', 'roman']];
 const MAPS = [['spherex', 'mapSpherex', 'https://irsa.ipac.caltech.edu/data/hips/SPHEREx/spherex_allsky_cube'], ['wise', 'mapWise', 'https://irsa.ipac.caltech.edu/data/hips/CDS/AllWISE/RGB-W4-W2-W1'], ['dss', 'mapDss', 'https://irsa.ipac.caltech.edu/data/hips/CDS/DSS2/color'], ['2mass', 'map2mass', 'https://irsa.ipac.caltech.edu/data/hips/CDS/2MASS/Color']];
 const SET = Prefs.load(phone), MIN_W = 300, maxPx = () => SET.maxMP * 1e6;
 const S = {
   mode: 'basic', shape: '1:1', ratio: 1, frameK: 1, turn: 'north', recipe: 'gas', quality: 1, al: null,   // frameK: the frame's size as a share of the largest it can be (dragged by its corners)
   tel: 'spherex', res: 'auto',          // the telescope, and the pixel size: 'auto' (the finest that keeps the picture within the limit) or a step n (finest x 2^n)
-  owns: { spherex: [...OWN_FIRST.spherex], wise: [...OWN_FIRST.wise] },          // Pro's own kind of picture: the bands chosen by hand, for each telescope
+  owns: { spherex: [...OWN_FIRST.spherex], wise: [...OWN_FIRST.wise], roman: [...OWN_FIRST.roman] },          // Pro's own kind of picture: the bands chosen by hand, for each telescope
   frame: null, doc: null, base: null, opened: null, pic: null, full: false, busy: false, openLayer: null,
   name: '', size: 'native', format: 'jpg', jpgQ: 0.92, fromLink: null,
 };
@@ -80,7 +82,7 @@ function words() {
   $('turn').innerHTML = `<option value="north">${T.north}</option><option value="level">${T.level}</option><option value="free" hidden>${T.free}</option>`;
   $('maplayer').innerHTML = MAPS.map(m => `<option value="${m[0]}">${T[m[1]]}</option>`).join('');
   $('shape').innerHTML = SHAPES.map(s => `<button type="button" data-s="${s[0]}">${s[0]}</button>`).join('') + `<button type="button" class="proonly" data-s="free">${T.free}</button>`;
-  $('places').innerHTML = PLACES.map((p, i) => `<button type="button" class="chip" data-p="${i}">${T[p[0]]}</button>`).join('');
+  buildPlaces();
   $('tel').innerHTML = TEL_IDS.map(t => `<button type="button" data-t="${t}">${TELS[t].name}</button>`).join('');
   for (const [id, key] of [['h_tel', 'telescope'], ['l_res', 'resolution']]) set(id, key);
   buildKinds();
@@ -115,9 +117,9 @@ function frameFromMap() {
  *  picture within the limit set in Settings; a wider frame is made of larger pixels instead of being refused. */
 const pixelsAt = (w, h, s) => Math.max(8, Math.round(w * 3600 / s)) * Math.max(8, Math.round(h * 3600 / s));
 function scaleFor(w, h, res = S.res) {
-  const all = scales(S.tel);
+  const all = scales(S.tel), most = phone && TELS[S.tel].fields ? Math.min(maxPx(), 1.5e6) : maxPx();          // Roman on a phone: its finest pixels cost three times the megabytes (16 for 5); they can be chosen by hand
   if (res !== 'auto') return all[Math.min(+res, all.length - 1)];
-  return all.find(s => pixelsAt(w, h, s) <= maxPx()) ?? all[all.length - 1];
+  return all.find(s => pixelsAt(w, h, s) <= most) ?? all[all.length - 1];
 }
 /** Too wide, or (a pixel size chosen by hand) too many pixels: the picture cannot be made. */
 const blocked = f => Math.max(f.w, f.h) > MAX_DEG || f.W * f.H > maxPx();
@@ -127,28 +129,58 @@ function showOnMap(ra, dec, wDeg, rot = null) {
   const mapW = $('map').clientWidth || 1, fov = 2 * Math.atan(wDeg * D2R * mapW / (2 * boxW)) / D2R;
   S.al.gotoRaDec(ra, dec); S.al.setFoV(clamp(fov, 0.03, 120));
   if (rot !== null) turnMap(rot);
+  hold();
+}
+/** Roman has data in a few small squares only (sources.js, fields): the frame is kept inside the nearest one, whatever
+ *  the map, the zoom, the shape or the turn is changed to. The other telescopes: nothing. */
+let holding = false;
+function hold() {
+  const still = !!TELS[S.tel].fields;          // no gliding on after a drag there: held back at an edge, the map would glide to the other side
+  if (S.al && still !== !!S.still) { S.still = still; try { S.al.view.wasm.setInertia(!still); } catch { /* an older build */ } }
+  if (!still || !S.al || holding || !boxW || !$('map').clientWidth) return;          // (no width: the map is hidden, a picture is on show)
+  holding = true;
+  try {
+    let f = frameFromMap(); const p = fieldNear(S.tel, f.ra, f.dec), side = p.side / 60, r = f.rot * D2R, c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r));
+    const room = g => [side - g.w * c - g.h * s, side - g.w * s - g.h * c], over = side / (side - Math.min(...room(f)));
+    if (over < 0.999) { S.al.setFoV(2 * Math.atan(Math.tan(S.al.getFov()[0] / 2 * D2R) * over * 0.999) / D2R); f = frameFromMap(); }
+    const [rx, ry] = room(f).map(v => Math.max(0, v / 2)), cd = Math.cos(p.dec * D2R), x = ((f.ra - p.ra + 540) % 360 - 180) * cd, y = f.dec - p.dec, X = clamp(x, -rx, rx), Y = clamp(y, -ry, ry);
+    if (Math.hypot(X - x, Y - y) > 1e-6) S.al.gotoRaDec((p.ra + X / cd + 360) % 360, p.dec + Y);
+  } finally { holding = false; }
+}
+/** On the map, over 2MASS: a small picture of what Roman saw at the place shown, so that the frame has something to be laid on. */
+function layFieldPic() {
+  if (!S.al || !S.aladin) return;
+  const f = S.al.getRaDec(), p = TELS[S.tel].fields ? fieldNear(S.tel, ...f) : null; if (S.fieldPic === (p?.id || null)) return;
+  S.fieldPic = p?.id || null;
+  try {
+    if (!p) { S.al.removeImageLayer('field'); return; }
+    const n = 1200, cd = p.side / 60 / n;          // scripts/build_roman.py writes these pictures 1200 pixels wide, north up
+    S.al.setOverlayImageLayer(S.aladin.image(p.pic, { name: p.id, imgFormat: 'jpeg', wcs: { NAXIS: 2, NAXIS1: n, NAXIS2: n, CTYPE1: 'RA---TAN', CTYPE2: 'DEC--TAN', CRVAL1: p.ra, CRVAL2: p.dec, CRPIX1: (n + 1) / 2, CRPIX2: (n + 1) / 2, CD1_1: -cd, CD1_2: 0, CD2_1: 0, CD2_2: cd } }), 'field');
+  } catch { /* the 2MASS map alone will do */ }
 }
 function turnMap(rot) { try { S.al.view.setRotation(-rot); } catch { try { if (rot) S.al.setRotation(-rot); } catch { /* an older build */ } } }
 function applyTurn() {
   if (!S.al || S.turn === 'free') return; const [ra, dec] = S.al.getRaDec();          // 'free': an angle typed in Pro, or a twist of two fingers: left as it is
-  turnMap(S.turn === 'level' ? galacticUp(ra, dec) : 0);
+  turnMap(S.turn === 'level' ? galacticUp(ra, dec) : 0); hold();
 }
 const uniquePlanes = doc => { const s = new Set(); for (const L of doc.layers) if (L.on) for (const z of planesOf(L.src)) s.add(z); return [...s].sort((a, b) => a - b); };
 let tellTimer = 0;
 function tell() { clearTimeout(tellTimer); tellTimer = setTimeout(tellNow, 120); }
 function tellNow() {
   const f = frameFromMap(); if (!f) return;
-  $('framesize').textContent = `${num(f.w, f.w < 10 ? 1 : 0)}° × ${num(f.h, f.h < 10 ? 1 : 0)}°`;
+  const small1 = !!TELS[S.tel].fields;          // Roman's frames: a few arcminutes
+  $('framesize').textContent = small1 ? `${num(f.w * 60, 1)}′ × ${num(f.h * 60, 1)}′` : `${num(f.w, f.w < 10 ? 1 : 0)}° × ${num(f.h, f.h < 10 ? 1 : 0)}°`;
   const wide = Math.max(f.w, f.h) > MAX_DEG, big = blocked(f), small = !big && f.W < MIN_W, says = $('framesays');
   says.classList.toggle('warn', big || small);
   if (wide) says.textContent = fill(T.tooWide, { d: MAX_DEG });
   else if (big) says.textContent = fill(T.bigRes, { W: f.W, H: f.H });
   else if (small) says.textContent = fill(T.small, { W: f.W });
+  else if (small1) says.textContent = fill(T.frameSaysMin, { w: num(f.w * 60, 1), h: num(f.h * 60, 1), W: f.W, H: f.H, s: sayScale(f.scale) });
   else says.textContent = fill(T.frameSaysS, { w: num(f.w, f.w < 1 ? 2 : 1), h: num(f.h, f.h < 1 ? 2 : 1), W: f.W, H: f.H, s: sayScale(f.scale) });
   tellRes(f);
   const c = cost(f, S.tel), n = uniquePlanes(S.fromLink?.rest ? { layers: S.fromLink.rest.layers } : recipeOf(S.recipe, S.quality)).length, mb = Math.max(1, Math.round(c.bytesPerPlane * n / 1e6));
   const cell = navigator.connection && (navigator.connection.type === 'cellular' || navigator.connection.saveData);
-  $('cost').textContent = big ? '' : fill(T.cost, { mb, n }) + (cell ? ' ' + T.mobile : '');
+  $('cost').textContent = big ? '' : fill(T['cost_' + S.tel] || T.cost, { mb, n }) + (cell ? ' ' + T.mobile : '');
   $('get').disabled = big || S.busy;          // (big: too wide, or too many pixels at a size chosen by hand)
   if (S.fromLink) { $('linkopens').hidden = false; $('linkopens').textContent = fill(T.linkOpens, { W: f.W, H: f.H, mb }); }
   // a twist with two fingers (or a link's own angle) is neither of the two ready turns: the chooser says so
@@ -174,7 +206,7 @@ function sexa(ra, dec) {
 function tellPro(f, c) {
   if (S.mode !== 'pro') return;
   const put = (id, text) => { const e = $(id); if (document.activeElement !== e) e.value = text; }, rot = Math.abs(f.rot || 0) < 0.05 ? 0 : f.rot;
-  put('n_ra', num(f.ra, 4)); put('n_dec', num(f.dec, 4)); put('n_w', num(f.w, 2)); put('n_h', num(f.h, 2)); put('n_pa', num(rot, 1));
+  const wd = TELS[S.tel].fields ? 4 : 2; put('n_ra', num(f.ra, 4)); put('n_dec', num(f.dec, 4)); put('n_w', num(f.w, wd)); put('n_h', num(f.h, wd)); put('n_pa', num(rot, 1));
   $('prohms').textContent = sexa(f.ra, f.dec);
   $('prosays').textContent = fill(T.proSays, { s: num(f.scale, 1), W: f.W, H: f.H, mb: num(c.bytesPerPlane / 1e6, 1) });
 }
@@ -188,7 +220,7 @@ function typed(which) {
   if (which === 'ra') ra = ((v % 360) + 360) % 360;
   if (which === 'dec') dec = clamp(v, -90, 90);
   if (which === 'w' || which === 'h') {
-    if (which === 'w') w = clamp(v, 0.03, MAX_DEG); else h = clamp(v, 0.03, MAX_DEG);
+    const least = TELS[S.tel].fields ? 0.01 : 0.03; if (which === 'w') w = clamp(v, least, MAX_DEG); else h = clamp(v, least, MAX_DEG);
     S.ratio = clamp(w / h, 0.2, 5); S.shape = 'free'; marks('shape', 's', 'free'); layFrame();
     if (which === 'h') w = h * S.ratio;
   }
@@ -212,21 +244,35 @@ function buildKinds() {
   $('kind2').innerHTML = kindsOf(S.doc?.tel || S.tel).map(r => `<button type="button" data-r="${r}"${r === 'own' ? ' class="proonly"' : ''}>${T['r_' + r]}</button>`).join('');
   $('kind2').hidden = $('h_kind2').hidden = kindsOf(S.doc?.tel || S.tel).length < 2;          // DSS: one kind only, nothing to choose
 }
+/** The ready places: the telescope's own where it has only a few (Roman), else the list for all. */
+function buildPlaces() { $('places').innerHTML = PLACES.map((p, i) => ((p[7] === S.tel || !p[7]) && !!p[7] === !!TELS[S.tel].fields ? `<button type="button" class="chip" data-p="${i}">${T[p[0]]}</button>` : '')).join(''); }
+/** To one of the ready places: its frame, its turn, its kind of picture. */
+function goPlace(p) {
+  S.shape = p[4]; marks('shape', 's', S.shape); layFrame(); S.turn = p[6] || 'north'; $('turn').value = S.turn;
+  showOnMap(p[1], p[2], p[3], S.turn === 'level' ? galacticUp(p[1], p[2]) : 0); pickRecipe(p[5]); S.placeTitle = T[p[0]]; layFieldPic();
+}
+/** Is a position inside a place of a telescope that has only a few? */
+const within = (tel, ra, dec) => { const p = fieldNear(tel, ra, dec), h = p.side / 120; return Math.abs(dec - p.dec) <= h && Math.abs((ra - p.ra + 540) % 360 - 180) * Math.cos(p.dec * D2R) <= h; };
 /** Another telescope: its kinds of picture, its map, its pixel sizes. */
 function pickTel(t) {
   if (!TELS[t]) t = 'spherex';
-  const changedTel = S.tel !== t; S.tel = t; if (changedTel) S.res = 'auto';
-  try { localStorage.setItem('chrono-studio-tel', t); } catch { /* private mode */ }
-  marks('tel', 't', t); $('telsay').textContent = T['tel_' + t];
+  const changedTel = S.tel !== t, few = !!TELS[t].fields, was = changedTel && S.al ? frameFromMap() : null, wasFew = !!TELS[S.tel].fields; S.tel = t; if (changedTel) S.res = 'auto';
+  marks('tel', 't', t); $('telsay').textContent = T['tel_' + t]; $('placehelp').textContent = T['placeHelp_' + t] || T.placeHelp; buildPlaces();
   buildKinds(); if (!kindsOf(t).includes(S.recipe)) S.recipe = kindsOf(t)[0];
   if (changedTel) S.setMap?.(TELS[t].map);
-  pickRecipe(S.recipe); tellMapNote();
+  // Roman: to one of its places, unless the map is at one already; back from it: to where the map was
+  if (was && few && !wasFew) { S.before = { f: was, turn: S.turn, shape: S.shape, ratio: S.ratio }; if (within(t, was.ra, was.dec)) showOnMap(was.ra, was.dec, was.w); else goPlace(PLACES.find(p => p[7] === t)); }
+  if (was && !few && wasFew) {
+    const b = S.before; S.before = null;
+    if (b) { S.shape = b.shape; S.ratio = b.ratio; marks('shape', 's', S.shape); layFrame(); S.turn = b.turn; $('turn').value = S.turn; showOnMap(b.f.ra, b.f.dec, b.f.w, b.f.rot); } else showOnMap(was.ra, was.dec, 4);
+  }
+  layFieldPic(); pickRecipe(S.recipe); tellMapNote();
 }
 function tellMapNote() { const m = $('maplayer').value; $('mapnote').hidden = !m || m === TELS[S.tel].map; $('mapnote').textContent = fill(T.mapNoteTel, { tel: TELS[S.tel].name }); }
 function marks(group, attr, value) { for (const b of $(group).children) { const on = b.dataset[attr] === String(value); b.setAttribute(group === 'kind' ? 'aria-checked' : 'aria-pressed', on); } }
 function pickRecipe(r) { if (!kindsOf(S.tel).includes(r)) r = kindsOf(S.tel)[0]; S.recipe = r; marks('kind', 'r', r); marks('kind2', 'r', r); buildOwn(); tell(); }
 function pickQuality(n) { S.quality = n; marks('quality', 'q', n); marks('quality2', 'q', n); $('qsay').textContent = T[`q${n}d`]; tell(); }
-function pickShape(s) { if (s === 'free') S.ratio = boxH ? boxW / boxH : 1; S.shape = s; marks('shape', 's', s); const f = frameFromMap(); layFrame(); if (f) showOnMap(f.ra, f.dec, Math.max(f.w, f.h) * Math.min(1, shapeOf())); tell(); }
+function pickShape(s) { if (s === 'free') S.ratio = boxH ? boxW / boxH : 1; S.shape = s; marks('shape', 's', s); const f = frameFromMap(); layFrame(); if (f) showOnMap(f.ra, f.dec, Math.max(f.w, f.h) * Math.min(1, shapeOf())); hold(); tell(); }
 
 const MAP_Z = 62;          // the map's frame of the SPHEREx cube: 3.29 µm
 /** Tell the map library to show frame MAP_Z of the SPHEREx cube (the main map's own rule, sky.js). */
@@ -241,8 +287,9 @@ async function initMap(start) {
   await A.init;
   // SPHEREx's own sky is the first map, its cube shown at 3.3 µm where the clouds that make good pictures glow (the
   // library opens a cube on its middle frame, which is blank in this one: it is sent to that frame at once)
-  const layer = id => { const m = MAPS.find(x => x[0] === id) || MAPS[0]; return A.HiPS(m[2], { name: m[0], successCallback: h => { if (m[0] === 'spherex') mapSlice(h); } }); };
-  S.al = A.aladin('#map', {
+  // 2MASS around Roman's frame, a few arcminutes wide, is a yellow blur: kept quiet
+  const layer = id => { const m = MAPS.find(x => x[0] === id) || MAPS[0]; return A.HiPS(m[2], { name: m[0], ...(id === '2mass' && TELS[S.tel].fields ? { brightness: -0.35, saturation: -0.7 } : {}), successCallback: h => { if (m[0] === 'spherex') mapSlice(h); } }); };
+  S.aladin = A; S.al = A.aladin('#map', {
     survey: layer(TELS[S.tel].map), target: `${start.ra} ${start.dec}`, fov: 12, projection: 'TAN', cooFrame: 'ICRS',
     showReticle: false, showLayersControl: false, showProjectionControl: false, showFullscreenControl: false, showFrame: false, showCooGridControl: false,
     showSettingsControl: false, showShareControl: false, showZoomControl: false, showCooLocation: false, showFov: false, showStatusBar: false, showContextMenu: false,
@@ -251,12 +298,13 @@ async function initMap(start) {
   keepWidth(S.al);
   try { S.al.contextMenu = null; S.al.on('rightClickMove', () => {}); } catch { /* cosmetic */ }
   layFrame(); showOnMap(start.ra, start.dec, start.w, start.rot ?? 0);
-  for (const ev of ['positionChanged', 'zoomChanged']) { try { S.al.on(ev, () => { if (S.turn === 'level' && ev === 'positionChanged') applyTurn(); tell(); }); } catch { /* older builds */ } }
+  for (const ev of ['positionChanged', 'zoomChanged']) { try { S.al.on(ev, () => { if (S.turn === 'level' && ev === 'positionChanged') applyTurn(); hold(); tell(); }); } catch { /* older builds */ } }
   S.setMap = id => { $('maplayer').value = id; try { S.al.setBaseImageLayer(layer(id)); } catch { /* the map keeps what it shows */ } if (id === 'spherex') mapSliceSoon(); tellMapNote(); };
   $('maplayer').value = TELS[S.tel].map; tellMapNote();
   $('maplayer').onchange = e => S.setMap(e.target.value);
   if (S.tel === 'spherex') mapSliceSoon();
-  setInterval(tell, 1500);          // a twist with two fingers changes nothing the map reports: look again now and then
+  layFieldPic();
+  setInterval(() => { hold(); tell(); }, 1500);          // a twist with two fingers changes nothing the map reports: look again now and then
   tell();
 }
 
@@ -286,6 +334,7 @@ async function find(text) {
   const say = $('findmsg'); say.textContent = ''; text = text.trim(); if (!text) return;
   let at = parseCoords(text);
   if (!at) { try { at = await resolveName(text); if (!at) { say.textContent = T.notFound; return; } } catch { say.textContent = T.unreachable; return; } }
+  if (TELS[S.tel].fields && !within(S.tel, at.ra, at.dec)) { say.textContent = T.onlyPlaces; return; }          // no data there: the list says where there is
   const f = frameFromMap(); showOnMap(at.ra, at.dec, f ? f.w : 4); if (S.turn === 'level') applyTurn(); tell();
 }
 
@@ -448,7 +497,7 @@ function showPic(p) {
 function marksOn(x, W, H, doc, p) {
   const v = View.viewOf(doc), [cw, ch] = View.outSize(v, p.W, p.H);
   const rects = p.rects.map(r => View.rectOn(v, p.W, p.H, r)).filter(Boolean);
-  drawMarks(x, W, H, { doc, rects: rects.length ? rects : [{ id: 'all', x: 0, y: 0, w: cw, h: ch }], picW: cw, picH: ch, name: S.name, T, lang, view: v });
+  drawMarks(x, W, H, { doc, rects: rects.length ? rects : [{ id: 'all', x: 0, y: 0, w: cw, h: ch }], picW: cw, picH: ch, each: p.scale, name: S.name, T, lang, view: v });
 }
 
 // ------------------------------------------------------------------------------------------------ undo and redo
@@ -548,7 +597,7 @@ function wireFrameGrips() {
         const w = Math.max(60, 2 * Math.abs(ev.clientX - cx)), h = Math.max(60, 2 * Math.abs(ev.clientY - cy));
         if (S.shape === 'free') { S.ratio = clamp(w / h, 0.2, 5); }
         const a = shapeOf(), big = Math.min(roomW, roomH * a), want = S.shape === 'free' ? w : Math.max(w, h * a);
-        S.frameK = clamp(want / big, 0.15, 1); layFrame(); tell();
+        S.frameK = clamp(want / big, 0.15, 1); layFrame(); hold(); tell();
       };
       const up = () => { g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up); };
       g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
@@ -887,10 +936,11 @@ const mbOf = bytes => `${num(bytes / 1e6, bytes < 1e7 ? 1 : 0)} ${lang === 'fr' 
 function tellSource() {
   if (!S.doc) return;
   const tel = S.doc.tel || 'spherex', zs = uniquePlanes(S.doc), tiles = S.opened?.tileIds || [], order = S.opened?.order ?? 5;
-  $('srcline').textContent = fill(T['srcLine_' + tel] || T.srcLine, { list: zs.map(sayUm).join(' · ') });
+  const p = fieldNear(tel, S.doc.frame.ra, S.doc.frame.dec);
+  $('srcline').textContent = fill(T['srcLine_' + tel] || T.srcLine, { list: zs.map(sayUm).join(' · '), prog: p?.prog });
   const files = tel === 'spherex' ? tiles.map(t => [`${SOURCES[0]}/Norder5/Dir${Math.floor(t / 10000) * 10000}/Npix${t}_cube.fits`, `Npix${t}_cube.fits`])
     : zs.filter(z => bandOf(z)).flatMap(z => tiles.map(t => [tileUrl(bandOf(z), order, t), `${bandOf(z).key} · Norder${order}/Npix${t}.fits`]));
-  $('srcsum').textContent = fill(T.srcFiles, { n: files.length });
+  $('srcsum').textContent = fill(T['srcFiles_' + tel] || T.srcFiles, { n: files.length });
   $('srcfiles').innerHTML = files.map(([u, name]) => `<li><a href="${u}" target="_blank" rel="noopener">${name}</a></li>`).join('');
   $('srcbox').hidden = !zs.length;
 }
@@ -977,9 +1027,14 @@ const DATA_SAYS = {
   spherex: 'Data: NASA SPHEREx all-sky cube, DR1 (NASA/JPL-Caltech, IPAC).',
   wise: 'Data: AllWISE Atlas images (NASA/JPL-Caltech/UCLA), HiPS by CDS, read from IRSA.',
   dss: 'Data: Digitized Sky Survey 2, red plates (STScI/NASA; Palomar/Caltech, UK Schmidt/AAO), HiPS by CDS, read from IRSA.',
+  roman: 'Data: NASA, STScI, Nancy Grace Roman Space Telescope, programme {prog}.',
 };
+/** The same for the picture open: Roman's with the programme that observed the place. */
+const dataSays = () => { const f = S.doc?.frame; return fill(DATA_SAYS[telNow()], { prog: f && fieldNear(telNow(), f.ra, f.dec)?.prog }); };
+/** What Roman's archive asks to be said wherever its data are used (https://roman-docs.stsci.edu/acknowledgements), in lines short enough for a FITS file. */
+const thanks = () => (telNow() === 'roman' ? ['Based on observations made with the NASA Nancy Grace Roman Space', 'Telescope, from MAST at the Space Telescope Science Institute (STScI).', 'Level 3 mosaics laid out in tiles; bright star cores were filled.'] : []);
 const telNow = () => S.doc?.tel || 'spherex';
-const fileText = () => ({ Software: 'ChronosphereX picture studio (chronospherex.com)', Description: `${S.name ? `Processing: ${S.name}. ` : ''}${DATA_SAYS[telNow()]} Made at chronospherex.com` });
+const fileText = () => ({ Software: 'ChronosphereX picture studio (chronospherex.com)', Description: `${S.name ? `Processing: ${S.name}. ` : ''}${[dataSays(), ...thanks()].join(' ')} Made at chronospherex.com` });
 async function makeFile() {
   const d = S.doc, base = `chronospherex-${slug()}`;
   if (S.format === 'json') return { blob: new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' }), name: `${base}.json` };
@@ -996,12 +1051,12 @@ async function makeFile() {
       const plain = t => t.replace(/\s*·\s*/g, ' ').replace(/–/g, '-').replace(/µm/g, 'um').replace(/α/g, 'alpha').replace(/[^\x20-\x7e]/g, '').slice(0, 60);
       const cards = p.layers.map((l, i) => [`LAYER${i + 1}`, plain(layerName(d.layers.find(x => x.id === l.id), STR.en, 'en'))]);
       const arr = p.layers.map(l => cut(new Float32Array(l.data)));
-      return { blob: fits(arr.map(a => a.data), arr[0].W, arr[0].H, fr, { wcs, cards, ...fitsOf(), notes: ['Layers as the studio combines them, background taken off, not stretched.', 'Saturated star cores and survey gaps are filled.'] }), name: `${base}-layers.fits` };
+      return { blob: fits(arr.map(a => a.data), arr[0].W, arr[0].H, fr, { wcs, cards, ...fitsOf(), notes: ['Layers as the studio combines them, background taken off, not stretched.', 'Saturated star cores and survey gaps are filled.', ...thanks()] }), name: `${base}-layers.fits` };
     }
     const p = await ask({ t: 'planes' });
     const cards = p.planes.flatMap((pl, i) => [[`WAVE${i + 1}`, bandOf(pl.z)?.um ?? WAVES[pl.z], bandOf(pl.z) ? 'micron, band ' + bandOf(pl.z).key : 'micron, plane ' + pl.z]]);
     const arr = p.planes.map(pl => cut(new Float32Array(pl.data)));
-    return { blob: fits(arr.map(a => a.data), arr[0].W, arr[0].H, fr, { wcs, cards, ...fitsOf(), notes: [telNow() === 'spherex' ? 'Planes of the SPHEREx cube as read, resampled to this frame.' : 'Bands as read from the HiPS tiles, resampled to this frame.', 'Saturated star cores are filled with the largest value around them;', 'pixels the survey has not covered are NaN.'] }), name: `${base}-wavelengths.fits` };
+    return { blob: fits(arr.map(a => a.data), arr[0].W, arr[0].H, fr, { wcs, cards, ...fitsOf(), notes: [telNow() === 'spherex' ? 'Planes of the SPHEREx cube as read, resampled to this frame.' : 'Bands as read from the HiPS tiles, resampled to this frame.', 'Saturated star cores are filled with the largest value around them;', 'pixels the survey has not covered are NaN.', ...thanks()] }), name: `${base}-wavelengths.fits` };
   }
   // an 8-bit picture: the full frame, brought to the size asked for, with the words drawn on it
   const p = await ask({ t: 'render', doc: d, target: 'full' }); if (p.missing) throw new Error('missing');
@@ -1017,7 +1072,7 @@ async function makeFile() {
 /** A FITS file's words about its telescope. */
 function fitsOf() {
   const tel = telNow();
-  return { unit: TELS[tel].unit, telescope: TELS[tel].name, data: DATA_SAYS[tel], origin: tel === 'spherex' ? 'cut from the SPHEREx DR1 all-sky cube' : `cut from the ${TELS[tel].name} HiPS maps at IRSA` };
+  return { unit: TELS[tel].unit, telescope: TELS[tel].name, data: dataSays(), origin: tel === 'spherex' ? 'cut from the SPHEREx DR1 all-sky cube' : tel === 'roman' ? 'cut from Roman level 3 mosaics' : `cut from the ${TELS[tel].name} HiPS maps at IRSA` };
 }
 const outSay = t => { $('outsay').textContent = t; };
 function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); }
@@ -1045,7 +1100,9 @@ function wire() {
   $('mode').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
   $('shape').onclick = e => { const b = e.target.closest('button'); if (b) pickShape(b.dataset.s); };
   $('kind').onclick = e => { const b = e.target.closest('button'); if (b) pickRecipe(b.dataset.r); };
-  $('tel').onclick = e => { const b = e.target.closest('button'); if (b) { pickTel(b.dataset.t); count(`tel-${b.dataset.t}`); } };
+  $('tel').onclick = e => { const b = e.target.closest('button'); if (!b) return; pickTel(b.dataset.t); count(`tel-${b.dataset.t}`);
+    try { localStorage.setItem('chrono-studio-tel', S.tel); } catch { /* private mode */ }          // for the next visit: what was pressed here, not what a link brought (the dust curtain's opens on Roman, which has two places only)
+  };
   $('res').onchange = e => { S.res = e.target.value === 'auto' ? 'auto' : +e.target.value; tellNow(); };
   $('quality').onclick = e => { const b = e.target.closest('button'); if (b) pickQuality(+b.dataset.q); };
   $('kind2').onclick = e => { const b = e.target.closest('button'); if (b) switchRecipe(b.dataset.r, S.quality); };
@@ -1053,13 +1110,11 @@ function wire() {
   $('turn').onchange = e => { S.turn = e.target.value; applyTurn(); tell(); };
   for (const k of ['ra', 'dec', 'w', 'h', 'pa']) { const e = $('n_' + k); e.onchange = () => typed(k); e.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); e.blur(); } }; e.onfocus = () => e.select(); }
   $('places').onclick = e => {
-    const b = e.target.closest('button'); if (!b) return; const p = PLACES[+b.dataset.p];
-    S.shape = p[4]; marks('shape', 's', S.shape); layFrame(); S.turn = p[6] || 'north'; $('turn').value = S.turn;
-    showOnMap(p[1], p[2], p[3], S.turn === 'level' ? galacticUp(p[1], p[2]) : 0); pickRecipe(p[5]); S.placeTitle = T[p[0]];
+    const b = e.target.closest('button'); if (b) goPlace(PLACES[+b.dataset.p]);
   };
   $('find').onsubmit = e => { e.preventDefault(); $('q').blur(); find($('q').value); };
-  $('zin').onclick = () => { S.al?.setFoV(clamp(S.al.getFov()[0] / 1.5, 0.03, 120)); tell(); };
-  $('zout').onclick = () => { S.al?.setFoV(clamp(S.al.getFov()[0] * 1.5, 0.03, 120)); tell(); };
+  $('zin').onclick = () => { S.al?.setFoV(clamp(S.al.getFov()[0] / 1.5, 0.03, 120)); hold(); tell(); };
+  $('zout').onclick = () => { S.al?.setFoV(clamp(S.al.getFov()[0] * 1.5, 0.03, 120)); hold(); tell(); };
   $('get').onclick = () => { retry = getPicture; getPicture().catch(e => { busy(false); note([{ text: String(e.message || e), warn: true }]); }); };
   $('stop').onclick = () => { worker?.postMessage({ t: 'stop' }); };
   $('another').onclick = backToPlace;
@@ -1095,8 +1150,9 @@ let start = { ra: 98.0, dec: 4.95, w: 3, rot: 0 };          // the Rosette Nebul
 const asked = fromQuery(location.search);
 let last = null; try { last = !asked && sessionStorage.getItem('chrono-studio-last'); } catch { last = null; }
 const from = asked || (last ? fromQuery('?' + last) : null);
+if (!from && TELS[q0.get('tel')]) S.tel = q0.get('tel');
 if (from) {
-  const f = from.frame, w = f.w || (f.fov ? clamp(f.fov * 0.5, 1.5, 8) : 4), h = f.h || w;
+  const few = TELS[from.tel]?.fields, f = from.frame, w = f.w || (few && f.fov ? Math.min(f.fov, few[0].side / 60) : 0) || (f.fov ? clamp(f.fov * 0.5, 1.5, 8) : 4), h = f.h || w;
   start = { ra: f.ra, dec: f.dec, w, rot: f.rot || 0 };
   // the telescope: the link's own (none: SPHEREx, as every link made before 5 Dec 2026), or the one its kind belongs to
   S.tel = TELS[from.tel] ? from.tel : TEL_IDS.find(t => t !== 'spherex' && kindsOf(t).includes(from.recipe)) || 'spherex';
@@ -1110,6 +1166,9 @@ if (from) {
   if (Math.abs((f.rot || 0) - galacticUp(f.ra, f.dec)) < 0.6 && Math.abs(f.rot || 0) > 0.6) S.turn = 'level'; else if (Math.abs(f.rot || 0) > 0.6) S.turn = 'free';
   if (asked && asked.frame.w && (asked.rest || q0.get('r'))) S.fromLink = asked;
 }
+// a telescope with a few places only (Roman), and the map elsewhere: its first place
+if (TELS[S.tel].fields && !within(S.tel, start.ra, start.dec)) { const p = PLACES.find(q => q[7] === S.tel); start = { ra: p[1], dec: p[2], w: p[3], rot: 0 }; S.shape = p[4]; S.turn = 'north'; S.fromLink = null; }
 marks('shape', 's', S.shape); $('turn').value = S.turn; { const res = S.res; pickTel(S.tel); S.res = res; } pickRecipe(S.recipe); pickQuality(S.quality);
-initMap(start).then(() => { if (q0.has('guide')) guide.start(q0.get('guide') || 'apod'); else if (!S.fromLink) guide.offer(); }).catch(e => { $('findmsg').textContent = e?.noLibrary ? T.nomap : T.failed; });
+const make = q0.has('make'); if (make) { q0.delete('make'); history.replaceState(history.state, '', `${location.pathname}?${q0}`); }          // the dust curtain's "Make a picture with this": made at once, not again at a reload
+initMap(start).then(() => { if (make) $('get').click(); else if (q0.has('guide')) guide.start(q0.get('guide') || 'apod'); else if (!S.fromLink && !TELS[S.tel].fields) guide.offer(); }).catch(e => { $('findmsg').textContent = e?.noLibrary ? T.nomap : T.failed; });
 if (new URLSearchParams(location.search).has('debug')) window.__studio = { S, ask, frameFromMap, showOnMap, render, getPicture, take, makeFile, guide, SET };

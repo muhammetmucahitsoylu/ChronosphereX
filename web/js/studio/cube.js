@@ -4,10 +4,10 @@
 // store, which answers several times faster). Each order-5 tile is one FITS file of 102 planes, 512 x 512 values of
 // 4 bytes each (big-endian, MJy/sr), the planes one after another from byte 8640. Only the rows a frame needs of the
 // planes asked for are fetched; a wide frame averages blocks of them as they arrive.
-// WISE and DSS: HiPS tiles of the order that matches the frame's pixels, each a whole small FITS file (WISE's often
-// gzipped without saying so: told by their first two bytes).
+// WISE, DSS and Roman: HiPS tiles of the order that matches the frame's pixels, each a whole small FITS file (WISE's
+// often and Roman's always gzipped without saying so: told by their first two bytes).
 import { TILE, TILE_PX, makeMap, resample, bytesPerPlane } from './geom.js';
-import { TELS, planOf, bandOf, tileUrl } from './sources.js';
+import { planOf, bandOf, tileUrl, hipsBytes } from './sources.js';
 
 export const SOURCES = [
   'https://nasa-irsa-spherex.s3.amazonaws.com/dr1/hips5_cube/hips_20261026',
@@ -120,7 +120,7 @@ export function fitsImage(buf) {
 export async function readFrame(frame, planes, { onPlane, onBytes, signal, lanes = 6, fetcher, sources, map, tel = 'spherex' } = {}) {
   const plan = planOf(tel, frame.scale);
   map ??= makeMap(frame, 1, plan.order, plan.bin);
-  const S = map.tiles.length, TP = map.tw * map.tw, per = tel === 'spherex' ? bytesPerPlane(map) : S * TELS[tel].tileBytes, all = per * planes.length;
+  const S = map.tiles.length, TP = map.tw * map.tw, per = tel === 'spherex' ? bytesPerPlane(map) : hipsBytes(tel, map.order, S, frame.ra, frame.dec), all = per * planes.length;
   let got = 0, done = 0;
   for (const z of planes) {
     const atlas = new Float32Array(S * TP).fill(NaN);
@@ -152,7 +152,7 @@ export async function readFrame(frame, planes, { onPlane, onBytes, signal, lanes
 /** What a frame costs before anything is fetched: tiles, bytes per band, pixels. Quick (a coarse table). */
 export function cost(frame, tel = 'spherex') {
   const plan = planOf(tel, frame.scale), step = Math.max(1, Math.round(Math.min(frame.W, frame.H) / 160)), m = makeMap(frame, step, plan.order, plan.bin);
-  if (tel !== 'spherex') return { tiles: m.tiles.length, bytesPerPlane: m.tiles.length * TELS[tel].tileBytes, W: frame.W, H: frame.H };
+  if (tel !== 'spherex') return { tiles: m.tiles.length, bytesPerPlane: hipsBytes(tel, plan.order, m.tiles.length, frame.ra, frame.dec), W: frame.W, H: frame.H };
   // a coarse table can miss a row or two at a tile's edge: allow for it
   let rows = 0; for (let s = 0; s < m.tiles.length; s++) rows += Math.min(m.tw, m.rows[2 * s + 1] - m.rows[2 * s] + 1 + 2 * step);
   return { tiles: m.tiles.length, bytesPerPlane: rows * (1 << plan.bin) * TILE * 4, W: frame.W, H: frame.H };

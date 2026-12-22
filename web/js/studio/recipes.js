@@ -83,6 +83,27 @@ export const RECIPES = {
     layers: [layer('R', { kind: 'band', planes: [300] }, [1, 1, 1], { lo: 40, hi: 99.9, k: 6 })],
     look: {},
   }),
+  // Roman's three filters in one picture, each stretched alike and added: 2.13 µm red, 1.58 µm green, 1.06 µm blue, each
+  // leaning a little on the next so that the three together make white (a star burnt out in all of them) and no pure green
+  roman: () => ({
+    layout: 'one', blend: 'add', balance: 'own',
+    layers: [
+      layer('F213', { kind: 'band', planes: [402] }, [1, 0.22, 0], { lo: 2, hi: 99.8, k: 60 }),
+      layer('F158', { kind: 'band', planes: [401] }, [0.05, 0.74, 0.32], { lo: 2, hi: 99.8, k: 60 }),
+      layer('F106', { kind: 'band', planes: [400] }, [0, 0.06, 0.72], { lo: 2, hi: 99.8, k: 60 }),
+    ],
+    look: { sharpen: 0.3 },
+  }),
+  // the same place at the three wavelengths, side by side, one black and one white for all three
+  rdust: () => ({
+    layout: 'panels', blend: 'add', balance: 'linked',
+    layers: [
+      layer('p1', { kind: 'band', planes: [400] }, [0.43, 0.88, 1], { lo: 3, hi: 99.8, k: 60 }),
+      layer('p2', { kind: 'band', planes: [401] }, [1, 0.72, 0.36], { lo: 3, hi: 99.8, k: 60 }),
+      layer('p3', { kind: 'band', planes: [402] }, [1, 0.42, 0.3], { lo: 3, hi: 99.8, k: 60 }),
+    ],
+    look: {},
+  }),
 };
 
 /** Pro, step one: a picture from wavelengths of one's own choosing. One layer for each, coloured along the spectrum the
@@ -90,7 +111,7 @@ export const RECIPES = {
  *  is the one of the 'stars' picture, which shares the colours out so that plain stars come out near white. */
 export const OWN_MAX = 8, OWN_START = [around(1.25)[0], around(2.2)[0], around(3.6)[0]];
 /** The bands Pro's own picture starts with, for each telescope (WISE: three of its four, its sharp ones and 12 µm). */
-export const OWN_FIRST = { spherex: OWN_START, wise: [200, 201, 202] };
+export const OWN_FIRST = { spherex: OWN_START, wise: [200, 201, 202], roman: [400, 401, 402] };
 export function ownRecipe(planes) {
   const tel = telOf(planes[0] ?? 0), zs = [...new Set(planes)].filter(z => isBand(tel, z)).sort((a, b) => a - b).slice(0, OWN_MAX), n = zs.length;
   // t: 0 for the shortest wavelength chosen, 1 for the longest: blue, cyan, green, yellow, red

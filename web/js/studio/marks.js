@@ -10,7 +10,7 @@ export const CREDIT = creditOf(null);
 const SERIF = '"Instrument Serif", "Iowan Old Style", Georgia, serif', SANS = '"IBM Plex Sans", system-ui, "Segoe UI", sans-serif';
 
 const um = (v, T, n = 2) => v.toFixed(n).replace('.', T.dec);
-/** A layer said in words: "dust · 3.29–3.38 µm", "1.20 µm", "2.58–3.67 µm"; WISE's and DSS's by their bands'
+/** A layer said in words: "dust · 3.29–3.38 µm", "1.20 µm", "2.58–3.67 µm"; the other telescopes' by their bands'
  *  names: "W1 · 3.4 µm", "W3 + W4 · 12–22 µm". `bare`: the wavelengths alone. */
 export function layerName(L, T, lang, bare = false) {
   if (!L) return '';
@@ -30,7 +30,7 @@ export function layerName(L, T, lang, bare = false) {
 
 /**
  * x: a canvas' 2D context of W x H pixels holding the picture. o.rects: where each panel lies in the picture's own
- * pixels (o.picW x o.picH); o.doc: the picture's description; o.name: whose processing it is; o.T: the words.
+ * pixels (o.picW x o.picH); o.each: how many of the data's pixels one of those stands for (a quick picture: more than one); o.doc: the picture's description; o.name: whose processing it is; o.T: the words.
  */
 export function drawMarks(x, W, H, o) {
   const { doc, rects, picW, name, T, lang } = o, k = W / picW, m = doc.marks || {};
@@ -57,9 +57,9 @@ export function drawMarks(x, W, H, o) {
 
   // bottom left, upwards: the colour key, then the scale bar; above the credit line where they would run into it
   // (27 Nov 2026, the user: "ölçek çubuğu çakışıyor": a long name in the credit met the scale bar on a narrow picture)
-  const pxPerDeg = 3600 / doc.frame.scale * k, want = paneW * 0.2;
-  const steps = [1 / 60, 2 / 60, 5 / 60, 10 / 60, 15 / 60, 0.5, 1, 2, 5, 10], deg = steps.reduce((b, s) => (Math.abs(s * pxPerDeg - want) < Math.abs(b * pxPerDeg - want) ? s : b));
-  const barLen = deg * pxPerDeg, barLabel = deg >= 1 ? `${deg}°` : `${Math.round(deg * 60)}′`;
+  const pxPerDeg = 3600 / doc.frame.scale * k / (o.each || 1), want = paneW * 0.2;
+  const steps = [...(doc.tel === 'roman' ? [2 / 3600, 5 / 3600, 10 / 3600, 20 / 3600, 30 / 3600] : []), 1 / 60, 2 / 60, 5 / 60, 10 / 60, 15 / 60, 0.5, 1, 2, 5, 10], deg = steps.reduce((b, s) => (Math.abs(s * pxPerDeg - want) < Math.abs(b * pxPerDeg - want) ? s : b));
+  const barLen = deg * pxPerDeg, barLabel = deg >= 1 ? `${deg}°` : deg < 1 / 60 ? `${Math.round(deg * 3600)}″` : `${Math.round(deg * 60)}′`;
   x.font = `400 ${Math.round(unit * 1.05)}px ${SANS}`;
   let leftW = m.scale ? barLen + unit * 0.5 + x.measureText(barLabel).width : 0;
   if (m.key && !panels) for (const L of on) leftW = Math.max(leftW, unit * 1.05 * 1.25 + x.measureText(layerName(L, T, lang)).width);

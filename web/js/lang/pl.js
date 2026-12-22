@@ -208,6 +208,7 @@ export default {
   ", in these D{0} images": ", na tych obrazach D{0}",
   "<tr><td>{0}</td><td colspan=\"3\">not detected</td></tr>": "<tr><td>{0}</td><td colspan=\"3\">nie wykryto</td></tr>",
   "<table class=\"t\"><thead><tr><th>{0}</th><th title=\"How far the catalogue says it should have moved since the first visit: proper motion and parallax\">Predicted path</th><th title=\"Distance between the measured and the predicted position, after taking out one offset common to all visits\">Measured place: off by</th></tr></thead><tbody>{1}</tbody></table>\n      <p class=\"hint verdict\"><b>This page’s estimate: {2}″ ± {3}″ per year towards the {4}</b>{5}. The astronomers’ value (catalogue): {6}″ per year towards the {7}, and it is the one to rely on. {8} One SPHEREx pixel is 6.15″.</p>": "<table class=\"t\"><thead><tr><th>{0}</th><th title=\"O ile powinien się przesunąć od pierwszej obserwacji według katalogu: ruch własny i paralaksa\">Przewidziana droga</th><th title=\"Odległość między pozycją zmierzoną a przewidzianą, po odjęciu jednego przesunięcia wspólnego dla wszystkich obserwacji\">Odchylenie zmierzonego położenia</th></tr></thead><tbody>{1}</tbody></table><p class=\"hint verdict\"><b>Oszacowanie tej strony: {2}″ ± {3}″ na rok na {4}</b>{5}. Wartość astronomów (katalog): {6}″ na rok na {7}; to ona jest wartością odniesienia. {8} Jeden piksel SPHEREx to 6,15″.</p>",
+  "<b>Moves too little to show here.</b> The catalogue says {0}″ a year.": "<b>Porusza się za wolno, by było to tu widać.</b> Według katalogu {0}″ na rok.",
   "<b>Moving {0}″ a year</b> towards the {1}. The catalogue says {2}″{3}.": "<b>Porusza się o {0}″ na rok</b> na {1}. Katalog podaje {2}″{3}.",
   " towards the {0}": " na {0}",
   "<p class=\"hint verdict\"><b>Probably two stars, not motion.</b> The measured position differs by {0}″ between {1} in D{2}, but the light did not leave the old spot or build up at the new one. That is what a close pair of stars looks like. {3}</p>": "<p class=\"hint verdict\"><b>Prawdopodobnie dwie gwiazdy, nie ruch.</b> Zmierzona pozycja różni się o {0}″ między {1} w D{2}, ale światło nie opuściło starego miejsca ani nie zebrało się w nowym. Tak wygląda ciasna para gwiazd. {3}</p>",
@@ -392,7 +393,7 @@ export default {
   "this object": "ten obiekt",
   "Brightness over time": "Jasność w czasie",
   "Each measurement in the selected detector, divided by the spot's own average spectrum at that wavelength, so colour does not pass for variability. A steady star stays near 1.": "Każdy pomiar w wybranym detektorze, podzielony przez własne średnie widmo tego miejsca w danej długości fali, tak aby barwa nie udawała zmienności. Stała gwiazda pozostaje blisko 1.",
-  "Images: NASA SPHEREx, served by NASA/IPAC (IRSA). Catalogues: Gaia DR3, CatWISE2020, SIMBAD. Sky atlas: Aladin Lite. Encyclopedia cards: Wikipedia.": "Obrazy: NASA SPHEREx, udostępniane przez NASA/IPAC (IRSA). Katalogi: Gaia DR3, CatWISE2020, SIMBAD. Atlas nieba: Aladin Lite. Karty encyklopedyczne: Wikipedia.",
+  "Images: NASA SPHEREx, served by NASA/IPAC (IRSA). Catalogues: Gaia DR3 and DR4, CatWISE2020, SIMBAD. Sky atlas: Aladin Lite. Encyclopedia cards: Wikipedia.": "Obrazy: NASA SPHEREx, udostępniane przez NASA/IPAC (IRSA). Katalogi: Gaia DR3 i DR4, CatWISE2020, SIMBAD. Atlas nieba: Aladin Lite. Karty encyklopedyczne: Wikipedia.",
   "A walk through the panel": "Przegląd panelu",
   "Red dwarf star": "Czerwony karzeł",
   "The star whose place in the sky changes fastest: 10.4 arcseconds per year, about 1.7 SPHEREx pixels.": "Gwiazda, której położenie na niebie zmienia się najszybciej: 10,4 sekundy łuku na rok, około 1,7 piksela SPHEREx.",
@@ -942,5 +943,15 @@ export default {
   "The objects, search and the guided tour still work.": "Obiekty, wyszukiwanie i wycieczka z przewodnikiem nadal działają.",
   "<b>No usable pictures here</b><span class=\"why\">Pictures SPHEREx took of this spot: {0}. In every one it is marked unusable, as happens where a star is too bright for the detector.</span>": "<b>Brak użytecznych zdjęć</b><span class=\"why\">Zdjęcia tego miejsca wykonane przez SPHEREx: {0}. Na każdym jest ono oznaczone jako nieużyteczne, jak wtedy, gdy gwiazda jest zbyt jasna dla detektora.</span>",
   "<b>Its light is mixed with a brighter star’s.</b> The change seen here may be that star’s, so nothing is concluded about this spot.": "<b>Jego światło miesza się ze światłem jaśniejszej gwiazdy.</b> Widoczna tu zmiana może pochodzić od tamtej gwiazdy, dlatego o tym miejscu nic się nie wnioskuje.",
-  "<b>Its light is mixed with a brighter star’s.</b> So whether this spot itself moves cannot be told here.": "<b>Jego światło miesza się ze światłem jaśniejszej gwiazdy.</b> Dlatego nie można tu powiedzieć, czy samo to miejsce się porusza."
+  "<b>Its light is mixed with a brighter star’s.</b> So whether this spot itself moves cannot be told here.": "<b>Jego światło miesza się ze światłem jaśniejszej gwiazdy.</b> Dlatego nie można tu powiedzieć, czy samo to miejsce się porusza.",
+  "Star that circles a black hole": "Gwiazda krążąca wokół czarnej dziury",
+  "An ordinary-looking star, about 1,900 light-years away. The Gaia space telescope found the black hole it circles; hence the name (BH: black hole).": "Zwyczajnie wyglądająca gwiazda, około 1900 lat świetlnych stąd. Czarną dziurę, wokół której krąży, odkrył kosmiczny teleskop Gaia; stąd nazwa (BH: po angielsku czarna dziura).",
+  "The star in the ring looks like any other here. Its swing around the black hole is over a hundred times smaller than one pixel of this picture. Gaia, a space telescope that measures the places of stars, followed it for five years.": "Gwiazda w pierścieniu wygląda tu jak każda inna. Jej ruch wokół czarnej dziury jest ponad sto razy mniejszy niż jeden piksel tego obrazu. Gaia, teleskop kosmiczny mierzący położenia gwiazd, śledziła ją przez pięć lat.",
+  "The star in the ring looks like any other here. Its swing is over a hundred times smaller than one pixel of this picture.": "Gwiazda w pierścieniu wygląda tu jak każda inna. Jej ruch jest ponad sto razy mniejszy niż jeden piksel tego obrazu.",
+  "parallax from Gaia Collaboration 2024": "paralaksa według Gaia Collaboration 2024",
+  "The discovery: Gaia Collaboration 2024, A&A 686, L2": "Odkrycie: Gaia Collaboration 2024, A&A 686, L2",
+  "The Roman telescope looked closer here": "Teleskop Roman przyjrzał się temu miejscu",
+  "<b>NASA’s new Roman space telescope took pictures here.</b><br>{0} · filters: {1}": "<b>Roman, nowy teleskop kosmiczny NASA, zrobił tu zdjęcia.</b><br>{0} · filtry: {1}",
+  "NASA’s picture of this region": "Zdjęcie tego obszaru od NASA",
+  "About the telescope (NASA)": "O teleskopie (NASA)"
 };

@@ -11,6 +11,7 @@ import * as Movers from './movers.js';
 import * as Bodies from './bodies.js';
 import * as Lang from './lang.js';
 import * as Years from './years.js';
+import * as Film from './gaiafilm.js';
 import * as Point from './point.js';
 import * as Names from './names.js';
 import * as Topics from './topics.js';
@@ -94,8 +95,8 @@ const lcPlot = new Plot($('lc'), $('lc').nextElementSibling);
 const isPreset = () => !!(S.target && S.size === S.target.size);
 /** A showcase body whose every exposure is cut out around the body itself (scripts/build_body.mjs): it stays in the middle, the stars behind it change. */
 const followed = () => !!S.target?.follow && isPreset();
-/** The objects of the guided tour: the showcase objects without the ones that stand beside it. */
-const tourTargets = () => S.targets.filter(t => !t.extra);
+/** The objects of the guided tour: the showcase objects without the ones that stand beside it (`extra`: named on a phone's opening too; `aside`: not). */
+const tourTargets = () => S.targets.filter(t => !t.extra && !t.aside);
 /** The size of field for the next object: the one chosen in the menu, or the one that was chosen before a followed body set its own. */
 const fovPick = () => +(S.fovKept ?? $('fov').value);
 /** Where the sky is taken for a measurement: a ring 18″ to 30″ from the spot; around a followed comet, whose glow reaches far, 100″ to 140″. */
@@ -200,6 +201,7 @@ async function go({ ra, dec, size, target = null, track = null, det, mode, info 
   $('notice').hidden = true; S.failed = null; $('reportask').hidden = true;
   syncUrl(); renderChips(); renderAbout(); renderModes(); renderDets(); show(); refreshPlots(); renderHunt(); renderMovers();
   setStatus(G`Finding the exposures that cover this spot…`, -1);
+  if (!target) setTimeout(() => { if (gen === S.gen) { S.long = gen; show(); renderFindings(); } }, LONG_WAIT);
   if (!followed()) loadCatalog(gen);          // a followed body has different stars behind it in every exposure: none are marked
   try {
     if (S.showWise && !followed()) setTimeout(loadCatwise, 1500);
@@ -1294,7 +1296,13 @@ function show() {
   const single = S.seq.length < 2;
   $('play').disabled = $('prev').disabled = $('next').disabled = single;
   if (single) stop();
-  if (!S.seq.length && S.head && S.dets[S.det]?.done) {
+  // Barnard's Star over 26 years: the opening's own small film of it, which is here already, until the real pictures are (37 s on a slow phone, 22 Dec 2026)
+  const coming = S.mode === 'years' && (!S.years?.frames || S.years.busy), soon = $('soon');
+  soon.hidden = !(coming && !S.seq.length && !S.failed && isPreset() && S.target.slug === 'barnard' && yearsOk());
+  if (!soon.hidden && !soon.src) soon.src = calmMotion() ? 'hero-barnard.jpg' : 'hero-barnard.webp';
+  const mw = $('meanwhile'), wait = S.seq.length || S.dets[S.det]?.done || !simpleCard() ? '' : storyWait();
+  if (mw.hidden === !!wait) { mw.innerHTML = wait; mw.hidden = !wait; }
+  if (!S.seq.length && S.head && S.dets[S.det]?.done && !coming) {
     // Pictures were taken here but none could be used: a star too bright for the detector is masked in every one
     // (Betelgeuse pressed in a close view, 5 December 2026: 83 pictures, the middle of each one masked). Not "no data".
     const D = S.dets[S.det], masked = !D.frames.length && D.found > 0;
@@ -1692,16 +1700,23 @@ function answerViz(to, r) {
  * When nothing leads the story, it still answers: the measurements could not be made (too bright, too faint), or they
  * were made and nothing changed. Each answer offers an object that does change, so the visit goes on.
  */
-const STORY_NEXT = ['barnard', 'rwaur', 'wise0855', 'rdra', 'epsindib'];
+// The star with the black hole comes first (22 Dec 2026), after a star of the visitor's own and after Barnard's Star, the
+// opening's first card: it looks like a dot that does nothing, and the button can say in plain words what is to be seen.
+const STORY_NEXT = ['barnard', 'bh3', 'rwaur', 'wise0855', 'rdra', 'epsindib'];
 function storyNextOf() {
-  const i = STORY_NEXT.indexOf(S.target?.slug), slug = STORY_NEXT[(i + 1) % STORY_NEXT.length];
+  const i = STORY_NEXT.indexOf(S.target?.slug), slug = i < 0 ? 'bh3' : STORY_NEXT[(i + 1) % STORY_NEXT.length];
   return (S.targets || []).find(t => t.slug === slug) || null;
 }
+const nextButton = next => (next ? `<button type="button" class="nextobj" data-next="${esc(next.slug)}">${esc(next.slug === 'bh3' ? T('story.seeHole') : T('story.seeChange', { name: nameOf(next) }))}</button>` : '');
+/** A pressed star whose pictures and answer take long (the archive needed 45 to 90 seconds on 22 Dec 2026): what can be
+ *  watched meanwhile, as it needs no pictures. In the empty box first; once pictures are there, where the answer will be. */
+const LONG_WAIT = 12000;          // ms
+const storyWait = () => (S.long === S.gen && !S.target && !S.embed && !S.failed && !S.hunt && tourIdx < 0 && !rguide.on ? `<p class="kick">${esc(T('story.wait'))}</p>${nextButton(storyNextOf())}` : '');
 function storyQuiet(rows, say) {
   const f = S.find || {}, calm = to => rows.some(([t, r]) => t === to && r.cls === 'none');
   const still = calm('motion'), steady = calm('lccheck');
   const kind = f.why === 'bright' ? 'bright' : f.why === 'faint' && !f.motion ? 'faint' : still && steady ? 'calm' : still ? 'calmMove' : steady ? 'calmLight' : '';          // only what was measured is said
-  const next = storyNextOf(), go = next ? `<button type="button" class="nextobj" data-next="${esc(next.slug)}">${esc(T('story.seeChange', { name: nameOf(next) }))}</button>` : '';
+  const go = nextButton(storyNextOf());
   if (!kind) {          // nothing is sure: that is what is said (until 22 Dec 2026 the story had no first line then)
     const r = rows.find(([t, x]) => ANSWERS.some(q => q.to === t) && x.cls === 'unsure')?.[1]; if (!r) return '';
     const [big, sub] = answerSplit(say(r) || r.html);
@@ -1713,6 +1728,18 @@ const STORY_ORDER = ['motion', 'lccheck', 'molecules', 'movers'];
 function storyLeadOf(rows) {
   for (const to of STORY_ORDER) { const r = rows.find(x => x[0] === to && x[1].cls === 'found'); if (r) return r; }
   return rows.find(x => x[0] === 'lccheck' && x[1].cls === 'unsure' && !x[1].mixed) || null;          // a change that could not be checked against neighbours still leads
+}
+/**
+ * Where Gaia measured what happened, that leads the story, drawn as it moves (gaiafilm.js): for the star the object is
+ * about, not for another one pressed in its field. The key of its film, or '' where there is none (yet).
+ */
+function filmKey() {
+  if (!cardsOn() || (S.sel && !S.sel.follow)) return '';
+  const near = !S.target && builtNear(), key = S.target?.slug || (near && sepArcsec(near.at[0], near.at[1], S.ra, S.dec) < 20 && Object.keys(S.yearsIdx).find(k => S.yearsIdx[k] === near)) || '';
+  if (!Film.has(key)) return '';
+  if (Film.ready(key)) return key;
+  Film.load().then(renderFindings, () => {});          // not to be had: the story is told without it
+  return '';
 }
 /** The brightness of each visit as a circle (its area the brightness), beside the same for the ordinary stars around it. */
 function storyCircles(v) {
@@ -1746,7 +1773,7 @@ function storyLeadHtml([to, r], say) {
 function storyRowsHtml(rows, say, lead, offered) {
   const qs = rows.filter(([to, r]) => ANSWERS.some(q => q.to === to) && r.cls !== 'wait' && !(lead && lead[0] === to));
   const rest = rows.filter(x => !ANSWERS.some(q => q.to === x[0]) || x[1].cls === 'wait');
-  const word = r => T(r.cls === 'found' ? 'ans.yes' : r.cls === 'none' ? 'ans.no' : 'ans.maybe');
+  const word = r => T(r.viz?.small ? 'ans.small' : r.cls === 'found' ? 'ans.yes' : r.cls === 'none' ? 'ans.no' : 'ans.maybe');
   const row = ([to, r]) => {
     const q = ANSWERS.find(x => x.to === to), [big, sub] = answerSplit(say(r) || r.html);
     return `<details class="chk ${r.cls}" data-q="${to}"><summary><span class="ic ic-${q.ic}" aria-hidden="true"></span><span class="q">${esc(T(q.key))}</span><b class="pill">${esc(word(r))}</b></summary>`
@@ -1775,9 +1802,9 @@ function resultBlock(to, r) {
   let head = answerSplit(r.html)[0], body = '';
   if (to === 'motion') {
     if (v.pair) body = dl([[T('res.place', { a: v.t0, b: v.t1 }), `${fx(v.d, 1)}″`]]);
-    else if (v.rate != null && r.cls === 'found') body = dl([
+    else if (v.rate != null && (r.cls === 'found' || v.small)) body = dl([
       [T('res.est'), esc(T('years.rate', { v: v.margin ? `${fx(v.rate, 2)}″ ± ${v.margin}″` : `${fx(v.rate, 2)}″` }))],          // the figure and its margin never split
-      [T('res.dir'), esc(compass(v.e, v.n))],
+      v.small ? null : [T('res.dir'), esc(compass(v.e, v.n))],          // smaller than its margin, it has no direction either
       v.cat ? [T('res.catv'), esc(T('years.rate', { v: `${fx(v.cat, 2)}″` }))] : null,
       v.dets?.length ? [T('res.dets'), v.dets.map(d => 'D' + d).join(', ')] : null,
     ]) + `<p class="rway">${methodLink()}</p>`;
@@ -1813,7 +1840,7 @@ function resultBlock(to, r) {
   }
   return { head, body };
 }
-function resultsHtml(rows, say) {
+function resultsHtml(rows, say, film = '') {
   const ORDER = [['motion', 'res.motion', 'path'], ['lccheck', 'res.change', 'sun'], ['molecules', 'res.bands', 'flask'], ['movers', 'res.movers', 'meteor']];
   const items = ORDER.map(([to, key, ic]) => {
     const row = rows.find(x => x[0] === to && x[1].cls !== 'wait'); if (!row) return '';
@@ -1822,11 +1849,14 @@ function resultsHtml(rows, say) {
       + `<button type="button" class="rgo" data-to="${to}">${esc(T('quiz.proof'))} ↓</button></div>`
       + `<b class="rw">${head || ''}</b>${body}</div>`;
   }).join('');
+  const g = film && Film.numbers(film);          // what Gaia measured, with where it was published
+  const gaia = g ? `<div class="resrow found"><div class="rtop"><span class="rl ic ic-planet">${esc(T('res.gaia')).replace('Gaia', '<span lang="en">Gaia</span>')}</span><a class="rgo" href="https://www.cosmos.esa.int/web/gaia/data-release-4" target="_blank" rel="noopener">Gaia DR4 ↗</a></div>`
+    + `<b class="rw">${esc(g[0])}</b><dl class="rfacts">${g[1].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>` : '';
   const rest = rows.filter(x => !ORDER.some(o => o[0] === x[0]) || x[1].cls === 'wait');
   const extra = rest.length ? `<ul class="qextra">${rest.map(([to, r]) => G`<li class="${r.cls}"><button type="button" data-to="${to}" title="Show how this was measured">${r.html}</button></li>`).join('')}</ul>` : '';
   const tools = `<span class="rtools"><button type="button" class="ic ic-quote" data-rt="citebtn" title="${esc(T('cite.btn'))}" aria-label="${esc(T('cite.btn'))}"></button>`
     + `<button type="button" class="ic ic-csv" data-rt="savecsv" title="${esc(G`Every measurement of the circled spot: date, wavelength, brightness, exposure`)}" aria-label="${esc(G`Measurements (CSV)`)}"></button></span>`;
-  return `<div class="reshead"><h2 class="ic ic-chart">${esc(T('res.title'))}</h2>${tools}</div>${items ? `<div class="results">${items}</div><p class="runits">${esc(T('res.units'))}</p>` : ''}${extra}`;
+  return `<div class="reshead"><h2 class="ic ic-chart">${esc(T('res.title'))}</h2>${tools}</div>${items || gaia ? `<div class="results">${gaia}${items}</div><p class="runits">${esc(T('res.units'))}</p>` : ''}${extra}`;
 }
 
 /**
@@ -1842,10 +1872,18 @@ function renderFindings() {
   const rows = ready ? [['here', here], ['motion', f.motion], ['scan', f.motion ? null : f.scan], ['lccheck', f.change], ['molecules', f.bands], ['movers', S.sel?.trail ? null : f.movers || stillLooking()]].filter(r => r[1] && say(r[1])) : [];
   const cards = !!rows.length && cardsOn(), story = cards && simple;
   // the story: the finding that leads in a box of its own (above the yearly motion), the other checks as lines under
-  const lead = story ? storyLeadOf(rows) : null, lb = $('leadbox'), quiet = story && !lead && ready ? storyQuiet(rows, say) : '', leadHtml = lead ? storyLeadHtml(lead, say) : quiet;
-  if (lb.dataset.was !== leadHtml) { lb.dataset.was = leadHtml; lb.innerHTML = leadHtml; lb.className = `leadbox ${lead ? lead[1].cls : quiet ? 'quiet' : ''}`; }
+  // what Gaia measured needs none of SPHEREx's pictures: it is there before they are
+  const film = filmKey(), told = simple ? film : '', lead = story && !told ? storyLeadOf(rows) : null, lb = $('leadbox'), quiet = story && !lead && !told && ready ? storyQuiet(rows, say) : '', wait = simple && !lead && !told && !quiet && S.seq.length ? storyWait() : '';
+  const first = told === 'bh3', y0 = first !== $('panel').classList.contains('filmfirst') && S.filmGen === S.gen && simple ? $('sky').getBoundingClientRect().top : null;
+  S.filmGen = !simple ? 0 : told ? S.gen : S.filmGen;
+  const leadHtml = told ? `<p class="kick">${esc(T('story.what'))}</p>${Film.html(told)}` : lead ? storyLeadHtml(lead, say) : quiet || wait;
+  if (lb.dataset.was !== leadHtml) { lb.dataset.was = leadHtml; lb.innerHTML = leadHtml; lb.className = `leadbox ${told ? 'found' : lead ? lead[1].cls : quiet || wait ? 'quiet' : ''}`; if (told) Film.run(lb); }
+  $('panel').classList.toggle('filmed', !!told); $('panel').classList.toggle('filmfirst', first);
+  if (y0 !== null) requestAnimationFrame(() => requestAnimationFrame(() => {          // another star pressed: the film above the pictures goes, and they stay under the finger
+    const by = $('sky').getBoundingClientRect().top - y0; if (Math.abs(by) > 2) (isNarrow() ? window : $('panel')).scrollBy(0, by);
+  }));
   lb.hidden = !leadHtml;
-  const html = !rows.length ? '' : story ? storyRowsHtml(rows, say, lead, !!quiet) : cards ? resultsHtml(rows, say) : G`<h2>What the measurements say</h2><ul>${rows.map(([to, r]) => G`<li class="${r.cls}"><button type="button" data-to="${to}" title="Show how this was measured">${say(r)}</button></li>`).join('')}</ul>`;
+  const html = !rows.length ? '' : story ? storyRowsHtml(rows, say, lead || (told ? ['film'] : null), !!(quiet || wait)) : cards ? resultsHtml(rows, say, film) : G`<h2>What the measurements say</h2><ul>${rows.map(([to, r]) => G`<li class="${r.cls}"><button type="button" data-to="${to}" title="Show how this was measured">${say(r)}</button></li>`).join('')}</ul>`;
   if (el.dataset.was !== html) {
     const open = [...el.querySelectorAll('details[open]')].map(d => d.dataset.q);          // a line the visitor opened stays open when the words are written again
     el.dataset.was = html; el.innerHTML = html;
@@ -1885,11 +1923,17 @@ function lightHere() {
 }
 /** The lead of the panel (what to look for, what the measurements say) takes no room while it has nothing to say. */
 function leadState() { document.querySelector('.cols').classList.toggle('nolook', ($('lookbox').hidden || !$('lookbox').innerHTML) && $('findings').hidden && $('leadbox').hidden && $('bodybox').hidden && $('huntbox').hidden); }
-$('leadbox').addEventListener('click', e => { const nx = e.target.closest('[data-next]')?.dataset.next; if (nx) { const t = (S.targets || []).find(x => x.slug === nx); if (t) openTarget(t); return; } const to = e.target.closest('button')?.dataset.to; if (!to) return; setPanelFull(true); requestAnimationFrame(() => $(to)?.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'center' })); });
+/** The next object, from its beginning: the button stands at the foot of the last one, and the page stayed that far down (seen 22 Dec 2026). */
+function openNext(slug) {
+  const t = (S.targets || []).find(x => x.slug === slug); if (!t) return;
+  openTarget(t); $('panel').scrollTop = 0; if (isNarrow()) window.scrollTo(0, 0);
+}
+$('meanwhile').addEventListener('click', e => { const nx = e.target.closest('[data-next]')?.dataset.next; if (nx) openNext(nx); });
+$('leadbox').addEventListener('click', e => { const nx = e.target.closest('[data-next]')?.dataset.next; if (nx) return openNext(nx); const to = e.target.closest('button')?.dataset.to; if (!to) return; setPanelFull(true); requestAnimationFrame(() => $(to)?.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'center' })); });
 $('findings').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (b?.dataset.rt) { $(b.dataset.rt).click(); return; }          // the results' own cite and CSV buttons
-  if (b?.dataset.next) { const t = (S.targets || []).find(x => x.slug === b.dataset.next); if (t) openTarget(t); return; }
+  if (b?.dataset.next) return openNext(b.dataset.next);
   const to = b?.dataset.to;
   if (to === 'here') { const t = lightHere()?.follow; if (t) followBody(t); return; }
   if (!to) return;
@@ -2187,7 +2231,7 @@ function renderScan() {
 // ------------------------------------------------------------ side panels
 function renderChips() {
   const el = $('examples'); el.innerHTML = '';
-  for (const t of [...S.targets.filter(x => x.extra), ...tourTargets()]) {          // a link to the object's plain page (a search engine, a new tab); a plain press opens the object here
+  for (const t of [...S.targets.filter(x => x.extra), ...tourTargets(), ...S.targets.filter(x => x.aside)]) {          // a link to the object's plain page (a search engine, a new tab); a plain press opens the object here
     const a = document.createElement('a'), file = OBJECT_FILES[t.slug];
     a.href = file ? (Lang.lang === 'en' ? '' : `${Lang.lang}/`) + file : `?target=${t.slug}`;
     a.textContent = nameOf(t);
@@ -2279,7 +2323,7 @@ function openPanel() {
 function closePanel() {
   coachEnd();
   S.abort?.abort(); S.gen++; stop();
-  const shut = () => { $('app').dataset.panel = 'closed'; if (Sky.isReady()) { Sky.clearMark(); Sky.resize(); } };
+  const shut = () => { $('app').dataset.panel = 'closed'; if (Sky.isReady()) { Sky.clearMark(); Sky.resize(); if (Sky.fov() < 9) romanNear(); } if (guideLater && !rguide.on && tourIdx < 0) guideNow(); };
   if (Sky.isReady()) Sky.reshape(shut); else shut();
   history.replaceState(history.state, '', location.pathname);          // the step's own mark stays (see the phone's Back button)
   document.title = HOME_TITLE;
@@ -2534,6 +2578,7 @@ const PLAIN_BLURB = {
   wise0855: 'The coldest brown dwarf known, a body between a planet and a star, only 7.4 light-years away.',
 };
 const PLAIN_LOOK = {
+  bh3: 'The star in the ring looks like any other here. Its swing is over a hundred times smaller than one pixel of this picture.',
   barnard: 'The pictures loop through SPHEREx’s three visits. Watch the star in the ring. Each time it hops a little north along the dotted line, while the stars around it stay put.',
   epsindib: 'The bright star to the west is Epsilon Indi A, the star these two brown dwarfs circle. Watch the dot in the ring slide a little to the south-east from one visit to the next.',
   wise0855: 'The pictures step from the shorter to the longer wavelengths of infrared light. In the first ones the ring is almost empty. In the last ones a dot appears in it. That dot is WISE 0855, so cold that it only shows at the longest wavelengths.',
@@ -2563,7 +2608,14 @@ function renderLook() {
   // a showcase star with images of a quarter of a century built for it: one press to watch them
   const Y = t && isPreset() && S.yearsIdx?.[t.slug], years = Y ? Math.round((Y.span[1] - Y.span[0]) / 365.25) : 0;
   const invite = Y ? `<p class="look yearsgo"${S.mode === 'years' ? ' hidden' : ''}><button type="button" data-years>${esc(T('years.watch', { a: yearsSpan()[0], b: yearsSpan()[1] }))}</button></p><p class="look yearsgo yearsback" hidden><button type="button" data-back>${G`Watch SPHEREx’s own pictures`}</button></p>` : '';
-  $('lookbox').innerHTML = on && look ? `<p class="look${plain ? ' plain' : ''}"><b>${G`What to look for`}</b>${esc(look)}</p>${times}${invite}` : '';
+  $('lookbox').innerHTML = on && look ? `<p class="look${plain ? ' plain' : ''}"><b>${G`What to look for`}</b>${esc(look)}</p>${times}${invite}`
+    : on && !t && !b && !S.hunt && sepArcsec(S.ra, S.dec, ...CENTRE) < 90 ? `<p class="look yearsgo"><button type="button" data-dust>${esc(T('dust.ask'))}</button></p>` : '';          // the centre of the galaxy: the dust curtain
+  // one of the places where Roman's picture is behind the map's
+  const place = on && !t && !b && !S.hunt && !look && !$('lookbox').firstChild ? closerHere(S.ra, S.dec) : null;
+  if (place) $('lookbox').innerHTML = `<p class="look yearsgo"><button type="button" data-closer>${esc(T('closer.btn'))}</button></p>`;
+  $('lookbox').querySelector('[data-closer]')?.addEventListener('click', () => closerOpen(place, () => $('lookbox').querySelector('[data-closer]')?.focus({ preventScroll: true })));
+  if (on && !closer.length) closerLoad().then(() => { if (closer.length && $('app').dataset.panel === 'open' && closerHere(S.ra, S.dec)) renderLook(); });
+  $('lookbox').querySelector('[data-dust]')?.addEventListener('click', () => dustOpen(T('dust.place'), () => $('lookbox').querySelector('[data-dust]')?.focus({ preventScroll: true })));
   $('panel').classList.toggle('haslook', !!(on && look));          // where the card is one column, these words stand in for the general line under the pictures
   $('lookbox').querySelectorAll('[data-at]').forEach(x => { x.onclick = () => openBody(b.query, +x.dataset.at); });
   $('lookbox').querySelector('[data-years]')?.addEventListener('click', () => {
@@ -2772,7 +2824,9 @@ function renderMotion() {
       el.querySelectorAll('p.hint:not(.yearsway) > .methodlink').forEach(a => a.parentElement.remove());
     }
     const catDir = compass(S.track.pmra, S.track.pmdec);
-    sum('found', G`<b>Moving ${fx(rate, 1)}″ a year</b> towards the ${dir}. The catalogue says ${fx(catPm, 1)}″${catDir === dir ? '' : G` towards the ${catDir}`}.`, plainMoving(rate, dir), { ...(every ? { e: every.e, n: every.n } : { e: oE, n: oN }), rate, margin, cat: catPm, dets: every?.dets });
+    const small = far >= rate;          // an estimate no larger than its own margin is no motion seen here: the catalogue's is said, as the catalogue's
+    sum(small ? 'unsure' : 'found', small ? G`<b>Moves too little to show here.</b> The catalogue says ${fx(catPm, 2)}″ a year.` : G`<b>Moving ${fx(rate, 1)}″ a year</b> towards the ${dir}. The catalogue says ${fx(catPm, 1)}″${catDir === dir ? '' : G` towards the ${catDir}`}.`, small ? null : plainMoving(rate, dir),
+      { ...(every ? { e: every.e, n: every.n } : { e: oE, n: oN }), rate, margin, cat: catPm, dets: every?.dets, small });
     return;
   }
   if (d > Math.max(3 * sigma, 1.5) && ringInGlow(25)) {          // the scan of the field leaves such stars out for the same reason
@@ -3305,6 +3359,13 @@ async function nameHere(name) {
   return Info.byNameHere(it?.do.name || name);
 }
 async function resolveName(name) {
+  // A star whose years were built for this site is known here, with its catalogue's motion and parallax: it opens while
+  // no service answers (22 Dec 2026: "Luhman 16" was not found, though its pictures and its film are the site's own).
+  const key = Topics.fold(name), own = Object.entries(S.yearsIdx || {}).find(([k, e]) => e.track && [e.name, builtName(k)].some(n => Topics.fold(n) === key));
+  if (own) {
+    const [ra2000, dec2000, pmra, pmdec, plx] = own[1].track, [ra, dec] = C.propagate({ ra: ra2000, dec: dec2000, pmra, pmdec }, 2000, C.epochNow());
+    return { name: builtName(own[0]), ra2000, dec2000, pmra, pmdec, plx, ra, dec };
+  }
   const parse = xml => {
     const num = (s, tag) => { const m = s.match(new RegExp(`<${tag}>\\s*([-+0-9.eE]+)`)); return m ? +m[1] : null; };
     const ra = num(xml, 'jradeg'), dec = num(xml, 'jdedeg');
@@ -3487,14 +3548,18 @@ async function openBody(text, when = null, view = {}, known = null) {
   return true;
 }
 
+const DUST_FOV = 12;          // degrees: a wider map is too far out for a press to mean one object, and shows the points of the dust curtain and the stories (pointsPlace)
 /** A click on the map: work out what is there today and open it. */
 async function openAt(ra, dec, mapFov) {
+  if (!Number.isFinite(ra) || !Number.isFinite(dec)) return;          // beside the globe there is no sky
   if (S.tapHook?.(ra, dec)) return;          // the guide's step that asks for a press on a star takes it (guide.js)
+  const point = pointsPress(ra, dec); if (point) return point.open();
+  if (mapFov > DUST_FOV && dustPress(ra, dec)) return dustFromMap();
   if (matchMedia('(pointer: coarse)').matches) { let seen = true; try { seen = !!localStorage.getItem('chrono-loupe-hint'); localStorage.setItem('chrono-loupe-hint', '1'); } catch { /* private mode */ }
     if (!seen) setTimeout(() => note(T('loupe.hint'), 5000), 2600); }
   S.busyUntil = performance.now() + 9000;
   if (pointOn()) pointEnd();          // a press on the map while it follows the phone: stay here, and go on as a press does
-  if (mapFov > 12) {                       // too far out to mean one object: dive in first
+  if (mapFov > DUST_FOV) {                 // too far out to mean one object: dive in first
     note(T('note.zoomIn'), 3500);
     Sky.flyTo(ra, dec, Math.max(mapFov / 6, 2));
     return;
@@ -3595,6 +3660,7 @@ const Finder = (() => {
     }
     if (r.kind === 'search') return `<button type="button" role="option" id="${id}" class="frow plain" data-i="${i}"><b>${esc(W('searchFor').replace('{q}', r.text))}</b></button>`;
     if (r.kind === 'con') return `<button type="button" role="option" id="${id}" class="frow" data-i="${i}"><b>${esc(r.con.name)}</b><span>${esc(G`Constellation`)}</span></button>`;
+    if (r.kind === 'closer') return `<button type="button" role="option" id="${id}" class="frow closer" data-i="${i}"><b>${esc(closerName(r.place))}</b><span>${esc(T('closer.btn'))}</span></button>`;
     return `<button type="button" role="option" id="${id}" class="frow" data-i="${i}"><b>${esc(nameOfItem(r.id))}</b><span>${esc(lineOf(r.id))}</span></button>`;
   }
   function render() {
@@ -3615,6 +3681,8 @@ const Finder = (() => {
       // a constellation by its name: first, unless something is called exactly that (Orion: the nebula, then the constellation)
       const con = Names.findConstellation(text, L());
       if (con && !rows.some(r => Topics.ITEMS[r.id]?.do?.con === con.latin)) rows.splice(found[0]?.score >= 100 && rows.length ? 1 : 0, 0, { kind: 'con', con });          // not twice: eight are topics' items
+      // a place with Roman's picture behind the map's: beside the object itself, or first where its name fits better than anything else
+      for (const place of closer) { const s = Topics.fits(text, [...Object.values(place.name), ...(place.words || [])]); if (s >= 50) rows.splice(s > (found[0]?.score || 0) ? 0 : 1, 0, { kind: 'closer', place, score: s }); }
       rows.push({ kind: 'search', text });
     }
     box.innerHTML = head + `<div class="${home ? 'fchips' : 'flist'}">${rows.map((r, i) => row(r, i, home)).join('')}</div>` + (home ? `<p class="fhint">${esc(W('hint'))}</p>` : '');
@@ -3636,13 +3704,18 @@ const Finder = (() => {
     if (r.kind === 'topic') { inTopic = r.id; render(); refocus(); count('topic-' + r.id); return; }
     if (r.kind === 'search') { hide(); submitSearch(); return; }
     if (r.kind === 'con') { hide(); inTopic = null; q.value = r.con.name; count('con-' + r.con.latin); afterSearchCloses(() => { hideFigures(); showConstellation(r.con); }); return; }
+    if (r.kind === 'closer') { hide(); inTopic = null; q.value = closerName(r.place); afterSearchCloses(() => closerOpen(r.place)); return; }          // not counted here: the count would say which
     open(r.id);
   }
   function open(id) {
     const d = Topics.ITEMS[id].do, name = nameOfItem(id);
     hide(); inTopic = null; q.value = name; count('item-' + id);
     afterSearchCloses(() => {
-      if (d.sky) go({ ra: d.sky[0], dec: d.sky[1], size: fovPick(), called: name, mapFov: d.sky[2] });
+      if (d.sky) {
+        const there = () => go({ ra: d.sky[0], dec: d.sky[1], size: fovPick(), called: name, mapFov: d.sky[2] });
+        // the centre of the galaxy, looked for the first time: the dust curtain first, and behind it what SPHEREx has there
+        if ((id === 'gc' || id === 'sgra') && !dustSeen()) dustOpen(T('dust.place'), how => { if (how !== 'back') there(); }); else there();
+      }
       else if (d.con) { const c = Names.findConstellation(d.con, L()); if (c) { hideFigures(); showConstellation(c); } else search(d.con); }
       else if (d.name) search(d.name, name);
       else if (d.target) openTarget(targetOf(d.target));
@@ -3653,7 +3726,7 @@ const Finder = (() => {
     });
   }
   const count = path => tally(`search-${path}`, path);
-  q.addEventListener('focus', () => { if (!shown()) render(); });
+  q.addEventListener('focus', () => { if (!shown()) render(); closerLoad().then(() => { if (shown() && q.value.trim() && !inTopic && at < 0) render(); }); });
   q.addEventListener('input', () => { inTopic = null; render(); });
   q.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown' && !shown()) { e.preventDefault(); render(); return; }
@@ -3663,7 +3736,7 @@ const Finder = (() => {
     else if (e.key === 'ArrowUp') { e.preventDefault(); mark(Math.max(-1, at - 1)); }
     else if (e.key === 'Enter') {
       // a picked line; or, typed, a topic or a thing that fits the words well (not coordinates: those go to the archives' search)
-      const strong = !inTopic && q.value.trim() && !C.parseCoords(q.value) && rows[0] && rows[0].kind !== 'search' && (rows[0].kind === 'con' || Topics.find(q.value, L(), extra())[0]?.score >= 60);          // 60: a slip of a letter too ("glaksi")
+      const strong = !inTopic && q.value.trim() && !C.parseCoords(q.value) && rows[0] && rows[0].kind !== 'search' && (rows[0].kind === 'con' || (rows[0].kind === 'closer' && rows[0].score >= 60 && !/\d/.test(q.value)) || Topics.find(q.value, L(), extra())[0]?.score >= 60);          // 60: a slip of a letter too ("glaksi")
       if (at >= 0 || strong) { e.preventDefault(); e.stopImmediatePropagation(); act(at >= 0 ? at : 0); }
       else hide();
     } else if (e.key === 'Escape') {
@@ -3820,7 +3893,7 @@ function download(blob, name) {
 $('citebtn').onclick = async () => {
   const name = S.target ? nameOf(S.target) : S.info?.name || `${S.ra.toFixed(4)}°, ${S.dec >= 0 ? '+' : ''}${S.dec.toFixed(4)}°`;
   const day = new Date().toISOString().slice(0, 10);
-  const ref = `${name}. ChronosphereX, ${location.href} (${T('cite.accessed')} ${day}). ${T('cite.data')}: NASA SPHEREx (NASA/IPAC IRSA), Gaia DR3, CatWISE2020, SIMBAD.`;
+  const ref = `${name}. ChronosphereX, ${location.href} (${T('cite.accessed')} ${day}). ${T('cite.data')}: NASA SPHEREx (NASA/IPAC IRSA), Gaia DR3${filmKey() ? ', Gaia DR4' : ''}, CatWISE2020, SIMBAD.`;
   try { await navigator.clipboard.writeText(ref); exportNote(T('cite.copied')); } catch { exportNote(ref); }
 };
 $('copylink').onclick = async () => {
@@ -4398,8 +4471,7 @@ $('tourback').onclick = () => tourGo(tourIdx - 1);
 $('tourclose').onclick = tourEnd;
 // "Explore the sky": the welcome goes, and the map says what to do next (it used to say nothing at all)
 // On a phone the opening's words lie over the whole map (they scroll when the text is large) and used to swallow every
-// press, under a first step that says "Tap a spot" (22 December 2026). A press beside the words goes to the map; one on
-// the three steps does what "Explore the sky" does.
+// press (22 December 2026). A press beside the words goes to the map; one on the sentence does what "Explore the sky" does.
 let pressedAt = null;          // a press that closes a panel, a drag, or letting go of a selected text is no press on the sky
 document.addEventListener('pointerdown', e => {
   const busy = !$('lookpanel').hidden || !$('homepanel').hidden || $('nav').classList.contains('open') || $('top').classList.contains('searching') || !getSelection().isCollapsed;
@@ -4408,13 +4480,178 @@ document.addEventListener('pointerdown', e => {
 $('welcome').addEventListener('click', e => {
   const w = $('welcome'), at0 = pressedAt; pressedAt = null;
   if (!at0 || Math.hypot(e.clientX - at0.x, e.clientY - at0.y) > 10 || !getSelection().isCollapsed || (e.target === w && at0.on !== w)) return;
-  if (e.target.closest('.steps')) { $('hidewelcome').click(); return; }
+  if (e.target.closest('.lede') && matchMedia('(pointer: coarse)').matches) { $('hidewelcome').click(); return; }
   if (e.target !== w || !Sky.isReady()) return;
   const r = $('map').getBoundingClientRect(), at = Sky.worldAt(e.clientX - r.left, e.clientY - r.top);
   if (!at) return;
   w.hidden = true; Sky.hush(400); openAt(at[0], at[1], Sky.fov());
 });
-$('hidewelcome').onclick = () => { $('welcome').hidden = true; if (!rguide.offer()) note(T('note.explore'), 14000); };          // the first time, the guide is offered instead of the hint
+// "Explore the sky" draws back until the sky is a globe with points on it: what is worth a press, by name. The guide is offered
+// when the first object opened from there is closed, or at the next "Explore the sky"; the map may still be on its way (outLater).
+let guideLater = false, mapOut = false, outLater = false;          // mapOut: this device gets no map
+function guideNow() { guideLater = false; return rguide.offer(); }
+function outward() { outLater = false; S.busyUntil = performance.now() + 9000; Sky.flyOut(); note(T('note.explore'), 14000); pointsPlace(); }
+$('hidewelcome').onclick = () => {
+  let before = dustSeen(); try { before ||= !!localStorage.getItem('chrono-explored'); localStorage.setItem('chrono-explored', '1'); } catch { /* private mode */ }
+  $('welcome').hidden = true;
+  if (mapOut) { if (!guideNow()) note(T('note.explore'), 14000); return; }
+  if (Sky.isReady()) outward(); else { outLater = true; note(T('note.loadingMap')); }
+  if (!before) guideLater = true; else guideNow();
+};
+
+// ------------------------------------------------------------ the dust curtain, at the centre of our galaxy (dust.js)
+// Two pictures of the Roman telescope, one behind the other, and a finger that draws the first aside. It never opens by
+// itself. The map carries it, not the opening: a point at the galaxy's centre asks what the dark part there hides, and is
+// called by its name once it has been opened. A visitor's first press on the centre of the opening's sky opens it too (it would
+// only have zoomed in), and so does a first search for the centre. The panel of the place has a button.
+const CENTRE = [266.4168, -29.0078], DUST_KEY = 'chrono-dust';
+let dustMod = null, dustTok = 0, dustWas = false;          // dustWas: opened on this visit, where nothing can be stored
+const dustSeen = () => { try { return dustWas || !!localStorage.getItem(DUST_KEY); } catch { return dustWas; } };
+/** Open it. `next`: the words of the button that leads on; `onEnd(how)`: how it was left (dust.js). */
+function dustOpen(next, onEnd = () => {}) {
+  if (!$('dust').hidden) return;
+  tally('dust-curtain', 'The dust curtain opened');
+  dustWas = true; try { localStorage.setItem(DUST_KEY, '1'); } catch { /* private mode */ }
+  curtain(next, how => { if (how === 'failed') { dustWas = false; try { localStorage.removeItem(DUST_KEY); } catch { /* private mode */ } } onEnd(how); });
+}
+/** The curtain itself, with the dust or with what `pairOf(dust.js)` gives. `next` may be a function: its words depend on the list of places (closerLoad), which is waited for a moment. */
+function curtain(next, onEnd, pairOf) {
+  const tok = ++dustTok, playing = S.playing; stop(); note('');
+  const end = how => { if (how === 'failed') { $('dust').hidden = true; note(T('dust.failed'), 7000); } if (playing) play(); onEnd(how); };
+  $('dust').hidden = false;          // dark at once, while its code and pictures come
+  const asked = typeof next === 'function' ? Promise.race([closerLoad(), nap(800)]) : null;
+  import('./dust.js').then(async D => { dustMod = D; const pair = await pairOf?.(D); await asked; if (tok === dustTok) D.open({ box: $('dust'), T, fx, calm: calmMotion(), next: asked ? next() : next, onEnd: end, pair }); }).catch(() => { if (tok === dustTok) end('failed'); });
+}
+/** The phone's Back button, and the way back to the opening. */
+function dustClose() { if ($('dust').hidden) return; dustTok++; dustMod?.close('back'); $('dust').hidden = true; }
+/**
+ * From the map. The button leads on to the first of the places where Roman's picture is behind the map's (closerOpen): who
+ * has just drawn one curtain aside wants to draw another, and nothing else on the first screen says that they are there. The
+ * last of them leads to the star that circles a black hole, and so does this one where their list did not come. The cross leads
+ * back to the map.
+ */
+function dustFromMap(byKey) {
+  let first; const back = how => {
+    if (how !== 'back' && how !== 'failed' && $('welcome').hidden) note(T('note.explore'), 12000);
+    pointsPlace(); if (byKey) ($('dustmark').hidden ? $('q') : $('dustmark')).focus({ preventScroll: true });
+  };
+  dustOpen(() => closerNext(first = closer[0]), how => (how !== 'next' ? back(how) : first ? closerOpen(first, back, []) : closerPast(back)));
+}
+/** Where the centre of the galaxy is on the screen: under the opening's photograph, in the middle, where the photograph shows it. */
+const dustAt = () => (Sky.openingUp() ? [$('map').clientWidth / 2, $('map').clientHeight / 2] : Sky.fov() > DUST_FOV ? Sky.screenOf(...CENTRE) : null);
+/** Is a press on the opening, which shows no points, a press on the galaxy's centre, for the first time? */
+function dustPress(ra, dec) {
+  if (rguide.on || pointOn() || document.body.classList.contains('touring') || !$('dustmark').hidden || dustSeen()) return false;
+  const c = dustAt(), p = Sky.screenOf(ra, dec);
+  return !!c && !!p && Math.hypot(p[0] - c[0], p[1] - c[1]) < 40;
+}
+{
+  const watch = new MutationObserver(() => pointsPlace());
+  for (const el of [$('welcome'), $('app'), $('dust')]) watch.observe(el, { attributes: true, attributeFilter: ['hidden', 'class', 'data-panel'] });
+  watch.observe(document.body, { attributes: true, attributeFilter: ['class'], childList: true });          // the guide's offer comes and goes there
+  window.addEventListener('resize', () => { pointsPlace(); setTimeout(pointsPlace, 300); });          // again once the map has taken its new size
+}
+
+// ------------------------------------------------------------ the curtain's other places: the map in front, Roman's picture behind
+// data/closer.json lists them and scripts/build_closer.py says how their pictures were made; one more place is one more entry
+// there and its pictures in img/closer. A point marks each on the map until Roman's own outline takes over (roman.js),
+// whose words open the curtain too; so do a line in the search and a button in the panel of the object. The list is fetched when
+// the map is first used, the pictures when a place is opened. The counter hears that the curtain was opened, as for the dust.
+let closer = [], closerAsked = null, closerDrawn = () => false;          // closerDrawn: is Roman's outline of this place on the map?
+const closerName = p => p.name[Lang.lang] || p.name.en, closerWhat = p => p.what?.[Lang.lang] || p.what?.en || closerName(p);
+function closerLoad() {
+  closerAsked ??= fetch('data/closer.json').then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then(j => { closer = j.places; pointsPlace(); })
+    .catch(() => { setTimeout(() => { closerAsked = null; }, 60000); });          // not to be had now: asked again a minute later at the earliest
+  return closerAsked;
+}
+/** The place that shows (ra, dec), or null: `reach` arcminutes from its middle, the side of its picture where the list gives none. */
+const closerHere = (ra, dec) => closer.find(p => Math.abs(p.dec - dec) < 1 && sepArcsec(ra, dec, p.ra, p.dec) < (p.reach || p.side) * 60) || null;
+/** The words of the orange button: the next place, or after the last one the star that circles a black hole. */
+const closerNext = p => (p ? T('closer.next', { name: closerName(p) }) : T(S.targets.some(t => t.slug === 'bh3') ? 'story.seeHole' : 'hero.explore'));
+/** Past the last place. */
+function closerPast(back) { $('welcome').hidden = true; if (S.targets.some(t => t.slug === 'bh3')) openNext('bh3'); else back('next'); }
+/** Open a place. `back(how)`: the curtain was closed. `seen`: the places before it in this row of curtains; null for the first one opened by itself. */
+function closerOpen(p, back = () => {}, seen = null) {
+  if (!$('dust').hidden) return;
+  if (!seen) tally('dust-curtain', 'The dust curtain opened');
+  const been = [...(seen || []), p], i = closer.indexOf(p), next = [...closer.slice(i + 1), ...closer.slice(0, i)].find(q => !been.includes(q));
+  curtain(closerNext(next), how => {
+    if (how === 'next') return next ? closerOpen(next, back, been) : closerPast(back);
+    if (how === 'map') return closerShow(p);
+    pointsPlace(); back(how);
+  }, async D => {
+    const studio = await import('./studio/sources.js').then(({ TELS }) => TELS.roman?.fields?.find(f => sepArcsec(p.ra, p.dec, f.ra, f.dec) < f.side * 30), () => null);
+    return D.closer(p, { T, fx, name: closerName(p), what: closerWhat(p), studio: studio && romanMake(studio) });
+  });
+}
+/** The place on the map, as near as Roman's outline of it fits. */
+function closerShow(p) {
+  if ($('app').dataset.panel === 'open') closePanel();
+  $('welcome').hidden = true;
+  if (Sky.isReady()) { S.busyUntil = performance.now() + 9000; Sky.flyTo(p.ra, p.dec, 2); }
+}
+
+// ------------------------------------------------------------ the points on the map
+// What is worth a press, each called by what it is and not by its catalogue name ("a star circling a black hole", not "Gaia BH3"): in orange the places of the curtain, where Roman's close picture is behind the map (the centre
+// of the galaxy first), in white this site's own stories, on the wide map only. They take no presses themselves, so the map can still be dragged from
+// there; openAt asks pointsPress. A point that would lie on another, or under the page's buttons, waits until the map is turned
+// or nearer, and so does a name.
+const STORIES = ['barnard', 'bh3', 'wise0855', 'rwaur', 'rdra', 'epsindib'];
+let points = [], pointsFor = '';
+function pointsMake() {
+  const told = STORIES.map(k => S.targets.find(t => t.slug === k)).filter(Boolean), key = `${closer.length} ${told.length}`;
+  if (key === pointsFor) return;
+  pointsFor = key; for (const m of points) if (m.el.id !== 'dustmark') m.el.remove();
+  const make = (cls, name, say) => { const el = document.createElement('button'); el.type = 'button'; el.className = cls; el.hidden = true; el.innerHTML = `<i></i><span>${esc(name)}</span>`; el.setAttribute('aria-label', say); return el; };
+  const back = el => () => (el.hidden ? $('q') : el).focus({ preventScroll: true });
+  points = [{ el: $('dustmark'), ra: CENTRE[0], dec: CENTRE[1], wide: true, open: dustFromMap },
+    ...told.map(t => { const name = T(`pt.${t.slug}`); return { el: make('closermark told', name, `${name}: ${t.name}`), ra: t.ra, dec: t.dec, wide: true, open: () => openNext(t.slug) }; }),
+    ...closer.map(p => { const el = make('closermark', closerWhat(p), `${closerWhat(p)}: ${closerName(p)}. ${T('closer.btn')}`); return { el, p, ra: p.ra, dec: p.dec, open: byKey => closerOpen(p, byKey ? back(el) : undefined) }; })];
+  for (const m of points) { m.el.onclick = () => m.open(true); if (!m.el.isConnected) $('dustmark').after(m.el); }          // onclick: the keys and a screen reader
+}
+let pointsBox = null;          // the map's size and what stands on it, measured at rest: nothing is measured while the map moves
+/**
+ * Put them where the map shows their places. While the map moves (`rest` false, from the map's own drawing, sky.js) the points go with it
+ * to the fraction of a pixel, and what is on show stays as it is as long as it has room, so that no name jumps from side to side under
+ * the hand; at rest the room is given out afresh. What comes or goes fades (style.css).
+ */
+function pointsPlace(rest = true) {
+  if (rest || !pointsBox) {
+    const at = $('map'), o = at.getBoundingClientRect(), offer = $('rgoffer')?.getBoundingClientRect();
+    pointsBox = { w: at.clientWidth, h: at.clientHeight, taken: offer?.width ? [[offer.left - o.left, offer.top - o.top, offer.right - o.left, offer.bottom - o.top]] : [] };
+  }
+  const { w, h } = pointsBox, phone = w <= 700, low = h - (phone ? 124 : 84), wide = Sky.isReady() && Sky.fov() > DUST_FOV;
+  const still = !Sky.gliding(), on = still && Sky.isReady() && !Sky.openingUp() && $('welcome').hidden && $('dust').hidden && $('app').dataset.panel !== 'open' && !['touring', 'rguiding', 'pointing', 'embed'].some(c => document.body.classList.contains(c));
+  if (on) { if (!closerAsked) closerLoad(); pointsMake(); }
+  if (!points.length) return;
+  const seen = dustSeen(), gc = $('dustmark');
+  if (gc.classList.contains('seen') !== seen) { gc.classList.toggle('seen', seen); gc.querySelector('span').textContent = T(seen ? 'dust.say' : 'dust.ask'); points[0].width = 0; }
+  const [ra, dec] = Sky.center(), r = Math.PI / 180, taken = [...pointsBox.taken];
+  const free = (b, give) => b[0] > 6 - give && b[2] < w - 6 + give && b[1] > (phone ? 104 : 54) - give && b[3] < low + give && !(b[2] > w - 62 + give && b[1] < 320 - give) && !taken.some(t => b[0] < t[2] - give && b[2] > t[0] + give && b[1] < t[3] - give && b[3] > t[1] + give);
+  for (const m of points) {
+    const front = Math.sin(dec * r) * Math.sin(m.dec * r) + Math.cos(dec * r) * Math.cos(m.dec * r) * Math.cos((ra - m.ra) * r) > 0.1;
+    const s = front && Sky.isReady() ? Sky.screenOf(m.ra, m.dec) : null, may = s && on && (wide || !m.wide) && !(m.p && closerDrawn(m.p)), ring = s && [s[0] - 13, s[1] - 13, s[0] + 13, s[1] + 13];
+    m.at = may && free(ring, !rest && m.at ? 8 : 0) ? s : null; m.el.hidden = !m.at;
+    if (s && still) m.el.style.transform = `translate3d(${s[0].toFixed(2)}px, ${s[1].toFixed(2)}px, 0)`;          // one that is fading away goes with the map too
+    if (m.at) taken.push(ring);
+  }
+  for (const m of points) {          // the names after all the points: none lies on another point. Under it, else over it, else pushed in from the edge
+    if (!m.at) { m.box = null; continue; }
+    m.width ||= m.el.querySelector('span').offsetWidth;
+    const [x, y] = m.at, half = m.width / 2 + 4, right = w - 8 - 58 * Math.max(0, Math.min(1, (380 - y) / 60)), dx = Math.max(8 + half - x, 0) + Math.min(right - half - x, 0), ask = m === points[0] && !seen ? 10 : 0, box = up => [x + dx - half, y + (up ? -36 - ask : 13), x + dx + half, y + (up ? -13 : 36 + ask)];
+    const give = !rest && m.box ? 6 : 0, stay = give && free(box(m.up), give), up = stay ? m.up : !free(box(false), 0) && free(box(true), 0), b = box(up), named = Math.abs(dx) < half - 12 && (stay || free(b, 0));
+    m.el.classList.toggle('bare', !named); if (named) { m.up = up; m.el.classList.toggle('up', up); } if (m.dx !== dx) { m.dx = dx; m.el.style.setProperty('--dx', `${dx.toFixed(2)}px`); } m.box = named ? b : null; if (named) taken.push(b);
+  }
+}
+const pointHit = (m, x, y) => !m.el.hidden && !!m.at && (Math.hypot(x - m.at[0], y - m.at[1]) < 24 || (!!m.box && x > m.box[0] && x < m.box[2] && y > m.box[1] && y < m.box[3]));
+/** The point whose ring or name a press on the map at (ra, dec) has met, or undefined. */
+function pointsPress(ra, dec) { const s = Sky.screenOf(ra, dec); return s ? points.find(m => pointHit(m, s[0], s[1])) : undefined; }
+$('map').addEventListener('pointermove', e => {          // a mouse sees that a point can be pressed
+  if (e.pointerType !== 'mouse' || !points.length) return;
+  const o = $('map').getBoundingClientRect(); let any = false;
+  for (const m of points) { const over = !e.buttons && !any && pointHit(m, e.clientX - o.left, e.clientY - o.top); m.el.classList.toggle('over', over); any ||= over; }
+  $('map').classList.toggle('closerover', any);
+}, { capture: true, passive: true });
 
 // ------------------------------------------------------------ article sheets
 let sheetOpener = null, sheetTok = 0;
@@ -4568,6 +4805,39 @@ async function showConstellation(con) {
     conRaf = requestAnimationFrame(frame);
   };
   frame();
+}
+/** The studio's address that makes Roman's picture at a place it has data of (studio/sources.js), at once. */
+const romanMake = f => `studio.html?tel=roman&ra=${f.ra}&dec=${f.dec}&fov=${Math.min(0.05, f.side / 60).toFixed(3)}&make=1`;
+/**
+ * Where the Roman Space Telescope has looked (roman.js): fetched when the map has first come close enough to show such a
+ * place. A press on the words opens the curtain where one of its places is inside (closerOpen), makes the studio's picture
+ * where it has Roman's data of a spot in view, as the dust curtain does; elsewhere they say when Roman looked, with a link to NASA's own picture if there is one of
+ * this region. The words belong to a map under 9 degrees, the ring of the dust curtain to one over DUST_FOV (12).
+ * The archive's preview pictures are not offered (looked at some of each of 43 programmes, 22 Dec 2026): 3.5 MB each, orange, with the
+ * camera's gaps and seams, often half empty, and sent as a download.
+ */
+let romanAsked = false;
+async function romanNear() {
+  if (romanAsked || $('map').clientHeight < 380 || !$('welcome').hidden) return;
+  romanAsked = true;
+  try {
+    const Roman = await import('./roman.js'), phone = matchMedia('(max-width: 700px)').matches;
+    await Roman.near(Sky.map(), { words: G`The Roman telescope looked closer here`, hush: Sky.hush, clear: phone ? [296, 12, 122, 12] : [58, 60, 78, 12],
+      drawn: places => { closerDrawn = p => !!Roman.at(places, p.ra, p.dec); pointsPlace(); },
+      quiet: () => !$('welcome').hidden || !$('dustmark').hidden || !!$('rgoffer') || rguide.on || pointOn() || tourIdx >= 0,
+      press: async (place, view) => {
+        await closerLoad();
+        const [look] = closer.filter(p => Roman.at([place], p.ra, p.dec) && Roman.apart(p, view) < view.fov).sort((a, b) => Roman.apart(a, view) - Roman.apart(b, view));
+        if (look) { closerOpen(look); return; }
+        const { TELS } = await import('./studio/sources.js'), ready = TELS.roman?.fields?.find(p => Roman.at([place], p.ra, p.dec) && Roman.apart(p, view) < view.fov / 2);
+        if (ready) { location.href = romanMake(ready); return; }
+        const days = new Intl.DateTimeFormat(Lang.locale, { dateStyle: 'medium', timeZone: 'UTC' }).formatRange(place.from, place.to), pic = Roman.picture(view);
+        note(' ', 20000);
+        $('mapnote').innerHTML = `${G`<b>NASA’s new Roman space telescope took pictures here.</b><br>${days} · filters: ${place.filters.length}`} <a href="${pic || 'https://science.nasa.gov/mission/roman-space-telescope/'}" target="_blank" rel="noopener">${pic ? G`NASA’s picture of this region` : G`About the telescope (NASA)`} ↗</a>`;
+        const said = $('mapnote').textContent;
+        return () => { if ($('mapnote').textContent === said) note(''); };
+      } });
+  } catch { setTimeout(() => { romanAsked = false; }, 60000); }          // not to be had now: a change of zoom asks again, a minute later at the earliest
 }
 /** Find something in the sky above by its name: the phone is held up first, if it is not yet. */
 async function findInSky(text) {
@@ -4878,7 +5148,8 @@ if (matchMedia('(pointer: coarse)').matches) {
     L.raf = requestAnimationFrame(draw);
   }
   function begin() {
-    if (pointOn()) return;
+    const w = map.querySelector('.romanhere:not([hidden])')?.getBoundingClientRect();          // words to be pressed, not a point of the sky
+    if (pointOn() || (w && L.x >= w.left && L.x <= w.right && L.y >= w.top && L.y <= w.bottom)) return;
     if (!L.el) make();
     L.on = true; L.el.hidden = false; try { navigator.vibrate?.(12); } catch { /* not every phone */ }
     draw();
@@ -4922,7 +5193,7 @@ if (matchMedia('(pointer: coarse)').matches) {
 /** Back to the opening view: whatever is open closes, the opening's words return, the map flies to where it began. */
 function goHome() {
   if (tourIdx >= 0) tourEnd();
-  pointEnd(); coachEnd(); closeSheet(); closeMenu(); searchBox(false);
+  dustClose(); pointEnd(); coachEnd(); closeSheet(); closeMenu(); searchBox(false);
   S.abort?.abort(); S.gen++; stop(); note('');
   // The panel closes as part of the flight, a moment from now: until then the page still looks as it did, and that
   // must not be read as layers opened anew (backHold).
@@ -4943,6 +5214,7 @@ const BACK = {
   menu: { on: () => $('nav').classList.contains('open'), undo: () => closeMenu() },
   look: { on: () => !$('lookpanel').hidden, undo: () => closeSettings() },
   home: { on: () => !$('homepanel').hidden, undo: () => { $('homepanel').hidden = true; } },
+  dust: { on: () => !$('dust').hidden, undo: () => dustClose() },
   search: { on: () => $('top').classList.contains('searching'), undo: () => { searchBox(false); $('q').blur(); } },
 };
 // backKeys: the layers above the ground, innermost last. backSteps: how many of them each history step undoes.
@@ -4990,7 +5262,7 @@ function backStart() {
   if (backOn || S.embed) return;
   backOn = true; backGround = backLayers().length;
   const watch = new MutationObserver(backSync);
-  for (const el of [$('welcome'), $('app'), document.body, $('sheetwrap'), $('nav'), $('top'), $('lookpanel'), $('homepanel')]) watch.observe(el, { attributes: true, attributeFilter: ['hidden', 'class', 'data-panel'] });
+  for (const el of [$('welcome'), $('app'), document.body, $('sheetwrap'), $('nav'), $('top'), $('lookpanel'), $('homepanel'), $('dust')]) watch.observe(el, { attributes: true, attributeFilter: ['hidden', 'class', 'data-panel'] });
 }
 // From the first touch on: what the page does by itself while it opens is the ground, not a step.
 if (matchMedia('(pointer: coarse)').matches || matchMedia('(display-mode: standalone)').matches) {
@@ -5293,25 +5565,25 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lookpa
   $('layer').innerHTML = Sky.LAYERS.map(l => `<option value="${l.id}">${G(l.label)}</option>`).join('');
   if (!S.embed) {
     try {
-      await Sky.init('#map', { still: !(q.has('target') || (q.has('ra') && q.has('dec'))), onClick: openAt, onFov: f => { $('fovlabel').textContent = f >= 10 ? `${Math.round(f)}°` : f >= 1 ? `${fx(f, 1)}°` : `${Math.round(f * 60)}′`; } });
+      await Sky.init('#map', { still: !(q.has('target') || (q.has('ra') && q.has('dec'))), onClick: openAt, onMove: pointsPlace, onFov: f => { $('fovlabel').textContent = f >= 10 ? `${Math.round(f)}°` : f >= 1 ? `${fx(f, 1)}°` : `${Math.round(f * 60)}′`; if (f < 9) romanNear(); } });
       setWave(25);
       Sky.setColormap(mapCm);          // the colour chosen in Settings (the night sky's blue unless another was chosen)
       document.querySelector('#map .aladin-input-text')?.setAttribute('aria-label', T('search.label'));          // the map library's own position box has no name of its own
       // On a slow connection the first picture takes a few seconds: say so, instead of an empty map.
       const loading = T('note.loadingMap'), slow = setTimeout(() => { if ($('mapnote').hidden) note(loading); }, 1800);
-      Sky.firstPicture().then(() => { clearTimeout(slow); if ($('mapnote').textContent === loading) note(''); });
+      if (outLater && $('welcome').hidden && $('app').dataset.panel !== 'open') outward();
+      pointsPlace(); Sky.firstPicture().then(() => { pointsPlace(); if (!$('welcome').hidden) setTimeout(() => Sky.readyGlobe(!navigator.connection?.saveData), 400); clearTimeout(slow); if ($('mapnote').textContent === loading) note(''); });
     } catch (e) {
-      console.error(e);
+      console.error(e); mapOut = true; if (guideLater) guideNow();
       if (e?.noLibrary) {
         // The map's library did not come from any of its addresses (sky.js, aladin.js): the map is out, not the page.
         // Only the welcome's title and lines say so; its buttons, cards and objects stay, as they work without the map.
-        // (A line of its own in place of the sentence and of a phone's three steps, which are about pressing the map.)
+        // (A line of its own in place of the sentence, which is about pressing the map.)
         const w = $('welcome'), h = w.querySelector('h1'), say = document.createElement('p');
         h.removeAttribute('data-t'); h.textContent = G`The sky map could not be downloaded.`;
         say.className = 'mapout';
         say.innerHTML = `${esc(G`The objects, search and the guided tour still work.`)} <button type="button" class="ghost" id="mapretry">${esc(T('off.retry'))}</button>`;
         w.querySelector('.lede').replaceWith(say);
-        w.querySelector('.steps')?.remove();
         $('mapretry').onclick = () => location.reload();
       } else $('welcome').innerHTML = G`<h1>The sky map could not start here.</h1><p class="lede">It needs WebGL 2. Search still works, and so does the guided tour.</p>`;
       $('wavebox').style.display = 'none'; $('layer').parentNode.style.display = 'none';

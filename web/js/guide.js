@@ -44,7 +44,7 @@ export function makeGuide(ctx) {
     { id: 'r7', ring: '.viewer .stage' },
     { id: 'r8', ring: '#taball', done: () => !ctx.simpleCard(), skip: () => $('taball')?.click() },
     { id: 'r9', ring: '#findings' },
-    { id: 'r10', end: true, picks: ['rwaur', 'wise0855', 'rdra'] },
+    { id: 'r10', end: true, picks: ['bh3', 'rwaur', 'rdra'] },
   ];
   let at = -1, keep = {}, timer = 0, ringed = null, box = null, doneOnce = false, layerWas, dim = null, dimRaf = 0;
 
@@ -141,6 +141,7 @@ export function makeGuide(ctx) {
     }, 300);
   }
   function start() {
+    try { localStorage.setItem('chrono-guide-offered', '1'); } catch { /* private mode */ }          // taken: it need not be offered any more
     // the guide goes through the story; whatever layer the visitor had chosen comes back at the end
     layerWas = ctx.layer.get(); ctx.layer.set('story');
     $('welcome') && ($('welcome').hidden = true);

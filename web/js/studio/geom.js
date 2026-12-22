@@ -2,7 +2,7 @@
 //
 // NASA's SPHEREx all-sky cube is a HEALPix map (nested scheme) cut into tiles of 512 x 512 pixels at order 5, so its
 // pixels are those of order 14: 12.88 arcseconds each. The other telescopes' maps (sources.js) are cut the same way at
-// every order from 1 up to their finest (WISE 8: 1.6″, DSS 9: 0.8″), so a wide frame can be read from coarse tiles.
+// every order from 1 up to their finest (WISE 8: 1.6″, DSS 9: 0.8″, Roman 12: 0.1″), so a wide frame can be read from coarse tiles.
 // A frame is a flat picture (tangent plane) centred on a place, north up unless turned. For every pixel of the frame
 // this module finds the four map pixels around it and their weights; the same table then serves every wavelength.
 //
@@ -17,8 +17,8 @@ export const WAVES = [0.753, 0.771, 0.790, 0.809, 0.828, 0.848, 0.868, 0.889, 0.
 /** Arcseconds a pixel in the tiles of a tile order (512 pixels a side): 12.88″ at order 5, twice as fine each order up. */
 export const pixelScale = order => NATIVE * 2 ** (5 - order);
 
-const SPREAD = new Int32Array(512);          // the bits of a number up to 511 spread out (abc -> 0a0b0c), for tile orders up to 9
-for (let v = 0; v < 512; v++) { let r = 0; for (let i = 0; i < 9; i++) r |= ((v >> i) & 1) << (2 * i); SPREAD[v] = r; }
+const SPREAD = new Int32Array(4096);          // the bits of a number up to 4095 spread out (abc -> 0a0b0c), for tile orders up to 12
+for (let v = 0; v < 4096; v++) { let r = 0; for (let i = 0; i < 12; i++) r |= ((v >> i) & 1) << (2 * i); SPREAD[v] = r; }
 
 /**
  * A direction as a place on one of HEALPix's twelve base faces: [face, x, y], x and y running 0..NSIDE, the centre

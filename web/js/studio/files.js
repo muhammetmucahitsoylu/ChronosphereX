@@ -109,5 +109,5 @@ export function fromQuery(search) {
   let rest = null;
   try { if (q.get('p')) rest = JSON.parse(b64.from(q.get('p'))); } catch { rest = null; }
   if (rest && !(Array.isArray(rest.layers) && rest.layers.length && rest.layers.every(L => L && L.src && Array.isArray(L.color)))) rest = null;
-  return { frame: { ra: ((ra % 360) + 360) % 360, dec, w: num('w'), h: num('h'), rot: num('rot') || 0, fov: num('fov'), scale: num('s') }, tel: q.get('t') || null, recipe: q.get('r'), quality: Math.max(1, Math.min(3, num('q') || 1)), rest };
+  return { frame: { ra: ((ra % 360) + 360) % 360, dec, w: num('w'), h: num('h'), rot: num('rot') || 0, fov: num('fov'), scale: num('s') }, tel: q.get('t') || q.get('tel') || null, recipe: q.get('r'), quality: Math.max(1, Math.min(3, num('q') || 1)), rest };
 }

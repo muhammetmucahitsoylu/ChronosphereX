@@ -1,6 +1,6 @@
 // The picture studio's worker: reads the wavelengths and works the pictures out, away from the page, so that the
 // page stays smooth while megabytes arrive and arrays are crunched. The page talks to it in small messages:
-//   open   { frame, tel, previewMax }   a new frame (of SPHEREx, WISE or DSS); forgets the last one
+//   open   { frame, tel, previewMax }   a new frame (of any telescope of sources.js); forgets the last one
 //   read   { planes }                   fetch these wavelengths (those not yet here); answers 'bytes', 'plane', 'read'
 //   stop                                give up the reading under way
 //   render { doc, target }              the picture as bytes for a canvas ('small' while editing, 'full' for export)
@@ -10,7 +10,7 @@
 // Every message carries an id that its answer repeats.
 import { makeFrame, makeMap, bytesPerPlane } from './geom.js';
 import { readFrame } from './cube.js';
-import { TELS, planOf } from './sources.js';
+import { TELS, planOf, hipsBytes } from './sources.js';
 import { Bench } from './render.js';
 import { toBytes, toWords } from './process.js';
 
@@ -45,7 +45,7 @@ self.onmessage = e => {
       stopper?.abort(); opened++;
       tel = TELS[m.tel] ? m.tel : 'spherex'; frame = makeFrame(m.frame);
       const plan = planOf(tel, frame.scale); map = makeMap(frame, 1, plan.order, plan.bin); bench = new Bench(frame.W, frame.H, m.previewMax || 1100);
-      const per = tel === 'spherex' ? bytesPerPlane(map) : map.tiles.length * TELS[tel].tileBytes;
+      const per = tel === 'spherex' ? bytesPerPlane(map) : hipsBytes(tel, map.order, map.tiles.length, frame.ra, frame.dec);
       return say({ t: 'opened', id: m.id, frame, tel, order: map.order, bin: map.bin, tiles: map.tiles.length, tileIds: Array.from(map.tiles), bytesPerPlane: per, w: bench.w, h: bench.h, f: bench.f });
     }
     if (!bench) return say({ t: 'error', id: m.id, message: 'no frame' });

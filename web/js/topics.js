@@ -64,8 +64,8 @@ export const ITEMS = {
   conlyr: { do: { con: 'Lyra' }, kind: 'constellation', name: L6('Lyra', 'Çalgı', 'Lyra', 'Lyra', 'Lyra', 'Lyra'), words: [] },
   concru: { do: { con: 'Crux' }, kind: 'constellation', name: L6('Crux', 'Güney Haçı', 'Crux', 'Crux', 'Crux', 'Crux'), words: [] },
   gc: { do: { sky: [266.4168, -29.0078, 6] }, kind: 'centre', name: L6('Centre of the Milky Way', 'Samanyolu’nun merkezi', 'Zentrum der Milchstraße', 'Centre de la Voie lactée', 'Centro de la Vía Láctea', 'Centrum Drogi Mlecznej'),
-    words: ['samanyolu', 'milky way', 'galactic center', 'galactic centre', 'galaksi merkezi', 'galaksimiz', 'milchstraße', 'voie lactée', 'vía láctea', 'droga mleczna', 'galaktisches zentrum', 'centre galactique', 'centro galáctico', 'centrum galaktyki'] },
-  sgra: { do: { sky: [266.4168, -29.0078, 0.8] }, kind: 'smbh', name: L6('Sagittarius A*', 'Sagittarius A*', 'Sagittarius A*', 'Sagittarius A*', 'Sagitario A*', 'Sagittarius A*'), words: ['sgr a', 'sgra', 'sagittarius a'] },
+    words: ['samanyolu', 'milky way', 'galactic center', 'galactic centre', 'centre of our galaxy', 'center of our galaxy', 'centre of the galaxy', 'center of the galaxy', 'galaksi merkezi', 'galaksimiz', 'galaksimizin merkezi', 'zentrum unserer galaxie', 'centre de notre galaxie', 'centro de nuestra galaxia', 'centrum naszej galaktyki', 'milchstraße', 'voie lactée', 'vía láctea', 'droga mleczna', 'galaktisches zentrum', 'centre galactique', 'centro galáctico', 'centrum galaktyki'] },
+  sgra: { do: { sky: [266.4168, -29.0078, 0.8] }, kind: 'smbh', name: L6('Sagittarius A*', 'Sagittarius A*', 'Sagittarius A*', 'Sagittarius A*', 'Sagitario A*', 'Sagittarius A*'), words: ['sgr a', 'sgr a*', 'sgra', 'sgra*', 'sagittarius a'] },
   m31: { do: { sky: [10.6847, 41.2688, 4] }, kind: 'spiral', name: L6('Andromeda Galaxy', 'Andromeda Galaksisi', 'Andromedagalaxie', 'Galaxie d’Andromède', 'Galaxia de Andrómeda', 'Galaktyka Andromedy'), words: ['m31', 'ngc 224', 'andromeda', 'andromède', 'andrómeda'] },
   m33: { do: { sky: [23.4621, 30.6602, 1.6] }, kind: 'spiral', name: L6('Triangulum Galaxy', 'Üçgen Galaksisi', 'Dreiecksgalaxie', 'Galaxie du Triangle', 'Galaxia del Triángulo', 'Galaktyka Trójkąta'), words: ['m33', 'ngc 598', 'triangulum'] },
   lmc: { do: { sky: [80.8942, -69.7561, 12] }, kind: 'dwarf', name: L6('Large Magellanic Cloud', 'Büyük Macellan Bulutu', 'Große Magellansche Wolke', 'Grand Nuage de Magellan', 'Gran Nube de Magallanes', 'Wielki Obłok Magellana'), words: ['lmc', 'macellan', 'magellan', 'magallanes'] },
@@ -78,6 +78,7 @@ export const ITEMS = {
   cena: { do: { sky: [201.3651, -43.0191, 0.8] }, kind: 'radio', name: L6('Centaurus A', 'Erboğa A', 'Centaurus A', 'Centaurus A', 'Centaurus A', 'NGC 5128'), words: ['centaurus a', 'cen a', 'ngc 5128', 'erboga a'] },
   m87: { do: { sky: [187.7059, 12.3911, 0.5] }, kind: 'elliptical', name: L6('Messier 87', 'Messier 87', 'Messier 87', 'M87 (galaxie)', 'Galaxia elíptica M87', 'Galaktyka Panna A'), words: ['m87', 'ngc 4486', 'virgo a', 'panna a'],
     note: L6('Its black hole was the first ever imaged (2019)', 'Kara deliği, görüntüsü çekilen ilk kara delik (2019)', 'Sein Schwarzes Loch wurde als erstes abgebildet (2019)', 'Son trou noir est le premier jamais photographié (2019)', 'Su agujero negro fue el primero fotografiado (2019)', 'Jej czarna dziura jako pierwsza została sfotografowana (2019)') },
+  bh3: { do: { target: 'bh3' }, words: ['bh3', 'gaia bh3', 'ls ii +14 13'] },
   cygx1: { do: { sky: [299.5903, 35.2016, 0.3] }, kind: 'binary', name: L6('Cygnus X-1', 'Cygnus X-1', 'Cygnus X-1', 'Cygnus X-1', 'Cygnus X-1', 'Cygnus X-1'), words: ['cyg x-1', 'hde 226868', 'kugu x-1'],
     note: L6('A black hole and a star that circle each other', 'Bir yıldızla birbirinin çevresinde dönen kara delik', 'Ein Schwarzes Loch und ein Stern, die einander umkreisen', 'Un trou noir et une étoile qui tournent l’un autour de l’autre', 'Un agujero negro y una estrella que giran uno alrededor del otro', 'Czarna dziura i gwiazda krążące wokół siebie') },
   q3c273: { do: { sky: [187.2779, 2.0524, 0.3] }, kind: 'quasar', name: L6('3C 273', '3C 273', '3C 273', '3C 273', '3C 273', '3C 273'), words: ['3c273'],
@@ -169,7 +170,7 @@ export const TOPICS = [
     say: L6('A black hole gives no light of its own: what SPHEREx sees is what is around it, the stars, the dust, the hot gas.', 'Kara deliğin kendisi ışık vermez: SPHEREx onun çevresindekini görür; yıldızları, tozu, ısınan gazı.',
       'Ein Schwarzes Loch leuchtet nicht selbst: SPHEREx sieht, was es umgibt, die Sterne, den Staub, das heiße Gas.', 'Un trou noir n’émet pas de lumière : SPHEREx voit ce qui l’entoure, les étoiles, la poussière, le gaz chaud.',
       'Un agujero negro no da luz propia: SPHEREx ve lo que lo rodea, las estrellas, el polvo, el gas caliente.', 'Czarna dziura nie świeci sama: SPHEREx widzi to, co ją otacza, gwiazdy, pył, gorący gaz.'),
-    items: ['sgra', 'm87', 'cygx1', 'q3c273', 'cena'] },
+    items: ['bh3', 'sgra', 'm87', 'cygx1', 'q3c273', 'cena'] },
   { id: 'solar', name: L6('Solar System', 'Güneş Sistemi', 'Sonnensystem', 'Système solaire', 'Sistema solar', 'Układ Słoneczny'),
     words: ['solar system', 'güneş sistemi', 'gunes sistemi', 'sonnensystem', 'système solaire', 'sistema solar', 'układ słoneczny', 'planet', 'planets', 'gezegen', 'gezegenler', 'planeten', 'planète', 'planètes', 'planeta', 'planetas', 'planety',
       'comet', 'comets', 'kuyruklu yıldız', 'kuyrukluyıldız', 'komet', 'comète', 'cometa', 'kometa', 'dwarf planet', 'cüce gezegen'],
@@ -268,6 +269,8 @@ function fit(q, name) {
   return 0;
 }
 const best = (q, names) => Math.max(0, ...names.map(n => fit(q, fold(n))));
+/** How well what is typed fits one of these names, as find() counts it: from 50 on it is worth a line. */
+export const fits = (text, names) => best(fold(text), names);
 
 /** Topics and things for a query, best first: [{ kind: 'topic'|'item', id, score }]. An empty query gives nothing. */
 export function find(text, lang, extraNames = {}) {

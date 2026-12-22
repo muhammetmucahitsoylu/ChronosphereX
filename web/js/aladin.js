@@ -51,3 +51,15 @@ export function keepWidth(al) {
     v.setFoV(wide);
   };
 }
+
+/**
+ * Calls `fn` in every frame right after the map itself has been drawn, so that what the page lays over the map reaches the screen in the
+ * same frame as the map and does not trail behind it while it is dragged. Returns what ends it.
+ */
+export function afterDraw(al, fn) {
+  const v = al.view; let over = false;
+  const now = () => { if (!over) { try { fn(); } catch { /* the next frame */ } } };
+  if (typeof v.redrawClbk === 'function') { const draw = v.redrawClbk; v.redrawClbk = t => { draw(t); now(); }; }          // the library asks for its next frame by this name (3.9.5)
+  else { const step = () => { if (over) return; now(); requestAnimationFrame(step); }; requestAnimationFrame(step); }
+  return () => { over = true; };
+}

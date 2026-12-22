@@ -102,7 +102,7 @@ html.wait-words .hero, html.wait-words .nav, html.wait-words #search, html.wait-
 .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, color-mix(in srgb, var(--bg, #0a0d13) 92%, transparent) 0%, color-mix(in srgb, var(--bg, #0a0d13) 86%, transparent) 46%, color-mix(in srgb, var(--bg, #0a0d13) 65%, transparent) 70%, transparent 100%); -webkit-mask-image: linear-gradient(0deg, #000 70%, transparent 100%); mask-image: linear-gradient(0deg, #000 70%, transparent 100%); }
 .hero > * { pointer-events: auto; }
 .eyebrow { margin: 0 0 10px; font: 500 12px/1.4 var(--mono); letter-spacing: 1.4px; text-transform: uppercase; color: var(--ember); }
-.hero h1 { margin: 0; font: 400 clamp(44px, 6vw, 78px)/0.98 var(--serif); letter-spacing: -.5px; }
+.hero h1 { width: fit-content; margin: 0; font: 400 clamp(44px, 6vw, 78px)/0.98 var(--serif); letter-spacing: -.5px; }          /* no wider than its words: the sky beside them can be pressed */
 .lede { margin: 16px 0 0; font-size: 17px; line-height: 1.5; color: var(--ink-soft, #dde3eb); max-width: 520px; }
 .herobtns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
 .startwith { margin: 18px 0 0; color: var(--ink-2); font-size: 14px; line-height: 1.9; }
@@ -461,18 +461,10 @@ html.wait-words .hero, html.wait-words .nav, html.wait-words #search, html.wait-
    ran off the right edge, the page moved sideways) */
 @media (max-width: 359px) { .doctop .brand span { display: none; } }          /* too narrow for the name and the button: the mark alone, never a cut name */
 @media (max-width: 480px) { .doctop { gap: 8px; } .doctop .brand { min-width: 0; flex: 0 1 auto; } .doctop .brand span { font-size: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .doctop .cta { flex: none; margin-left: auto; padding: 8px 13px; font-size: 13.5px; min-height: 38px; } }
-/* The opening on a phone (28 Nov 2026): three pictured steps instead of the sentence; one button; the words below the
-   top bar whatever the text size. A desk keeps the sentence and its buttons. */
-.steps { display: none; }
+/* The opening on a phone: the same sentence as on a desk, smaller (three pictured steps stood here until 22 Dec 2026: they said what to do and not why). */
 .mapout { order: 2; margin: 14px 0 0; font-size: 16px; line-height: 1.5; color: var(--ink-soft, #dde3eb); max-width: 520px; }          /* the map's library did not arrive (app.js): what still works, and a button to try again */
 .mapout .ghost { margin-left: 6px; min-height: 36px; padding: 5px 14px; }
 @media (max-width: 600px) {
-  .hero > .lede { display: none; }
-  .steps { display: flex; order: 2; gap: 6px; list-style: none; margin: 14px 0 0; padding: 0; align-self: stretch; }
-  .steps li { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; font: 500 13px/1.25 var(--sans); color: var(--ink); }
-  .steps svg { width: 26px; height: 26px; fill: none; stroke: var(--ember); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .steps li + li { position: relative; }
-  .steps li + li::before { content: '→'; position: absolute; left: -9px; top: 3px; color: var(--ink-3); font-size: 15px; }
   /* the phone held to the sky and the star of a year are in the menu (the first also in the map's corner) */
   #pointbtn2, #starlink { display: none !important; }
   /* when the words are taller than the screen (a phone set to large text) they scroll, instead of running up under
@@ -570,7 +562,7 @@ html.wait-words .hero, html.wait-words .nav, html.wait-words #search, html.wait-
 /* the story (the simple card): what happened, said and drawn; the other checks a line each (app.js, storyLead) */
 .leadbox { border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface); padding: 13px 14px; display: grid; gap: 10px; min-width: 0; }
 .leadbox.found { border-color: color-mix(in srgb, var(--mint) 45%, var(--line-2)); }
-.leadbox .kick, .findings.story .kick { margin: 0; font: 500 11px var(--mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--ember); }
+:is(.leadbox, .meanwhile) .kick, .findings.story .kick { margin: 0; font: 500 11px var(--mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--ember); }
 .findings.story .kick { color: var(--ink-3); }
 .leadrow { display: grid; gap: 4px; }
 .leadrow.side { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
@@ -596,8 +588,8 @@ html.wait-words .hero, html.wait-words .nav, html.wait-words #search, html.wait-
 .realchip { margin: 0; padding: 8px 11px; border-radius: 10px; background: color-mix(in srgb, var(--mint) 12%, var(--bg)); color: var(--mint); font: 600 13.5px/1.35 var(--sans); }
 .realchip::before { content: "✓ "; }
 .leadbox.quiet { border-color: var(--line-2); }
-.leadbox .nextobj { justify-self: start; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--gold); color: var(--gold); background: color-mix(in srgb, var(--gold) 8%, transparent); font: 600 14px var(--sans); white-space: normal; text-align: left; }
-.leadbox .nextobj:hover { background: color-mix(in srgb, var(--gold) 16%, transparent); }
+:is(.leadbox, .meanwhile) .nextobj { justify-self: start; display: inline-flex; align-items: center; min-height: 40px; padding: 5px 16px; border-radius: 999px; border: 1px solid var(--gold); color: var(--gold); background: color-mix(in srgb, var(--gold) 8%, transparent); font: 600 14px var(--sans); white-space: normal; text-align: left; text-wrap: balance; }
+:is(.leadbox, .meanwhile) .nextobj:hover { background: color-mix(in srgb, var(--gold) 16%, transparent); }
 .leadbox .qproof { justify-self: start; display: inline-flex; align-items: center; padding: 2px 0; color: var(--ember); background: none; }
 .findings.story { border: 0; background: none; padding: 0; width: 100%; display: grid; gap: 8px; }
 .chks { border: 1px solid var(--line-2); border-radius: 14px; overflow: hidden; background: var(--surface); }
@@ -622,6 +614,23 @@ html.wait-words .hero, html.wait-words .nav, html.wait-words #search, html.wait-
 .findings .storynext b { font: 600 17px var(--sans); color: var(--ink); }
 .findings .storynext small { font-size: 13.5px; color: var(--ink-2); }
 .findings .storynext:hover { text-decoration: none; background: color-mix(in srgb, var(--gold) 13%, var(--surface)); }
+/* what Gaia measured, drawn as it moves (gaiafilm.js): the way, the measured places, the one that gives light, the one that does not */
+.film { position: relative; border-radius: 12px; overflow: hidden; background: radial-gradient(120% 100% at 50% 40%, #121a2b, #070a10 75%); border: 1px solid var(--line); }
+.film svg { display: block; width: 100%; height: auto; max-height: min(400px, 72vh); }
+.film .way { fill: none; stroke: #7f8fae; stroke-opacity: .32; stroke-width: 1; }
+.film .saw { fill: #93a2bd; fill-opacity: .4; }
+.film .saw.on { fill: var(--gold); fill-opacity: 1; }
+.film .tail { stroke-width: 2.4; stroke-linecap: round; }
+.film .hole { fill: #000; stroke: #dfe6f2; stroke-width: 1.5; }
+.film text { font: 500 12.5px var(--sans); fill: var(--ink-2); }
+.film .year { font: 500 21px var(--mono); fill: var(--ink); }
+.film .far path { stroke: #7f8fae; stroke-width: 1; stroke-dasharray: 2 2; }
+.filmbtn { position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-2); font: 500 12px/1 var(--sans); cursor: pointer; }
+.filmbtn:hover { color: var(--ink); }
+.filmbtn:focus-visible { outline: 2px solid var(--ember); outline-offset: -3px; }
+.filmkey { display: flex; align-items: baseline; gap: 7px; margin: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.filmkey i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); transform: translateY(-1px); }
+.filmkey a { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
 .leadbox[hidden], .findings[hidden] { display: none !important; }
 /* the answers as cards (app.js, answerCards): the question, the answer in large letters with its picture, the sentence in full */
 .findings.cards { padding: 12px; width: 100%; box-sizing: border-box; justify-self: stretch; }
@@ -739,6 +748,10 @@ details[open] > summary { margin-bottom: 10px; }
 .stage { position: relative; width: 100%; aspect-ratio: 1; background: #000; border-radius: 4px; overflow: hidden; outline: 1px solid var(--line); }
 #sky { width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: crosshair; }
 #sky.zoomed { touch-action: none; }
+.soon { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.meanwhile { position: absolute; left: 16px; right: 16px; top: 50%; translate: 0 -50%; text-align: center; }
+.meanwhile .nextobj { margin-top: 10px; }
+.stage:has(#notice:not([hidden])) :is(.soon, .meanwhile) { display: none; }
 #caption { position: absolute; left: 12px; top: 10px; right: 58px; pointer-events: none; text-shadow: 0 1px 3px #000, 0 0 10px #000; }
 #caption b { font: 400 22px/1.1 var(--serif); display: block; }
 #caption span { font: 11.5px var(--mono); color: var(--ink-soft, #dde3eb); }
@@ -1150,7 +1163,7 @@ dl#meta dd { margin: 0; overflow-wrap: anywhere; font-family: var(--mono); font-
 }
 /* phones: the picture says whose images these are, so the line above the title makes room for it; the names are one row to swipe */
 @media (max-width: 600px) {
-  .eyebrow, .lede .poem { display: none; }
+  .eyebrow { display: none; } .hero > .lede { order: 2; font-size: 16px; line-height: 1.45; margin-top: 10px; }
   .mapstage:has(> .hero:not([hidden])) .zoom { display: none; }          /* under the words the map is a backdrop; two fingers still zoom it */
   .herobtns { gap: 8px; }
   .herobtns .ghost { padding-left: 14px; padding-right: 14px; }
@@ -1194,7 +1207,7 @@ dl#meta dd { margin: 0; overflow-wrap: anywhere; font-family: var(--mono); font-
   .shotshort { display: none; }
 }
 /* a short map (a phone with the browser's bars on show): what is needed least steps aside, by the height the map really has */
-@container stage (max-width: 600px) and (max-height: 620px) { .hero > .lede { display: none; } }
+@container stage (max-width: 600px) and (max-height: 620px) { .lede .poem { display: none; } }
 @container stage (max-width: 600px) and (max-height: 540px) { .hero h1 { font-size: 32px; } }          /* the smallest phones: the title on one line also where it is long (French), so that it stays clear of the map chooser */
 @container stage (max-width: 600px) and (max-height: 470px) { .hero .heroshot, .hero .shots { display: none; } }
 @container stage (max-width: 600px) and (min-height: 541px) and (max-height: 615px) { :is(.appoffer, .homeoffer) .hero > .startwith { display: none; } }          /* the app's card stands in its place until it is closed */
@@ -1511,6 +1524,10 @@ body:not(.touring):not(.embed) #panel.simple .fullwrap { display: flex; flex-dir
   body:not(.touring):not(.embed) #panel.simple :is(#years, #motion) { order: 6; align-self: stretch; }          /* as wide as the pictures: its two short lines would make it, and the rule above it, narrower */
   body:not(.touring):not(.embed) #panel.simple #lookbox { order: 3; margin-top: 16px; }
   body:not(.touring):not(.embed) #panel.simple #leadbox { order: 5; margin-top: 16px; }
+  /* what Gaia measured comes straight after the pictures; of the star with the black hole, before them: its pictures show a star that does nothing */
+  body:not(.touring):not(.embed) #panel.simple.filmed #lookbox { order: 5; }
+  body:not(.touring):not(.embed) #panel.simple.filmed #leadbox { order: 3; }
+  body:not(.touring):not(.embed) #panel.simple.filmfirst #leadbox { order: 0; margin: 0 0 14px; }
   body:not(.touring):not(.embed) #panel.simple .loopline:not([hidden]) { order: 4; margin-top: 14px; }
   body:not(.touring):not(.embed) #panel.simple.haslook .loopline:not([hidden]) { display: none; }          /* this object has words of its own on what to look for */
   body:not(.touring):not(.embed) #panel.simple #findings { order: 7; margin-top: 16px; }
@@ -1551,3 +1568,72 @@ body:not(.touring):not(.embed) #panel.simple .fullwrap { display: flex; flex-dir
    press: the note names "Point at the sky", so the opening shows that button, first, upright or on its side, until the
    phone is held up (js/app.js). Elsewhere a phone's opening leaves it to the menu and the map's corner. */
 body.pointwait #pointbtn2 { display: inline-flex !important; align-items: center; order: -1; }
+
+/* ---------- the dust curtain (js/dust.js): two pictures of the centre of the galaxy over the whole screen ---------- */
+.dust { position: fixed; inset: 0; z-index: 93; background: #000; color: #eef2f7; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; --at: 0%; }
+.duststage, .dustfar { position: absolute; inset: 0; }
+.duststage { touch-action: none; cursor: ew-resize; opacity: 0; transition: opacity .5s; }
+.dust.ready .duststage { opacity: 1; }
+.dustfar { clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+.duststage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 44%; transform-origin: 0 0; transform: var(--zoom, none); pointer-events: none; }
+.dustcolour { opacity: 0; transition: opacity .35s; }
+.dust.golden .dustcolour { opacity: 1; transition: opacity 1.6s; }
+.dustedge { position: absolute; top: 0; bottom: 0; left: var(--at); width: 0; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.dust.ready .dustedge { opacity: 1; }
+.dustedge i { position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: var(--ember); box-shadow: 0 0 22px 2px var(--ember); }
+.dustedge b { position: absolute; top: 46%; left: 0; width: 58px; height: 58px; margin: -29px; display: grid; place-items: center; border-radius: 50%; background: var(--ember); color: var(--ember-ink); box-shadow: 0 2px 18px #000a; }
+.dust.full .dustedge i { opacity: 0; }
+.dust.full .dustedge b { translate: -40px 0; background: #0a0d13b3; color: #eef2f7; }          /* all the way: the handle waits at the side, to draw it back */
+.dust.keys:has(.dustrange:focus) .dustedge b { outline: 3px solid #fff; outline-offset: 3px; }
+.dusttag { position: absolute; top: 46%; translate: 0 -50%; padding: 3px 9px; border-radius: 999px; background: #0a0d13cc; font: 500 13px var(--mono); white-space: nowrap; }
+.dusttag.long { right: 37px; } .dusttag.short { left: 37px; }
+.dust.nolong .dusttag.long, .dust.noshort .dusttag.short, .dust.full .dusttag { visibility: hidden; }
+/* the slider the keys and a screen reader use: as wide as the picture, unseen; fingers and the mouse have the picture itself */
+.dustrange { position: absolute; left: 0; right: 0; top: 46%; width: 100%; height: 58px; margin: -29px 0 0; opacity: 0; pointer-events: none; }
+.dustfoot { position: absolute; left: 0; right: 0; bottom: 0; padding: 90px 20px calc(14px + var(--edge-b, 0px)); background: linear-gradient(#0000, #000a 34%, #000e); pointer-events: none; }
+.dustsay { margin: 0; max-width: 17em; font: 400 clamp(29px, 8.4vw, 50px)/1.06 var(--serif); text-shadow: 0 1px 14px #000; text-wrap: balance; }
+.dustsay small { display: block; margin-top: 5px; font-size: .64em; color: #d3dbe6; }          /* a place's name, and whose picture it is */
+.dustgo { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 14px; visibility: hidden; opacity: 0; transition: opacity .5s; }
+.dustgo.on { visibility: visible; opacity: 1; pointer-events: auto; }
+.dustgo .cta { max-width: 100%; white-space: normal; text-wrap: balance; }
+.dustgo .ghost { display: inline-flex; align-items: center; text-decoration: none; color: #eef2f7; }
+.dustinfo { margin: 0; max-width: 72ch; font-size: 12.5px; line-height: 1.4; color: #c6cfdb; }
+.dustinfo small { font-size: 11.5px; color: #a8b3c3; }
+.dustx { position: absolute; top: calc(12px + var(--sat, env(safe-area-inset-top, 0px))); right: calc(12px + var(--sar, 0px)); width: 46px; height: 46px; border-radius: 50%; border: 1px solid #ffffff55; background: #0a0d13b3; color: #eef2f7; font-size: 24px; line-height: 1; }
+@media (min-width: 901px) and (min-height: 501px) { .dustfoot { padding: 110px 40px 26px; } }
+@media (max-width: 600px) { .dustgo { gap: 8px; } .dustgo > * { padding: 8px 13px; font-size: 14px; } }          /* both in one row, but on the narrowest phones */
+@media (max-width: 600px) and (max-height: 700px) { .dustsay { font-size: 26px; } .dustfoot { padding-top: 60px; } .dustedge b, .dusttag, .dustrange { top: 25%; } }          /* a small phone: the handle above the words */
+@media (max-height: 500px) {          /* a phone on its side: the words and the buttons share the foot */
+  .dustfoot { padding: 40px calc(20px + var(--sar, env(safe-area-inset-right, 0px))) calc(10px + var(--edge-b, 0px)) calc(20px + var(--sal, env(safe-area-inset-left, 0px))); }
+  .dustsay { font-size: 27px; max-width: none; } .dustgo { margin: 10px 0 8px; } .dustinfo { max-width: none; }
+  .dustedge b, .dusttag, .dustrange { top: 38%; }
+}
+@media (prefers-reduced-motion: reduce) { .duststage, .dustcolour, .dust.golden .dustcolour, .dustedge, .dustgo { transition: none; } }
+@keyframes dustping { to { transform: scale(2.1); opacity: 0; } }
+
+/* The points on the map (app.js, pointsPlace): orange where the Roman telescope's close picture is, white for this site's own
+   stories. They take no presses themselves, so the map can still be dragged from there. */
+.closermark { position: absolute; z-index: 3; left: 0; top: 0; width: 0; height: 0; padding: 0; pointer-events: none; will-change: transform; transition: opacity .22s, display .22s allow-discrete; }
+.closermark[hidden] { opacity: 0; } @starting-style { .closermark { opacity: 0; } }
+.closermark i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border: 1.5px solid #ffb080; border-radius: 50%; box-shadow: 0 0 0 1px #0009, inset 0 0 0 1px #0009, 0 0 12px #ff7b3966; transition: scale .2s; }
+.closermark i::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--ember); }
+.closermark span { position: absolute; top: 14px; left: 0; translate: -50% 0; font: 500 13px/1.4 var(--sans); color: #ffd2b5; text-shadow: 0 0 3px #000, 0 1px 3px #000, 0 0 8px #000; white-space: nowrap; transition: opacity .2s, visibility .2s; }
+.closermark.bare span { visibility: hidden; opacity: 0; }
+.closermark span { margin-left: var(--dx, 0px); } .closermark.up span { top: -35px; }
+.closermark.told i { border-color: #fff; box-shadow: 0 0 0 1px #0009, inset 0 0 0 1px #0009, 0 0 12px #9cc4ff80; } .closermark.told i::after { background: #fff; } .closermark.told span { color: #fff; }
+.dustmark { z-index: 4; } .dustmark:not(.seen) span { top: 19px; padding: 4px 11px; border-radius: 999px; background: #0a0d13d9; border: 1px solid #ff7b3980; color: #ffe3d1; } .dustmark.up:not(.seen) span { top: -46px; } .dustmark:not(.seen) i::before { content: ""; position: absolute; inset: -2px; border: 2px solid var(--ember); border-radius: 50%; animation: dustping 2.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .dustmark i::before { animation: none !important; } }
+/* around the globe of the whole sky (sky.js, rimFit) */
+.globerim { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 50%, #0000 calc(var(--globe) - 9px), #5f93e01c calc(var(--globe) - 1.5px), #0a1322 var(--globe), #070a11 calc(var(--globe) + 26px), #050505 calc(var(--globe) + 90px)); }
+.globerim[hidden] { display: none; }
+.frow.closer b::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 8px; border: 1.5px solid var(--ember); border-radius: 50%; background: radial-gradient(circle, var(--ember) 32%, #0000 40%); vertical-align: -1px; }          /* the same ring in the search's list */
+.closermark.over i { scale: 1.25; } .closermark.over span { color: #fff; }
+.closerover, .closerover canvas { cursor: pointer !important; }
+.closermark:focus-visible { outline: none; } .closermark:focus-visible i { outline: 2px solid #fff; outline-offset: 3px; } .closermark:focus-visible span { visibility: visible; opacity: 1; }
+
+/* Where the Roman telescope has looked (js/roman.js): the words beside its outline on the map */
+.romanhere { will-change: transform; position: absolute; pointer-events: none; left: 0; top: 0; white-space: nowrap; padding: 4px 9px; border-radius: 7px; background: #0a0908b8; color: #ffd2b5; font: 500 12.5px/1.4 var(--sans); }
+.romanhere::after { content: " ›"; color: var(--ember); }
+.mapstage:has(.dustmark:not([hidden])) .romanhere { display: none; }          /* the ring of the dust curtain is on the map: not both, not for one frame of a leap in zoom */
+.romanover, .romanover canvas { cursor: pointer !important; }
+.romanover .romanhere { background: #0a0908ee; color: #fff; }

@@ -110,6 +110,8 @@ body:not([data-mode="pro"]) .proonly:not([aria-pressed="true"]):not([aria-checke
 .sw.dust { background: linear-gradient(#5fb7c9 0 31%, #000 31% 35%, #c9853c 35% 65%, #000 65% 69%, #a02e3f 69%); }
 .sw.wise { background: radial-gradient(circle at 30% 28%, #e6fbff 0 5%, transparent 7%), radial-gradient(circle at 72% 66%, #b9dcff 0 4%, transparent 6%), radial-gradient(ellipse at 52% 55%, #ff5a36 0 12%, #58d64e 32%, #0d2a55 60%, #03050c 80%); }
 .sw.dss { background: radial-gradient(circle at 32% 30%, #fff 0 5%, transparent 7%), radial-gradient(circle at 68% 64%, #eee 0 3%, transparent 5%), radial-gradient(ellipse at 50% 55%, #c4c4c4 0 12%, #5e5e5e 34%, #161616 66%, #050505 82%); }
+.sw.roman { background: radial-gradient(circle at 24% 26%, #a9c4ff 0 4%, transparent 7%), radial-gradient(circle at 78% 70%, #8fb0ff 0 3%, transparent 6%), radial-gradient(circle at 60% 34%, #fff0c0 0 4%, transparent 6%), radial-gradient(circle at 34% 72%, #ffd890 0 3%, transparent 5%), radial-gradient(ellipse at 52% 54%, #ffd77a 0 12%, #b9692a 36%, #3a140a 66%, #0a0405 84%); }
+.sw.rdust { background: radial-gradient(circle at 50% 14%, #9fdcf0 0 3%, transparent 5%), radial-gradient(circle at 36% 48%, #ffd9a0 0 4%, transparent 6%), radial-gradient(circle at 62% 54%, #ffd9a0 0 4%, transparent 6%), linear-gradient(#0c1a20 0 31%, #000 31% 35%, #7a5426 35% 65%, #000 65% 69%, #d0603f 69%); }          /* one place at three waves: more comes through in each */
 .sw.own { background: linear-gradient(90deg, #4a7dff 0 16%, #37d6ff 16% 33%, #5cf2a0 33% 50%, #f4f08a 50% 67%, #ff9a4a 67% 84%, #e0362c 84%); }          /* Pro: wavelengths of one's own, short to long */
 
 /* ------------------------------------------------------------------ step one: the map and its frame */

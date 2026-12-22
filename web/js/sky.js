@@ -5,7 +5,7 @@
 // Version 3.8.2 until 21 December 2026: it drew the SPHEREx cube in zigzags when zoomed in on an AMD Radeon 780M (Mesa
 // 26.2.4); 3.9.5 draws it right (keepWidth in aladin.js makes up for what else changed). The service worker keeps it for offline use like the site's own files. It is asked for when the
 // map starts, not at the top of this file: a library that cannot be downloaded leaves the map out, not the page.
-import { loadAladin, keepWidth } from './aladin.js';
+import { loadAladin, keepWidth, afterDraw } from './aladin.js';
 import { tileUrl, tilesInView, orderFor } from './healpix.js';
 loadAladin().catch(() => {});          // asked for at once, as the import at the top used to be: init() waits for this same download
 
@@ -22,7 +22,7 @@ export const LAYERS = [
 let WAVES = [0.753, 0.771, 0.790, 0.809, 0.828, 0.848, 0.868, 0.889, 0.910, 0.932, 0.955, 0.978, 1.001, 1.025, 1.050, 1.075, 1.102, 1.113, 1.139, 1.167, 1.195, 1.224, 1.254, 1.284, 1.315, 1.346, 1.378, 1.412, 1.446, 1.481, 1.517, 1.554, 1.592, 1.631, 1.656, 1.695, 1.735, 1.775, 1.818, 1.861, 1.905, 1.949, 1.995, 2.041, 2.089, 2.139, 2.189, 2.240, 2.292, 2.345, 2.399, 2.445, 2.506, 2.575, 2.646, 2.719, 2.794, 2.871, 2.951, 3.033, 3.118, 3.204, 3.293, 3.383, 3.476, 3.570, 3.667, 3.768, 3.833, 3.867, 3.901, 3.935, 3.970, 4.005, 4.040, 4.076, 4.112, 4.148, 4.184, 4.220, 4.257, 4.294, 4.331, 4.368, 4.405, 4.435, 4.467, 4.500, 4.533, 4.566, 4.600, 4.635, 4.669, 4.704, 4.739, 4.773, 4.808, 4.843, 4.879, 4.915, 4.951, 4.988];
 let BLANK = new Set([50, 51]);       // dichroic channels, empty in the cube
 
-let A = null, al = null, overlay = null, tag = null, host = null, fovCb = null, layerId = 'spherex', slice = 25, shown = 25, ready = false;
+let A = null, al = null, overlay = null, tag = null, host = null, fovCb = null, moveCb = null, layerId = 'spherex', slice = 25, shown = 25, ready = false;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const nap = ms => new Promise(r => setTimeout(r, ms));
 const frame = () => new Promise(r => requestAnimationFrame(r));
@@ -34,6 +34,10 @@ const sepDeg = (ra1, dec1, ra2, dec2) => {
 
 export const waves = () => WAVES;
 export const isReady = () => ready;
+/** The map itself, for a module that draws on it (roman.js). */
+export const map = () => al;
+/** The opening's photograph still lies over the map: it shows the opening's sky, whatever a finger has done to the map below. */
+export const openingUp = () => veilUp && !lifting && !opened && !moved && pic.style.display !== 'none';
 export const currentSlice = () => slice;
 export const currentLayer = () => layerId;
 export const isSpherex = () => layerId === 'spherex';
@@ -210,8 +214,39 @@ function buildVeil() {
   veil.append(pic, tags);
   al.view.catalogCanvas.after(veil);              // over the map and its markers, under the library's own controls
 }
+/**
+ * Seen from far enough the sky is a globe. The library paints a flat grey around it whatever background it is given (3.9.5), so
+ * a sheet over the map does it: clear over the globe, a thin haze at its edge, dark beyond. Out of the way once the globe fills the map.
+ */
+let rim = null, rimR = 0, rimSaid = '';
+function rimFit() {
+  if (!al) return;
+  try {
+    const [ra, dec] = al.getRaDec(), a = al.world2pix(ra, dec), b = al.world2pix(ra, dec > 0 ? dec - 60 : dec + 60), w = host.clientWidth, h = host.clientHeight;
+    const R = a && b ? Math.hypot(a[0] - b[0], a[1] - b[1]) / Math.sin(Math.PI / 3) : Infinity;
+    if (!rim) { rim = document.createElement('div'); rim.className = 'globerim'; rim.setAttribute('aria-hidden', 'true'); al.view.catalogCanvas.after(rim); }
+    rimR = R < Math.hypot(w, h) / 2 + 40 ? R : 0;
+    const said = rimR ? R.toFixed(1) : ''; if (said === rimSaid) return;
+    rimSaid = said; rim.hidden = !rimR; if (rimR) rim.style.setProperty('--globe', `${said}px`);
+  } catch { /* cosmetic */ }
+}
+/**
+ * What lies over the map (the dark around the globe, the points of app.js) is placed in the very step in which the library draws the map,
+ * right after it, so that both reach the screen together: a clock of its own came a frame late, and the points stuttered behind a map
+ * being dragged (22 December 2026). The library tells of a move or a zoom only now and then, and of none past 180 degrees, so the view
+ * itself is read. moveCb(false) in every frame that moved, moveCb(true) once it has come to rest.
+ */
+const viewWas = [0, 0, 0, 0, 0, 0]; let movedAt = 0;
+function follow() {
+  if (!al) return;
+  try {
+    const v = al.view, [ra, dec] = al.getRaDec(), is = [ra, dec, v.zoomFactor, v.width, v.height, al.getRotation()], now = performance.now();
+    if (is.some((x, i) => Math.abs(x - viewWas[i]) > 1e-7)) { is.forEach((x, i) => { viewWas[i] = x; }); movedAt = now; rimFit(); if (globeOn && veilUp) globeGo(ra, dec); moveCb?.(false); }
+    else if (movedAt && now - movedAt > 140 && now >= glideEnd) { movedAt = 0; moveCb?.(true); }
+  } catch { /* the next frame */ }
+}
 const stopAnims = () => { for (const el of [veil, pic]) for (const a of el.getAnimations()) a.cancel(); };
-function hideVeil() { if (!veil) return; stopAnims(); veil.hidden = true; veilUp = false; lifting = false; moved = false; opened = true; firstShown(); }
+function hideVeil() { if (!veil) return; stopAnims(); globeOn = null; veil.hidden = true; veilUp = false; lifting = false; moved = false; opened = true; firstShown(); }
 
 // The archive takes several seconds to deliver a first view of the sky: one to three dozen tiles
 // of about 200 kB each. A still picture of that same view ships with the site and is shown at once;
@@ -275,6 +310,7 @@ export function freeze() {
   const x = now.getContext('2d');
   x.fillStyle = BG; x.fillRect(0, 0, w, h);
   try { x.drawImage(gl, 0, 0); } catch { return false; }
+  if (rimR) { x.beginPath(); x.rect(0, 0, w, h); x.arc(w / 2, h / 2, rimR * w / (v.width || host.clientWidth) - 1, 0, 2 * Math.PI, true); x.fill(); }          // the dark around the globe (rimFit)
   if (veilUp && lifting && pic.width === w && pic.height === h) {
     // The previous copy is half-way through dissolving: what is on screen is a mix of it and the map.
     const op = parseFloat(getComputedStyle(veil).opacity), m = new DOMMatrixReadOnly(getComputedStyle(pic).transform);
@@ -289,7 +325,7 @@ export function freeze() {
   stopAnims();
   const cw = v.width || host.clientWidth, ch = v.height || host.clientHeight;
   for (const c of [pic, tags]) { c.width = w; c.height = h; Object.assign(c.style, { width: `${cw}px`, height: `${ch}px`, transform: 'none', transformOrigin: '50% 50%', opacity: '1', display: '' }); }
-  pic.getContext('2d').drawImage(now, 0, 0);
+  globeOn = null; pic.getContext('2d').drawImage(now, 0, 0);
   try { tags.getContext('2d').drawImage(v.catalogCanvas, 0, 0, w, h); } catch { /* markers are cosmetic */ }
   pic.dataset.w = cw; pic.dataset.h = ch;
   veil.style.opacity = '1'; veil.hidden = false; veilUp = true; lifting = false; moved = false;
@@ -388,11 +424,15 @@ async function picture(opts) {
  * (ox, oy) of the copy while that point moves by (dx, dy). It starts at once, so the visitor sees
  * the move begin with the click; the new picture dissolves in as soon as it is complete.
  */
+let glideEnd = 0;
+/** While the still copy travels, the live map is already where it is going: what lies on the map waits for the picture to arrive. */
+export const gliding = () => veilUp && performance.now() < glideEnd;
 function drift(move) {
   if (veilUp) tags.style.display = 'none';         // the ring and the name belong to the view being left
   if (!move) return;                               // the same view: the copy stays as it is
   const { ox, oy, dx = 0, dy = 0, k = 1, ms = 1000, dim = false, ease = null } = move;
   if (!veilUp || !pic.animate || pic.style.display === 'none' || calm()) return;
+  glideEnd = performance.now() + (dim ? 260 : ms); movedAt = performance.now();
   if (dim) { pic.animate([{ opacity: getComputedStyle(pic).opacity }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }); return; }
   const from = getComputedStyle(pic).transform;
   for (const a of pic.getAnimations()) a.cancel();
@@ -456,12 +496,60 @@ function letGo() {
   veil.animate([{ opacity: getComputedStyle(veil).opacity }, { opacity: 0 }], { duration: 140, fill: 'forwards' }).finished.then(() => { if (my === gen) hideVeil(); }).catch(() => {});
 }
 
+// The globe of the whole sky (flyOut) is there at once, and goes with the hand from its first frame, although the archive needs some
+// three seconds for its tiles: until they are in, the still copy shows the globe out of a small picture of the site's own, drawn
+// for the very view the map has at that moment. The same half of the sky, in the map's colour (scripts/tint_opening.py), 50 kB;
+// while that is on its way the opening's picture stands in, which reaches 0.8 of the globe's radius.
+const GLOBE = { ra: 266, dec: -6, reach: 1, img: null, ok: false, px: null };
+let globeOn = null;                  // the still copy is such a globe: the view it was drawn for { ra, dec, R }
+const canGlobe = () => veilUp && isSpherex() && slice === 25 && cmap === MAP_NOW && pic.style.display !== 'none' && (GLOBE.ok || openingOk);
+/** Have the globe's picture, and with `tiles` the tiles of its view too, before they are asked for. */
+export function readyGlobe(withTiles = false) {
+  if (!GLOBE.img) {
+    GLOBE.img = new Image();
+    GLOBE.img.onload = () => { GLOBE.ok = true; if (globeOn && canGlobe()) globeDraw(globeOn.ra, globeOn.dec, globeOn.R, 1100); };
+    GLOBE.img.src = `globe${TINT}.webp`;
+  }
+  if (withTiles && al && isSpherex()) { const [w, h] = boxSize(); prefetch(tiles({ ra: GLOBE.ra, dec: GLOBE.dec, fov: wholeFov(w, h), w, h })); }
+}
+/** Draw it into the still copy as a globe of radius `R` turned to (ra, dec), at most `most` pixels across. */
+function globeDraw(ra, dec, R, most) {
+  const from = GLOBE.ok ? GLOBE : Object.assign(OPENING, { img: openingPic }), S = from === GLOBE ? 1200 : 900, r = Math.PI / 180, w = +pic.dataset.w, h = +pic.dataset.h;
+  if (!from.px) {
+    const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d', { willReadFrequently: true });
+    x.imageSmoothingQuality = 'high'; x.drawImage(from.img, 0, 0, S, S); from.px = new Uint32Array(x.getImageData(0, 0, S, S).data.buffer);
+  }
+  const N = Math.min(most, Math.ceil(2 * R)), out = document.createElement('canvas'); out.width = out.height = N;
+  const ox = out.getContext('2d'), img = ox.createImageData(N, N), to = new Uint32Array(img.data.buffer), px = from.px, end = from.reach < 1 ? from.reach - 0.01 : 0.999, soft = from.reach < 1 ? 0.22 : 0.004;
+  const axes = (a, d) => { a *= r; d *= r; const ca = Math.cos(a), sa = Math.sin(a), cd = Math.cos(d), sd = Math.sin(d); return [[-sa, ca, 0], [-sd * ca, -sd * sa, cd], [cd * ca, cd * sa, sd]]; };          // east, north, towards the visitor
+  const A0 = axes(from.ra, from.dec), A1 = axes(ra, dec), [[a, b, c], [d, e, f], [g, i, l]] = A0.map(p => A1.map(q => p[0] * q[0] + p[1] * q[1] + p[2] * q[2])), k = S / (2 * from.reach);
+  for (let v = 0, n = 0; v < N; v++) for (let u = 0; u < N; u++, n++) {
+    const X = 1 - 2 * (u + 0.5) / N, Y = 1 - 2 * (v + 0.5) / N, q = 1 - X * X - Y * Y; if (q <= 0) continue;
+    const Z = Math.sqrt(q); if (g * X + i * Y + l * Z <= 0) continue;
+    const x = a * X + b * Y + c * Z, y = d * X + e * Y + f * Z, far = Math.sqrt(x * x + y * y); if (far >= end) continue;
+    const t = Math.min(1, (end - far) / soft); to[n] = (px[((S / 2 - y * k) | 0) * S + ((S / 2 - x * k) | 0)] & 0xffffff) | (t * t * (3 - 2 * t) * 255) << 24;
+  }
+  ox.putImageData(img, 0, 0);
+  const p = pic.getContext('2d'), dpr = pic.width / w; p.setTransform(1, 0, 0, 1, 0, 0); p.globalAlpha = 1; p.fillStyle = BG; p.fillRect(0, 0, pic.width, pic.height);
+  p.imageSmoothingQuality = 'high'; p.drawImage(out, (w / 2 - R) * dpr, (h / 2 - R) * dpr, 2 * R * dpr, 2 * R * dpr);
+  globeOn = { ra, dec, R, by: globeOn?.by };
+}
+/** The drawn globe goes with the map under it: a zoom or a turn by hand shows in it in the same frame. */
+function globeGo(ra, dec) {
+  const R = globeR(fullFov(), al.view.width), same = sepDeg(ra, dec, globeOn.ra, globeOn.dec) < 0.02;
+  if (same && Math.abs(R - globeOn.R) < 0.5 && !globeOn.by) return;          // where it was sent: its own way there goes on
+  for (const a of pic.getAnimations()) a.cancel();
+  if (!same || R < globeOn.R * 0.98) { globeDraw(ra, dec, R, 560); pic.style.transform = 'none'; } else { pic.style.transformOrigin = '50% 50%'; pic.style.transform = `scale(${R / globeOn.R})`; }
+  globeOn.by = true;
+}
+/** The globe's radius in pixels, in a view `fovDeg` wide on a map `w` pixels wide. Past 180 degrees the whole globe is in view and the library shrinks it in proportion. */
+const globeR = (fovDeg, w) => (fovDeg < 180 ? (w / 2) / Math.sin(fovDeg / 2 * Math.PI / 180) : (w / 2) * 180 / fovDeg);
 /** Where a point of the sky falls in a view drawn as a globe: centre and width in degrees, size in pixels. Null if it is on the far side. */
 function project(ra0, dec0, fovDeg, w, h, ra, dec) {
   const r = Math.PI / 180, dr = (ra - ra0) * r, d0 = dec0 * r, d = dec * r;
   if (Math.sin(d0) * Math.sin(d) + Math.cos(d0) * Math.cos(d) * Math.cos(dr) <= 0) return null;
   const X = Math.cos(d) * Math.sin(dr), Y = Math.sin(d) * Math.cos(d0) - Math.cos(d) * Math.sin(d0) * Math.cos(dr);
-  const scale = (w / 2) / Math.sin(Math.min(fovDeg, 179.9) / 2 * r);
+  const scale = globeR(fovDeg, w);
   return [w / 2 - X * scale, h / 2 - Y * scale];              // east is to the left, north is up
 }
 /**
@@ -515,8 +603,8 @@ export function reshape(fn = null) {
   }, { fade: 320, patience: 1800 });
 }
 
-export async function init(selector, { onClick, onFov, still: wanted = true } = {}) {
-  host = document.querySelector(selector); fovCb = onFov || null;
+export async function init(selector, { onClick, onFov, onMove, still: wanted = true } = {}) {
+  host = document.querySelector(selector); fovCb = onFov || null; moveCb = onMove || null;
   if (wanted) backdrop();          // not when the page opens straight on an object somewhere else in the sky
   A = await loadAladin().catch(e => { e.noLibrary = true; throw e; });          // the page says the map is out, and the rest works
   await A.init;
@@ -529,6 +617,9 @@ export async function init(selector, { onClick, onFov, still: wanted = true } = 
     log: false,          // the library would otherwise report this page's address to its makers on every visit
   });
   keepWidth(al);
+  // Beside the globe there is no sky, and there the library's own reading of a press fails half-way (3.9.5): a drag let go of
+  // there would keep hold of the map. It knows what to do with "nothing", so it gets that.
+  const world = al.pix2world.bind(al); al.pix2world = (...at) => { try { return world(...at); } catch { return undefined; } };
   for (const [k, v] of Object.entries(OWN_CMAPS)) { try { al.addColormap(k, v); } catch { /* an older library: the built-in scales only */ } }
   // A finger's tap reaches the library twice: as the touch, and a few milliseconds later as the mouse click the
   // browser makes of it. The first has done its work by then (a dive into a wide view has already changed the
@@ -555,6 +646,7 @@ export async function init(selector, { onClick, onFov, still: wanted = true } = 
     onClick(e.ra, e.dec, al.getFov()[0]);
   });
   try { al.on('zoomChanged', tellFov); } catch { /* older builds */ }
+  afterDraw(al, follow);
   try { overlay = A.graphicOverlay({ color: '#06d6a0', lineWidth: 2 }); al.addOverlay(overlay); } catch { overlay = null; }
   try {
     tag = A.catalog({ name: 'Selected object', shape: 'circle', sourceSize: 22, color: '#06d6a0', displayLabel: true,
@@ -589,6 +681,7 @@ export async function init(selector, { onClick, onFov, still: wanted = true } = 
   ready = true; tellFov();
   if (/[?&]debug\b/.test(location.search)) window.__chrono = { al, A, repairs };
   // Dragging or zooming by hand must act on the live map straight away.
+  for (const ev of ['pointerdown', 'wheel']) host.addEventListener(ev, () => { liveTok++; liveTo = 0; }, { passive: true, capture: true });          // the hand is stronger than a button's zoom
   for (const ev of ['pointerdown', 'wheel']) host.addEventListener(ev, grab, { passive: true, capture: true });
   // The cube opens on a blank frame. Until a real one has been chosen and drawn, the map is covered
   // by the still picture of the opening view, or by plain darkness if that picture has not arrived.
@@ -706,6 +799,8 @@ export function setLayer(id) {
 }
 
 export const fov = () => (al ? al.getFov()[0] : 60);
+/** The width of the view where the whole globe is in it too: the library says 180 for all of these, its zoom factor tells them apart. */
+const fullFov = () => { const f = al.getFov()[0], z = al.view?.zoomFactor; return f >= 180 && z > 1 ? 180 * z : f; };
 let hushUntil = 0;
 /** The library's next click is not a press (the magnifier opened the point itself). */
 export const hush = (ms = 700) => { hushUntil = performance.now() + ms; };
@@ -718,14 +813,31 @@ export const worldAt = (x, y) => { try { const w = al?.pix2world(x, y); return w
  * and the sky map (13 arcseconds a pixel at its finest) is never blown up into blocks.
  */
 export const objectFov = (sizeArcmin, widthPx = host?.clientWidth || 500) => clamp(sizeArcmin / 60 * widthPx / 72, 0.3, 10);
+/** From one width to another on the live map, in under half a second, with nothing waited for; a later press takes over. */
+let liveTok = 0, liveTo = 0;          // liveTo: where a zoom that is still under way will end
+function live(from, to) {
+  const my = ++liveTok, t0 = performance.now(), ms = calm() ? 1 : 420;
+  liveTo = to;
+  return new Promise(done => {
+    const step = now => {
+      if (my !== liveTok || (veilUp && !globeOn)) { if (my === liveTok) liveTo = 0; done(false); return; }
+      const k = Math.min(1, Math.max(0, (now - t0) / ms)), e = 1 - (1 - k) ** 3;
+      al.setFoV(k < 1 ? from * (to / from) ** e : to);
+      if (k < 1) requestAnimationFrame(step); else { liveTo = 0; tellFov(); done(true); }
+    };
+    requestAnimationFrame(step);
+  });
+}
 /** Zoom in (factor below 1) or out (above 1) around the centre of the view. */
 export function zoomBy(factor) {
   if (!al) return Promise.resolve(false);
-  const f0 = al.getFov()[0], f1 = clamp(f0 * factor, 0.03, 180);
+  const f0 = fullFov(), f1 = clamp((liveTo || f0) * factor, 0.03, Math.max(180, f0, wholeFov(...boxSize())));
+  if (f1 === f0) return Promise.resolve(true);          // the whole globe is in view: there is nothing further out
+  if (Math.max(f0, f1) > 40 && (!veilUp || globeOn)) return live(f0, f1);          // the globe and wide views: few tiles, most of them here already
   return change(async () => {
     al.setFoV(f1); tellFov();
     if (isSpherex()) level = levelTag(al.getFov()[0], al.view.width);
-    moved = true; drift({ ox: al.view.width / 2, oy: al.view.height / 2, k: clamp(f0 / al.getFov()[0], 1 / 7, 7), ms: 480 });
+    moved = true; drift({ ox: al.view.width / 2, oy: al.view.height / 2, k: clamp(globeR(fullFov(), al.view.width) / globeR(f0, al.view.width), 1 / 7, 7), ms: 480 });
     if (isSpherex()) await Promise.race([prefetch(tiles()), nap(1200)]);
   }, { fade: 300, patience: 2000 });
 }
@@ -763,25 +875,34 @@ async function sized() {
  * into the new view. `layout`, if given, changes the page (and with it the size of the map) as
  * part of the same move.
  */
-export function flyTo(ra, dec, targetFov = 0.6, { layout = null } = {}) {
+export function flyTo(ra, dec, targetFov = 0.6, { layout = null, whole = false } = {}) {          // `whole`: the globe with its edge, as wide as asked (flyOut)
   if (!al) { layout?.(); return Promise.resolve(false); }
-  const [ra0, dec0] = al.getRaDec(), f0 = al.getFov()[0], [w0, h0] = copySize();
+  const [ra0, dec0] = al.getRaDec(), f0 = fullFov(), [w0, h0] = copySize();
   const d = sepDeg(ra0, dec0, ra, dec);
   // The width of the view may be given as a function of the map's size, for when the move changes that size too.
   // A wide view is fitted to the shape of the map here too: a short move must end on the same view as a long one,
   // which is also the view the saved tour has its tiles for.
-  const want = (w, h) => (typeof targetFov === 'function' ? targetFov(w, h) : targetFov), asIs = fitFov(want(...boxSize()), ...boxSize());
+  const want = (w, h) => (typeof targetFov === 'function' ? targetFov(w, h) : targetFov), fit = whole ? f => f : fitFov, asIs = fit(want(...boxSize()), ...boxSize());
   if (!layout && !veilUp && d < f0 * 0.02 && Math.abs(Math.log(f0 / asIs)) < 0.1) { al.gotoRaDec(ra, dec); return Promise.resolve(true); }
   if (!layout && !veilUp && !calm() && d < f0 * 0.45 && Math.abs(Math.log(f0 / asIs)) < 0.5) return glide(ra, dec, asIs);
   let go; underWay = new Promise(r => { go = r; });
   return change(async () => {
     layout?.();
-    const [w1, h1] = boxSize(), f = fitFov(want(w1, h1), w1, h1);
+    const [w1, h1] = boxSize(), f = fit(want(w1, h1), w1, h1);
     // The copy starts moving with the click; the map itself jumps there out of sight.
-    moved = true; drift(cameraMove({ ra: ra0, dec: dec0, fov: f0, w: w0, h: h0 }, { ra, dec, fov: f, w: w1, h: h1 }));
+    const move = cameraMove({ ra: ra0, dec: dec0, fov: f0, w: w0, h: h0 }, { ra, dec, fov: f, w: w1, h: h1 });
+    moved = true;
+    if (whole) readyGlobe();
+    globeOn = null;
+    if (whole && w0 === w1 && h0 === h1 && canGlobe()) {
+      const R = globeR(f, w1); pic.dataset.w = w1; pic.dataset.h = h1; globeDraw(ra, dec, R, 1100);          // from the size and the place the galaxy's centre had on the opening, back to where it lies on the globe
+      const near = sepDeg(ra0, dec0, OPENING.ra, OPENING.dec) < 3 && f0 < 120, k = near ? globeR(f0, w0) / R : 1.2, c = near && project(ra, dec, f, w1, h1, ra0, dec0), at = c || [w1 / 2, h1 / 2];
+      tags.style.display = 'none'; for (const a of pic.getAnimations()) a.cancel(); pic.style.transformOrigin = `${at[0]}px ${at[1]}px`;
+      if (pic.animate && !calm()) { glideEnd = performance.now() + 1100; movedAt = performance.now(); pic.animate([{ transform: `translate(${w1 / 2 - at[0]}px, ${h1 / 2 - at[1]}px) scale(${k})` }, { transform: 'none' }], { duration: 1300, easing: 'cubic-bezier(.35, 0, .2, 1)', fill: 'forwards' }); }
+    } else drift(whole ? { dim: true } : move);
     // Before the map's first picture the copy is the opening picture, and the wait can be long:
     // enlarged, it is not worth looking at for seconds, so it gives way to darkness.
-    if (!opened) { const g = gen; nap(1500).then(() => { if (g === gen && veilUp && !lifting && !opened) drift({ dim: true }); }); }
+    if (!opened && !whole) { const g = gen; nap(1500).then(() => { if (g === gen && veilUp && !lifting && !opened) drift({ dim: true }); }); }
     // The map takes its new size and its new place in the same breath. Left to itself, the map library
     // would first ask for tiles of the old place at the new size, and those would hold up the ones that matter.
     resizeNow();
@@ -793,6 +914,10 @@ export function flyTo(ra, dec, targetFov = 0.6, { layout = null } = {}) {
     await Promise.race([ahead, nap(Math.max(200, deadline - performance.now() - 700))]);      // on a slow connection the rest arrives in view of the visitor
   }, { fade: 450, patience: 2500 }).finally(go);
 }
+/** Out to the globe of the whole sky, turned so that the band of our galaxy runs across it and most of the points on the map face the visitor. */
+export const flyOut = () => flyTo(GLOBE.ra, GLOBE.dec, wholeFov, { whole: true });
+/** The width of the view that shows the whole globe, on a map of that size; on a phone held upright its sides are a little cut, for the sake of size. The library goes no further out than a quarter of the map's width. */
+const wholeFov = (w, h) => { const R = Math.max(Math.min(w * 0.6, h * 0.4), w / 4 + 0.5); return R > w / 2 ? 2 * Math.asin(w / 2 / R) * 180 / Math.PI : 90 * w / R; };
 /** Back to the view the page opens with; `layout` changes the page as part of the same move (see flyTo). */
 export const flyHome = (layout = null) => flyTo(OPENING.ra, OPENING.dec, OPENING.fov, { layout });
 /** The map's own animation, for short distances where every tile it needs is already drawn. */
