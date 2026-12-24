@@ -43,7 +43,8 @@ const GREY = [0.3, 0.59, 0.11], COOL = [0.97, 0.98, 1.05];
 /** The Milky Way over a place, as a round picture N points wide (js reads the map of the whole sky point by point). */
 function wayDisc(M, N) {
   const c = document.createElement('canvas'); c.width = c.height = N; if (!way) return c;
-  const x = c.getContext('2d'), out = x.createImageData(N, N), D = out.data, { data: S, width: W, height: H } = way, half = N / 2;
+  // kept in memory: in the Android app's browser a picture from the graphics chip, laid through a clip on a canvas kept in memory, wipes all that lies outside the clip
+  const x = c.getContext('2d', { willReadFrequently: true }), out = x.createImageData(N, N), D = out.data, { data: S, width: W, height: H } = way, half = N / 2;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const dx = (i + 0.5 - half) / half, dy = (j + 0.5 - half) / half, r = Math.hypot(dx, dy); if (r > 1.01) continue;
     const z = r * Math.PI / 2, s = r ? Math.sin(z) / r : 0, e = -dx * s, n = -dy * s, u = Math.cos(z);
