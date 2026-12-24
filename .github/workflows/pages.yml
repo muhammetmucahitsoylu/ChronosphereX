@@ -52,3 +52,21 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+  # Bing, Yandex and the others that take part in IndexNow are told which pages this push changed; Google reads the
+  # dates in sitemap.xml by itself.
+  tell:
+    needs: deploy
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Tell the search engines
+        continue-on-error: true
+        run: |
+          key=$(basename "$(grep -lxE '[0-9a-f]{32}' web/*.txt | head -1)" .txt)
+          git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'web/*.html' | sed 's#^web/##; s#^index.html$##' | sort -u > changed
+          grep -vxE '404.html|app.html' changed | jq -R . | jq -s --arg k "$key" '{host: "chronospherex.com", key: $k, keyLocation: ("https://chronospherex.com/" + $k + ".txt"), urlList: map("https://chronospherex.com/" + .)}' > say.json
+          n=$(jq '.urlList | length' say.json); echo "$n pages"
+          if [ "$n" -gt 0 ]; then curl -s -m 30 -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json; charset=utf-8' --data @say.json https://api.indexnow.org/indexnow; fi
