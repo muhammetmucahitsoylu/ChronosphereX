@@ -537,7 +537,7 @@ function render() {
   place_ = chosen || here || guess; clock = new Intl.DateTimeFormat(lang, { hour: 'numeric', minute: '2-digit', timeZone: zone() });
   const now = Date.now(); station(now); calendar();
   $('zone').hidden = !place_; $('zonesay').textContent = !place_ ? '' : place_ === chosen ? fill(T.forTown, { c: chosen.name }) : here ? T.forHere : fill(T.byZone, { c: guess.name });
-  if (place_ && typeof app?.placed === 'function') app.placed(place_.lat, place_.lon);          // the widget speaks of the same place
+  if (place_ && typeof app?.placedAs === 'function') app.placedAs(place_.lat, place_.lon, place_.name || ''); else if (place_ && typeof app?.placed === 'function') app.placed(place_.lat, place_.lon);          // the widget speaks of the same place
   P = precession(now);
   $('when').textContent = new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long', timeZone: zone() }).format(now);
   // ---- the Moon: its phase needs no place; its rising and setting do

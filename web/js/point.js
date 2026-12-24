@@ -107,32 +107,73 @@ export function place() {
   });
 }
 
+// ---- how the phone is held, as a quaternion [w, x, y, z]
+const mul = (a, b) => [a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3], a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2], a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1], a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0]];
+const back4 = q => [q[0], -q[1], -q[2], -q[3]];
+const about = deg => [Math.cos(deg * RAD / 2), 0, 0, Math.sin(deg * RAD / 2)];          // a turn about the vertical
+const held = (alpha, beta, gamma) => mul(mul(about(alpha), [Math.cos(beta * RAD / 2), Math.sin(beta * RAD / 2), 0, 0]), [Math.cos(gamma * RAD / 2), 0, Math.sin(gamma * RAD / 2), 0]);
+/** The turn from a to b, seen from the Earth, as a vector: its axis, as long as its angle in degrees. */
+const between = (a, b) => { const d = mul(b, back4(a)), s = d[0] < 0 ? -1 : 1, l = Math.hypot(d[1], d[2], d[3]); if (l < 1e-9) return [0, 0, 0]; const k = 2 * Math.atan2(l, d[0] * s) * DEG * s / l; return [d[1] * k, d[2] * k, d[3] * k]; };
+const turned = (q, v) => { const l = Math.hypot(v[0], v[1], v[2]); if (l < 1e-9) return q; const h = l * RAD / 2, k = Math.sin(h) / l, r = mul([Math.cos(h), v[0] * k, v[1] * k, v[2] * k], q), n = Math.hypot(...r); return r.map(x => x / n); };
+const wrap = d => ((d + 180) % 360 + 360) % 360 - 180;
+
 /**
- * Follow where the phone looks. `tell(back, top)` gets the two directions of aim(), smoothed, each time the phone
- * reports; `none()` is called once if no compass has answered after three seconds. Returns the function that stops it.
+ * The phone's readings made steady. Two of them are used. The gyroscope's (`moved`) follows the hand without a shiver
+ * but does not know north; the compass's (`north`) knows north but wanders by degrees beside metal and shivers. So the
+ * hand's turns come from the first and only its error about the vertical from the second: at once in the first moments,
+ * afterwards while the phone is being turned, where it is not seen; a phone held still shows a sky that stands still.
+ * A phone that sends only the compass is followed by that. `at` gives the way the phone is held at a moment (ms),
+ * asked for once a picture: calm while the hand is still, close behind it while it turns.
+ */
+export function steady() {
+  let hand = null, handAt = -1e9, spin = [0, 0, 0], needle = null, needleAt = -1e9, first = 0, off = null, near = null, shown = null, last = 0;
+  const follows = () => hand && off !== null && needleAt - handAt < 400;
+  const feel = (from, to, dt) => { if (!from || dt <= 0) return; const v = between(from, to), k = 1 - Math.exp(-dt / 110); spin = dt > 400 ? [0, 0, 0] : spin.map((x, i) => x + k * (v[i] / dt * 1000 - x)); };
+  return {
+    moved(alpha, beta, gamma, t) { const q = held(alpha, beta, gamma); feel(hand, q, t - handAt); hand = q; handAt = t; },
+    north(alpha, beta, gamma, t) {
+      const q = held(alpha, beta, gamma), dt = Math.min(200, t - needleAt); if (!follows()) feel(needle, q, t - needleAt); needle = q; needleAt = t; if (!first) first = t;
+      if (!hand || t - handAt > 400) return;
+      const d = mul(q, back4(hand)), is = 2 * Math.atan2(d[3], d[0]) * DEG; if (off === null) { off = is; first = t; return; }
+      const err = wrap(is - off), speed = Math.hypot(...spin);
+      if (t - first < 1500) off += err * (1 - Math.exp(-dt / 250));
+      else { const most = 0.03 + 0.1 * Math.min(60, speed) + Math.max(0, Math.abs(err) - 25) * 0.6, step = err * dt / 1200; off += Math.sign(step) * Math.min(Math.abs(step), most * dt / 1000); }
+    },
+    at(t) {
+      const to = follows() ? mul(about(off), hand) : needle; if (!to) return null;
+      if (!shown || t - last > 500) { near = shown = to; last = t; return shown; }
+      const dt = Math.max(0, t - last) / 1000, k = 1 - Math.exp(-dt * 2 * Math.PI * Math.min(16, 1.5 + 0.5 * Math.hypot(...spin))); last = t;
+      near = turned(near, between(near, to).map(x => x * k)); shown = turned(shown, between(shown, near).map(x => x * k)); return shown;
+    },
+  };
+}
+/** The two directions of aim(), from a quaternion. */
+export function looks(q, turn = 0) {
+  const spun = v => mul(mul(q, [0, ...v]), back4(q)).slice(1), s = turn * RAD, z = spun([0, 0, 1]);
+  return { back: z.map(x => -x), top: spun([Math.sin(s), Math.cos(s), 0]) };
+}
+
+/**
+ * Follow where the phone looks. `tell(back, top)` gets the two directions of aim(), steadied, once a picture;
+ * `none()` is called once if no compass has answered after three seconds. Returns the function that stops it.
  * A phone's compass knows magnetic north, not the true one: `east` is how far east of true north the needle points
  * at this place, in degrees (magnet.js), and is taken out here.
  */
 export function watch(tell, none, east = 0) {
-  let back = null, top = null, sure = false, heard = false;
-  const take = (alpha, beta, gamma) => {
-    if (alpha == null || beta == null || gamma == null) return;
-    heard = true;
-    const now = aim(alpha - east, beta, gamma, window.screen?.orientation?.angle ?? window.orientation ?? 0);          // alpha counts anticlockwise: a needle east of north makes it too large
-    // A compass shivers: each reading moves the direction a fifth of the way, which calms it within a tenth of a second.
-    back = back ? unit(back.map((x, i) => x + 0.2 * (now.back[i] - x))) : now.back;
-    top = top ? unit(top.map((x, i) => x + 0.2 * (now.top[i] - x))) : now.top;
-    tell(back, top);
-  };
-  // Android: the event fixed to the Earth (to magnetic north). iPhones: the plain event, with the compass bearing beside it.
-  const onTrue = e => { sure = true; take(e.alpha, e.beta, e.gamma); };
+  const s = steady(), ok = e => e.alpha != null && e.beta != null && e.gamma != null; let sure = false, heard = false, raf = 0;
+  const north = (alpha, e) => { heard = true; s.north(alpha - east, e.beta, e.gamma, performance.now()); };          // alpha counts anticlockwise: a needle east of north makes it too large
+  // Android: one event fixed to the Earth (to magnetic north), and the plain one, which is the gyroscope's. iPhones: the plain one, with the compass bearing beside it.
+  const onTrue = e => { if (ok(e)) { sure = true; north(e.alpha, e); } };
   const onPlain = e => {
-    if (sure) return;
-    if (e.webkitCompassHeading != null) take(360 - e.webkitCompassHeading, e.beta, e.gamma);
-    else if (e.absolute) take(e.alpha, e.beta, e.gamma);
+    if (!ok(e)) return;
+    if (e.webkitCompassHeading != null) { s.moved(e.alpha, e.beta, e.gamma, performance.now()); if (e.webkitCompassHeading >= 0) north(360 - e.webkitCompassHeading, e); }
+    else if (!e.absolute) s.moved(e.alpha, e.beta, e.gamma, performance.now());
+    else if (!sure) north(e.alpha, e);
   };
+  const frame = () => { raf = requestAnimationFrame(frame); const q = s.at(performance.now()); if (!q) return; const { back, top } = looks(q, window.screen?.orientation?.angle ?? window.orientation ?? 0); tell(back, top); };
+  raf = requestAnimationFrame(frame);
   window.addEventListener('deviceorientationabsolute', onTrue);
   window.addEventListener('deviceorientation', onPlain);
   const wait = setTimeout(() => { if (!heard) none?.(); }, 3000);
-  return () => { clearTimeout(wait); window.removeEventListener('deviceorientationabsolute', onTrue); window.removeEventListener('deviceorientation', onPlain); };
+  return () => { cancelAnimationFrame(raf); clearTimeout(wait); window.removeEventListener('deviceorientationabsolute', onTrue); window.removeEventListener('deviceorientation', onPlain); };
 }

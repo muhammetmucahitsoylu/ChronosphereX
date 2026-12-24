@@ -2,6 +2,12 @@
   "name": "ChronosphereX",
   "short_name": "ChronosphereX",
   "description": "The sky tonight over your place, the sky of any date, and a map of the whole sky where any point opens in real images of NASA's SPHEREx.",
+  "id": "./",
+  "lang": "en",
+  "categories": [
+    "education",
+    "photo"
+  ],
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -9,10 +15,74 @@
   "theme_color": "#0a0908",
   "prefer_related_applications": true,
   "related_applications": [
-    { "platform": "play", "id": "com.chronospherex.app", "url": "https://play.google.com/store/apps/details?id=com.chronospherex.app" }
+    {
+      "platform": "play",
+      "id": "com.chronospherex.app",
+      "url": "https://play.google.com/store/apps/details?id=com.chronospherex.app"
+    }
   ],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tonight",
+      "url": "tonight.html",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "The sky that night",
+      "url": "that-night.html",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "widgets": [
+    {
+      "name": "Tonight",
+      "description": "The Moon and the planets of the coming night, with the hours they are up while it is dark.",
+      "tag": "tonight",
+      "template": "tonight",
+      "ms_ac_template": "widgets/tonight.json",
+      "type": "application/json",
+      "multiple": false,
+      "auth": false,
+      "update": 21600,
+      "screenshots": [
+        {
+          "src": "widgets/tonight.png",
+          "sizes": "600x608",
+          "label": "The Moon and three planets of tonight"
+        }
+      ],
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

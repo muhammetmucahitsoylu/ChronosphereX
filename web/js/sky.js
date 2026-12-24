@@ -156,7 +156,27 @@ function reloadLayer() {
     try { al.setBaseImageLayer(layerFor(LAYERS.find(l => l.id === layerId) || LAYERS[0], () => frame().then(frame).then(frame).then(resolve))); } catch { resolve(); }
   });
 }
+// While the phone is held up the map moves with every frame, and at each half second of that the map
+// library asks again for every tile of the cube in view, though it has them all and shows them. Ten
+// downloads and ten new pictures a second, for nothing. So while the sky is held up, a tile that
+// came whole a moment ago is not fetched again at once: the library waits for it, and asks for
+// nothing meanwhile. The wait ends by itself, in case the library did drop the tile, and at once
+// when the picture changes or the phone is put down.
+const REST = 15000;
+let held = false, resting = [];      // whether the sky is held up, and the answers put off
+const cameAt = new Map();            // tile address -> when it last came whole while the sky was held up
+const wake = () => { const l = resting; resting = []; cameAt.clear(); for (const go of l) go(); };
+export function holdUp(on) { held = !!on; wake(); }
+const again = u => { const left = held && !veilUp && cameAt.has(u) ? cameAt.get(u) + REST - performance.now() : 0; return left > 0 ? left : 0; };
 window.fetch = function (input, init) {
+  try {
+    const url = typeof input === 'string' ? input : input?.url || '';
+    const wait = held && isTile(url) ? again(new URL(url, location.href).href) : 0;
+    if (wait) return new Promise(go => { resting.push(go); setTimeout(go, wait); }).then(() => mapFetch(input, init));
+  } catch { /* fetch it, then */ }
+  return mapFetch(input, init);
+};
+function mapFetch(input, init) {
   let lost = null;
   try {
     const url = typeof input === 'string' ? input : input?.url || '';
@@ -173,11 +193,11 @@ window.fetch = function (input, init) {
     // The archive mostly fails in the middle of a tile: the answer begins well and then breaks off.
     // So the whole tile is read here as well (from a copy of the answer), to know how it ended.
     const u = new URL(typeof input === 'string' ? input : input.url, location.href).href;
-    answer.then(r => { if (r.ok) return r.clone().arrayBuffer().then(() => { mending.delete(u); }); if (r.status !== 404) throw new Error('refused'); return null; })
+    answer.then(r => { if (r.ok) return r.clone().arrayBuffer().then(() => { mending.delete(u); if (held) cameAt.set(u, performance.now()); }); if (r.status !== 404) throw new Error('refused'); return null; })
       .catch(e => { lost(); if (e?.name !== 'AbortError') { noteRepair(u.slice(-28), `${e?.name}: ${e?.message}`); answered.delete(u); mend(u); } });      // nothing more will come of this request
   }
   return answer;
-};
+}
 /** fetch for this site's own background work: not counted as the map waiting for something. */
 export const quietFetch = (url, init) => {
   try {
@@ -729,6 +749,7 @@ export function setColormap(name) {
   try { if (al && layerId === 'spherex') al.getBaseImageLayer()?.setColormap(cmap); } catch { /* not there yet: it takes it when it is added */ }
 }
 function layerFor(L, added = null) {
+  wake();
   return A.HiPS(L.url, { name: L.label, successCallback: h => {
     try { if (L.cube && cmap !== 'grayscale') h.setColormap(cmap); } catch { /* an older library: grey */ }
     try { if (L.cube && rawSlice(slice, h)) { shown = slice; h.onFrame = true; } } catch { /* firstFrame does it a moment later */ }
@@ -755,6 +776,7 @@ function rawSlice(z, h = al?.getBaseImageLayer()) {
   // Aladin addresses cube frames by frequency, linearly between the cube's band edges.
   const c = 299792458, fMin = c / h.emMax, fMax = c / h.emMin;
   const f = fMin + (z + 0.5) * (fMax - fMin) / h.cubeDepth;
+  wake();                                              // another colour: every tile is wanted anew
   h.setSliceNumber((c / f - h.emMin) / (h.emMax - h.emMin) * h.cubeDepth);
   hue = { at: performance.now(), tag: `_${z}.` };      // the map is blank until tiles of this frame are in
   return true;

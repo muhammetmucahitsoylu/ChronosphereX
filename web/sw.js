@@ -6,12 +6,13 @@
 // the browser's cache, with no limit in bytes on the tiles; now a phone that asked for nothing keeps about 5 MB.
 
 // VERSION is replaced with the commit id when the site is published, so every release is its own set.
-const VERSION = 'dev-334';
+const VERSION = 'dev-339';
 const SHELL = `chrono-shell-${VERSION}`, DATA = 'chrono-data-v2', TILES = 'chrono-tiles-v1', LOOKUP = 'chrono-lookup-v1';
 const KEPT = 'chrono-keep-v1';          // this cache holds nothing: that it exists says the visitor asked for things to be kept
-const KEEP = new Set([SHELL, DATA, TILES, LOOKUP, KEPT, 'chrono-live-v1']);
+const NIGHTS = 'chrono-widget-v1';      // the coming nights for the card on Windows 11's Widgets board (js/widget.js)
+const KEEP = new Set([SHELL, DATA, TILES, LOOKUP, KEPT, NIGHTS, 'chrono-live-v1']);
 const SHELL_FILES = ['./', 'opening-night.jpg', 'hero-barnard.webp', 'hero-barnard.jpg', 'css/style.css', 'css/icons.css', 'css/fonts.css', 'config.js', 'js/look.js', 'https://cdn.jsdelivr.net/npm/aladin-lite@3.9.5/dist/aladin.js', 'data/targets.json', 'data/years.json', 'data/spectra.json',
-  'js/app.js', 'js/lang.js', 'js/lang/tr.js', 'js/lang/es.js', 'js/lang/de.js', 'js/lang/fr.js', 'js/lang/pl.js', 'js/core.js', 'js/plot.js', 'js/sky.js', 'js/aladin.js', 'js/info.js', 'js/tour.js', 'js/guide.js', 'js/glossary.js', 'js/pages.js', 'js/pages/tr.js', 'js/pages/es.js', 'js/pages/de.js', 'js/pages/fr.js', 'js/pages/pl.js', 'js/archive.js', 'js/movers.js', 'js/bodies.js', 'js/rice.js', 'js/healpix.js', 'js/years.js', 'js/gaiafilm.js', 'js/point.js', 'js/names.js', 'js/topics.js', 'js/ephem.js', 'js/dust.js', 'js/roman.js', 'js/magnet.js', 'data/sky.json', 'js/tabs.js', 'js/appguide.js', 'star.html', 'play.html', 'tonight.html', 'that-night.html', 'js/nightsky.js', 'js/places.js', 'js/lookout.js', 'js/depth.js', 'js/camera.js', 'js/steer.js', 'js/appshow.js', 'js/clouds.js', 'data/depths.json', 'data/figures.json', 'js/station.js', 'js/eclipses.js', 'data/eclipses.json', 'js/mp4.js', 'js/earth.js', 'data/nightstars.json', 'data/zones.json', 'img/milkyway.webp', 'img/moon.webp', 'img/sun.webp', 'img/planet/mercury.webp', 'img/planet/venus.webp', 'img/planet/mars.webp', 'img/planet/jupiter.webp', 'img/planet/saturn.webp', 'data/conlines.json',
+  'js/app.js', 'js/widget.js', 'widgets/tonight.json', 'js/lang.js', 'js/lang/tr.js', 'js/lang/es.js', 'js/lang/de.js', 'js/lang/fr.js', 'js/lang/pl.js', 'js/core.js', 'js/plot.js', 'js/sky.js', 'js/aladin.js', 'js/info.js', 'js/tour.js', 'js/guide.js', 'js/glossary.js', 'js/pages.js', 'js/pages/tr.js', 'js/pages/es.js', 'js/pages/de.js', 'js/pages/fr.js', 'js/pages/pl.js', 'js/archive.js', 'js/movers.js', 'js/bodies.js', 'js/rice.js', 'js/healpix.js', 'js/years.js', 'js/gaiafilm.js', 'js/point.js', 'js/names.js', 'js/topics.js', 'js/ephem.js', 'js/dust.js', 'js/roman.js', 'js/magnet.js', 'data/sky.json', 'js/tabs.js', 'js/appguide.js', 'star.html', 'play.html', 'tonight.html', 'that-night.html', 'js/nightsky.js', 'js/places.js', 'js/lookout.js', 'js/depth.js', 'js/camera.js', 'js/steer.js', 'js/appshow.js', 'js/clouds.js', 'data/depths.json', 'data/figures.json', 'js/station.js', 'js/eclipses.js', 'data/eclipses.json', 'js/mp4.js', 'js/earth.js', 'data/nightstars.json', 'data/zones.json', 'img/milkyway.webp', 'img/moon.webp', 'img/sun.webp', 'img/planet/mercury.webp', 'img/planet/venus.webp', 'img/planet/mars.webp', 'img/planet/jupiter.webp', 'img/planet/saturn.webp', 'data/conlines.json',
   'studio.html', 'css/studio.css', 'js/touchrange.js', 'js/studio/ui.js', 'js/studio/words.js', 'js/studio/guide.js', 'js/studio/guidewords.js', 'js/studio/settings.js', 'js/studio/marks.js', 'js/studio/view.js', 'js/studio/files.js', 'js/studio/recipes.js', 'js/studio/render.js', 'js/studio/process.js', 'js/studio/cube.js', 'js/studio/sources.js', 'js/studio/geom.js', 'js/studio/worker.js', 'img/studio-apod.webp',
   'planet-x.html', 'tr/planet-x.html', 'es/planet-x.html', 'de/planet-x.html', 'fr/planet-x.html', 'pl/planet-x.html', 'img/pluto-blink.gif',
   'fonts/IBMPlexMono-400-latin-ext.woff2', 'fonts/IBMPlexMono-400-latin.woff2', 'fonts/IBMPlexMono-500-latin-ext.woff2', 'fonts/IBMPlexMono-500-latin.woff2', 'fonts/IBMPlexSans-400-latin-ext.woff2', 'fonts/IBMPlexSans-400-latin.woff2', 'fonts/IBMPlexSans-500-latin-ext.woff2', 'fonts/IBMPlexSans-500-latin.woff2', 'fonts/IBMPlexSans-600-latin-ext.woff2', 'fonts/IBMPlexSans-600-latin.woff2', 'fonts/InstrumentSerif-400-latin-ext.woff2', 'fonts/InstrumentSerif-400-latin.woff2', 'fonts/InstrumentSerif-400i-latin-ext.woff2', 'fonts/InstrumentSerif-400i-latin.woff2'];
@@ -171,3 +172,30 @@ self.addEventListener('fetch', e => {
     e.respondWith(networkFirst(req, LOOKUP, 7000));                     // names, types, encyclopedia cards
   }
 });
+
+// ---- "Tonight" on the Widgets board of Windows 11, where the site is installed as an app. The nights were worked out by
+// the page (js/widget.js); here the right one is picked and handed to the board with the card's plan (widgets/tonight.json).
+async function card() {
+  const kept = await (await caches.open(NIGHTS)).match('widgets/nights.json'), d = kept && await kept.json(), now = Date.now();
+  const bare = say => ({ title: d?.title || 'ChronosphereX', say, moon: '', phase: '', moonAt: '', planets: [], first: [] });
+  if (!d) return bare('Open the app to see tonight here.');
+  const n = d.nights.find(o => o.to > now); if (!n) return bare(d.nights.length || now - d.made > 864e5 ? d.stale : d.none);
+  const planets = n.planets.map(p => ({ name: p.name, at: p.at, face: d.faces[p.id] }));
+  return { title: d.title, say: '', moon: n.moon, phase: n.phase, moonAt: n.moonAt, planets, first: planets.slice(0, 3) };
+}
+async function showCard() {
+  if (!self.widgets) return;
+  const w = await self.widgets.getByTag('tonight').catch(() => null); if (!w) return;
+  const plan = await caches.match('widgets/tonight.json') || await fetch('widgets/tonight.json');
+  await self.widgets.updateByTag('tonight', { template: await plan.text(), data: JSON.stringify(await card()) });
+}
+async function openTonight() {
+  const u = new URL('tonight.html', self.registration.scope).href, open = (await self.clients.matchAll({ type: 'window' })).find(c => c.url.startsWith(u));
+  return open ? open.focus() : self.clients.openWindow(u);
+}
+self.addEventListener('widgetinstall', e => e.waitUntil((async () => { await showCard(); await self.registration.periodicSync?.register('tonight', { minInterval: 6 * 3600e3 }); })().catch(() => null)));
+self.addEventListener('widgetuninstall', e => { if ((e.widget?.instances?.length ?? 1) <= 1) e.waitUntil(Promise.resolve(self.registration.periodicSync?.unregister('tonight')).catch(() => null)); });
+self.addEventListener('widgetresume', e => e.waitUntil(showCard().catch(() => null)));
+self.addEventListener('widgetclick', e => { if (e.action === 'open') e.waitUntil(openTonight().catch(() => null)); });
+self.addEventListener('periodicsync', e => { if (e.tag === 'tonight') e.waitUntil(showCard().catch(() => null)); });
+self.addEventListener('message', e => { if (e.data?.widget) e.waitUntil(showCard().catch(() => null)); });

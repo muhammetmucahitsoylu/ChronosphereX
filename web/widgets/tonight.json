@@ -1,0 +1,25 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.5",
+  "selectAction": { "type": "Action.Execute", "verb": "open" },
+  "body": [
+    { "type": "TextBlock", "text": "${title}", "size": "small", "isSubtle": true, "maxLines": 1, "$when": "${$host.widgetSize != \"small\"}" },
+    { "type": "TextBlock", "text": "${say}", "wrap": true, "$when": "${say != \"\"}" },
+    { "type": "ColumnSet", "$when": "${moon != \"\"}", "columns": [
+      { "type": "Column", "width": "auto", "verticalContentAlignment": "center", "items": [
+        { "type": "Image", "url": "${moon}", "altText": "${phase}", "width": "64px", "height": "64px" } ] },
+      { "type": "Column", "width": "stretch", "verticalContentAlignment": "center", "items": [
+        { "type": "TextBlock", "text": "${phase}", "size": "medium", "weight": "bolder", "wrap": true, "maxLines": 2 },
+        { "type": "TextBlock", "text": "${moonAt}", "spacing": "none", "isSubtle": true, "wrap": true, "maxLines": 2 } ] } ] },
+    { "type": "Container", "$when": "${$host.widgetSize == \"medium\"}", "spacing": "medium", "items": [
+      { "type": "ColumnSet", "$data": "${first}", "spacing": "small", "columns": [
+        { "type": "Column", "width": "auto", "verticalContentAlignment": "center", "items": [ { "type": "Image", "url": "${face}", "altText": "${name}", "width": "28px", "height": "28px" } ] },
+        { "type": "Column", "width": "stretch", "verticalContentAlignment": "center", "items": [ { "type": "TextBlock", "text": "${name}", "maxLines": 1 } ] },
+        { "type": "Column", "width": "auto", "verticalContentAlignment": "center", "items": [ { "type": "TextBlock", "text": "${at}", "isSubtle": true, "maxLines": 1 } ] } ] } ] },
+    { "type": "Container", "$when": "${$host.widgetSize == \"large\"}", "spacing": "medium", "items": [
+      { "type": "ColumnSet", "$data": "${planets}", "spacing": "small", "columns": [
+        { "type": "Column", "width": "auto", "verticalContentAlignment": "center", "items": [ { "type": "Image", "url": "${face}", "altText": "${name}", "width": "44px", "height": "44px" } ] },
+        { "type": "Column", "width": "stretch", "verticalContentAlignment": "center", "items": [ { "type": "TextBlock", "text": "${name}", "weight": "bolder", "maxLines": 1 }, { "type": "TextBlock", "text": "${at}", "spacing": "none", "isSubtle": true, "maxLines": 1 } ] } ] } ] }
+  ]
+}

@@ -30,6 +30,7 @@
     } catch (e) { /* private mode */ }
     return;
   }
+  if (!/Android/.test(u) && matchMedia('(display-mode: standalone)').matches) return;          // installed on a computer (the Microsoft Store): no word of the Android app there
   h.classList.add('appline');
   try { if (!/Android/.test(u) && !localStorage.getItem('chrono-appstrip')) h.classList.add('appdesk'); } catch (e) { /* private mode */ }
   try { if (/Android/.test(u) && !localStorage.getItem('chrono-appcard')) h.classList.add('appoffer'); } catch (e) { /* private mode: no way to remember that it was closed, so it is not shown */ }

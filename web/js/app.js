@@ -4797,7 +4797,7 @@ async function pointStart() {
   if ($('app').dataset.panel === 'open') closePanel();
   $('welcome').hidden = true;
   document.body.classList.remove('pointwait');
-  document.body.classList.add('pointing');
+  document.body.classList.add('pointing'); Sky.holdUp(true);
   for (const id of ['pointbtn', 'pointbtn2']) $(id).setAttribute('aria-pressed', 'true');
   note(pointSaid = DESK ? T(here.name ? 'desk.on' : 'desk.here', { place: here.name }) : T('point.on'), DESK ? 14000 : 8000);
   const dirs = T('point.sides').split(','), layer = $('skynames'), ring = $('aimring');
@@ -4807,7 +4807,7 @@ async function pointStart() {
   // the hour the sky is shown for: now, or up to a day on, as the clock's button sets it
   let shift = 0, sunSaid = false; const clock = () => Date.now() + shift;
   let all = list(), listedAt = performance.now();
-  let aimed = null, there = 0, raf = 0, chosenAt = 0, saidAt = 0, shown = [], said = '';          // there: 0 the map has not set out, 1 on its way, 2 following
+  let aimed = null, there = 0, raf = 0, chosenAt = 0, saidAt = 0, shown = [], said = '', wanted = null, wantedAt = 0;          // there: 0 the map has not set out, 1 on its way, 2 following
   const moonUp = DESK && (list().find(t => t.id === 'moon') || null), first = moonUp?.v ? Steer.stands(moonUp.v, here.lat, here.lon, clock()) : null;          // a computer looks at the Moon first, or south where it is down
   const hand = DESK ? Steer.steer($('map').parentNode, $('map'), { alt: first?.alt > 5 ? Math.min(60, first.alt) : 14, az: first?.alt > 5 ? first.az : here.lat < 0 ? 0 : 180, tell: (back, top) => { aimed = { back, top }; }, fov: () => Sky.fov(), zoom: f => Sky.zoomBy(f), press: (x, y) => pointPress?.(x, y), end: () => pointEnd() }) : null;
   const quit = hand ? hand.stop : Point.watch((back, top) => { aimed = { back, top }; }, () => { pointEnd(); note(T('point.nosensor'), 9000); }, east);
@@ -4940,7 +4940,7 @@ $('hourat').textContent = hour.ariaValueText = hourSay(m ? to : Date.now());
     // and a name that gave way to them would leave the ring empty on the very star it is held on.
     let aimedAt = null, aimedOff = HOLD_IN;
     for (const c of inView) { const off = Math.hypot(c.x - W / 2, c.y - H / 2); if (off < aimedOff) { aimedOff = off; aimedAt = c; } }
-    const worth = c => (c.thing === pointHeld ? -99 : c === aimedAt ? -98 : c.thing === found ? -97 : c.thing.rank);
+    const worth = c => (c.thing === pointHeld ? -99 : c === aimedAt ? -98 : c.thing === found ? -97 : c.thing.rank - (shown.some(s => s.thing === c.thing) ? 0.6 : 0));          // a name on the map gives way only to one clearly more worth it: they do not take turns
     inView.sort((a, b) => worth(a) - worth(b));
     const wide = c => nameWide(c.thing.name), tall = c => (nameLong(c.thing.name) ? 24 : 20);          // a name's room on the screen, near enough (two lines of 12 px letters stand 29 px high, one line 12 px)
     // The side of its dot a name is written on: the usual one (nameFlips), or the other where a button lies on the usual
@@ -4968,7 +4968,7 @@ $('hourat').textContent = hour.ariaValueText = hourSay(m ? to : Date.now());
       const had = shown.find(s => s.thing === n.thing), el = had ? had.el : free.pop();
       if (!had) { el.textContent = n.thing.name; el.className = `skyname ${n.thing.kind}${n.thing.id === 'sun' ? ' sun' : ''}${nameLong(n.thing.name) ? ' long' : ''}`; }
       el.hidden = false; el.classList.toggle('found', n.thing === found); el.classList.toggle('low', n.thing !== found && outlook.height(n.thing.v, clock()) < -0.5);
-      return { thing: n.thing, el, side: n.turned ? n.left : undefined };          // side: written on the other side of its dot until the names are chosen again
+      return { thing: n.thing, el, side: n.turned ? n.left : undefined, flip: had?.flip };          // side: written on the other side of its dot until the names are chosen again
     });
     for (const el of free) el.hidden = true;
   };
@@ -4990,7 +4990,7 @@ $('hourat').textContent = hour.ariaValueText = hourSay(m ? to : Date.now());
     for (const s of shown) {
       const p = Sky.screenOf(s.thing.ra, s.thing.dec);
       if (!p) { s.el.style.transform = 'translate3d(-999px,-999px,0)'; continue; }
-      const flip = s.side ?? nameFlips(p[0], s.thing.name, cx * 2);
+      const flip = s.side ?? (s.flip === undefined ? nameFlips(p[0], s.thing.name, cx * 2) : nameFlips(p[0] + (s.flip ? 14 : -14), s.thing.name, cx * 2));          // it changes sides once, not back and forth
       if (flip !== s.flip) { s.flip = flip; s.el.classList.toggle('flip', flip); }
       const grown = s.thing.id === 'sun' || s.thing.id === 'moon' ? Math.max(0, 0.265 * cx * 2 / Sky.fov() - 17) * (flip ? -1 : 1) : 0;          // seen close, its disc is wide: the name stands beside it
       s.el.style.transform = `translate3d(${(p[0] + grown).toFixed(1)}px,${p[1].toFixed(1)}px,0) translate(${flip ? '-100%' : '0'},-50%)`;
@@ -4999,12 +4999,15 @@ $('hourat').textContent = hour.ariaValueText = hourSay(m ? to : Date.now());
       if (off < bestAt) { bestAt = off; best = s.thing; }
       if (s.thing === pointHeld) heldAt = off;
     }
-    const hold = pointHeld && heldAt < HOLD_OUT && !(best !== pointHeld && bestAt < HOLD_IN && bestAt < heldAt - 8) ? pointHeld : bestAt < HOLD_IN ? best : null;
+    // The ring does not hop from star to star: what is in it stays until it is well out of it, and another takes its
+    // place only when it is clearly nearer the middle and has been so for a moment.
+    const next = pointHeld && heldAt < HOLD_OUT && !(best !== pointHeld && bestAt < HOLD_IN && bestAt < heldAt - 14) ? pointHeld : bestAt < HOLD_IN ? best : null;
+    if (next !== wanted) { wanted = next; wantedAt = now; }
+    const hold = next === pointHeld || now - wantedAt > (pointHeld && heldAt < HOLD_OUT ? 260 : 110) ? next : heldAt < Infinity ? pointHeld : null;
     if (hold !== pointHeld || now - saidAt > 400) {
       if (hold !== pointHeld) {
         pointHeld = hold; ring.classList.toggle('on', !!hold);
         for (const s of shown) s.el.classList.toggle('held', s.thing === hold);
-        if (hold) navigator.vibrate?.(12);          // a tick in the hand: something is in the ring
         if (hold?.id === 'sun' && !sunSaid && !shift && sky.alt > 0) { sunSaid = true; note(pointSaid = T('sky.suneyes'), 9000); }          // the phone is held at the real Sun: once each time
         if (hold && hold === found && !foundHeld) { foundHeld = true; navigator.vibrate?.([20, 70, 20]); note(pointSaid = T('find.there', { name: found.name }), 6000); if (found.kind === 'con') { all = all.filter(t => t !== found); dropFound(); pointHeld = null; chosenAt = 0; } }          // a constellation lights up by itself
       }
@@ -5057,7 +5060,7 @@ function pointEnd() {
   if (!pointOn()) return;
   pointStop?.(); pointStop = null; pointHeld = null;
   pointLock?.release().catch(() => {}); pointLock = null;
-  document.body.classList.remove('pointing');
+  document.body.classList.remove('pointing'); Sky.holdUp(false);
   for (const id of ['pointbtn', 'pointbtn2']) $(id).setAttribute('aria-pressed', 'false');
   if (Sky.isReady()) Sky.look(...Sky.center(), 0);          // north up again
   if ($('mapnote').textContent === pointSaid) note('');
@@ -5482,6 +5485,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   });
   navigator.serviceWorker.register('sw.js').then(reg => { reg.update().catch(() => {}); return navigator.serviceWorker.ready; })      // look for a newer version straight away
     .then(() => setTimeout(startOfflineSave, 3000)).catch(() => {});
+  // installed as an app on Windows: the coming nights for its card on the Widgets board (js/widget.js)
+  if (/Windows/.test(navigator.userAgent) && matchMedia('(display-mode: standalone)').matches) setTimeout(() => import('./widget.js').then(w => w.keep(Lang.lang, Object.fromEntries(['mercury', 'venus', 'mars', 'jupiter', 'saturn'].map(id => [id, T(`sky.${id}`)])))).catch(() => {}), 5000);
 }
 
 // ------------------------------------------------------------ settings, top right: language, colours, the sky map's colour, night mode
