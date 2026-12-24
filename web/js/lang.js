@@ -60,6 +60,7 @@ const TEXT = {
     'hero.play': 'Play a game',
     'hero.star': 'The star of your year',
     'nav.tonight': 'Tonight’s sky',
+    'nav.thatnight': 'The sky that night',
     'hero.start': 'Or start with',
 
     'tour.count': 'Guided tour · {i} of {n}',
@@ -199,6 +200,7 @@ const TEXT = {
     'hero.play': 'Oyun oyna',
     'hero.star': 'Doğduğun yılın yıldızı',
     'nav.tonight': 'Bu geceki gökyüzü',
+    'nav.thatnight': 'O gece gökyüzü',
     'hero.start': 'Şunlarla da başlayabilirsin:',
 
     'tour.count': 'Rehberli tur · {i} / {n}',
@@ -338,6 +340,7 @@ const TEXT = {
     'hero.play': 'Spielen',
     'hero.star': 'Der Stern deines Jahres',
     'nav.tonight': 'Der Himmel heute Nacht',
+    'nav.thatnight': 'Der Himmel jener Nacht',
     'hero.start': 'Oder beginnen Sie mit',
 
     'tour.count': 'Geführte Tour · {i} von {n}',
@@ -477,6 +480,7 @@ const TEXT = {
     'hero.play': 'Jouer',
     'hero.star': 'L’étoile de votre année',
     'nav.tonight': 'Le ciel cette nuit',
+    'nav.thatnight': 'Le ciel de cette nuit-là',
     'hero.start': 'Ou commencez par',
 
     'tour.count': 'Visite guidée · {i} sur {n}',
@@ -616,6 +620,7 @@ const TEXT = {
     'hero.play': 'Zagraj',
     'hero.star': 'Gwiazda twojego roku',
     'nav.tonight': 'Niebo dziś w nocy',
+    'nav.thatnight': 'Niebo tamtej nocy',
     'hero.start': 'Albo zacznij od',
 
     'tour.count': 'Przewodnik · {i} z {n}',
@@ -754,6 +759,7 @@ const TEXT = {
     'hero.play': 'Jugar',
     'hero.star': 'La estrella de tu año',
     'nav.tonight': 'El cielo esta noche',
+    'nav.thatnight': 'El cielo de aquella noche',
     'hero.start': 'O empieza con',
 
     'tour.count': 'Visita guiada · {i} de {n}',
