@@ -598,7 +598,8 @@ const filed = (cv, type) => { const u = cv.toDataURL(type, 0.95), raw = atob(u.s
 const during = async (id, work) => {
   const b = $(id); if (b.disabled) return; const was = b.textContent; b.disabled = true; b.textContent = T.making; await new Promise(done => setTimeout(done, 60));
   let end = null; try { end = await work(); } catch { /* the visitor closed the sheet, or the phone had no room for the picture */ }
-  if (end) { b.textContent = end; await new Promise(done => setTimeout(done, 2500)); } b.textContent = was; b.disabled = false;
+  if (end) { b.textContent = end; await new Promise(done => setTimeout(done, 2500)); } b.textContent = was;
+  await new Promise(done => setTimeout(done, 1200)); b.disabled = false;          // presses made while the page was busy arrive only now: they are not new ones
 };
 const CW = 1080; let CH = 1920;
 /** The pictures' and the film's shapes, 1080 wide: the sky's middle and radius, how large its words are, the title's line and size, the site's name; `low`: smaller words, for the lower pictures. */
