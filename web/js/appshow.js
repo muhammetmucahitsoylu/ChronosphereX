@@ -2,7 +2,7 @@
 // for its camera (the short address app.html) and Google Play's own badge. Opened from the opening's card and from the menu (js/app.js). The pictures:
 // scripts/app_pictures.py. What the version on Google Play (OUT) does not have yet is marked as coming; raise OUT when
 // a version is out there and the marks go by themselves.
-const OUT = '1.1.5';
+const OUT = '1.2.0';
 const PLAY = 'https://play.google.com/store/apps/details?id=com.chronospherex.app&referrer=utm_source%3Dchronospherex.com%26utm_medium%3Dsite%26utm_campaign%3Ddesk';
 const ICON = {
   point: '<circle cx="12" cy="12" r="8.6"/><path d="m15.6 8.4-2 5.2-5.2 2 2-5.2z"/>',
