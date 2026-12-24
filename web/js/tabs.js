@@ -90,7 +90,7 @@
       // and the menu does not say again what the bar says: tonight's sky, the sky of a date (the star of a year is a part of that page) and the games
       ON + ' #navgroup{display:none!important}' +
       'html.in-app body.canpoint:not(.touring) .app[data-panel=closed] .zoom{top:104px}html.in-app body.pointing .nightbtn{top:56px}html.in-app body.pointing .hourbtn{top:104px}html.in-app body.pointing .cambtn{top:152px}html.in-app body.pointing .seebtn{top:200px}html.in-app body.pointing .cambtn[hidden]~.seebtn{top:152px}' +
-      'html.in-app .wrap{padding-top:calc(18px + var(--sat,0px))}' +
+      'html.in-app .wrap:not(.seg,.t){padding-top:calc(18px + var(--sat,0px))}' +
     '}' +
     // from one place to the next the new page fades in over the old one and the bar stays where it is (an engine
     // that does not know this at-rule goes from page to page as before)
