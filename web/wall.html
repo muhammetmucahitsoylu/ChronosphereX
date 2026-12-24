@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The sky now · ChronosphereX</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/fonts.css">
+<style>:root { --serif: 'Instrument Serif', Georgia, serif; --sans: 'IBM Plex Sans', system-ui, sans-serif; --mono: 'IBM Plex Mono', monospace; } html, body { margin: 0; height: 100%; background: #05070d; overflow: hidden; } canvas { display: block; width: 100vw; height: 100vh; }</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<script type="module">
+// The sky over one's place at this moment, as a computer's wallpaper: the whole window, no words, drawn once a minute
+// and at rest in between. For the Ubuntu app (desktop/ubuntu) and for programs that take a web page as a wallpaper.
+//   ?lat=..&lon=..   the place (else the one chosen on the site, or the main town of the time zone)
+//   ?names=0         the stars alone, without the Moon, the planets and the names
+//   ?once=1          one drawing only; window.__sky resolves to it as a PNG
+import { load, speak, scene, draw } from './js/nightsky.js';
+import { where } from './js/widget.js';
+const q = new URLSearchParams(location.search), num = k => (q.has(k) && Number.isFinite(+q.get(k)) ? +q.get(k) : null), c = document.getElementById('sky');
+const NAMES = { en: 'Moon,Venus,Jupiter,Mars,Saturn,Mercury,Sun', tr: 'Ay,Venüs,Jüpiter,Mars,Satürn,Merkür,Güneş', de: 'Mond,Venus,Jupiter,Mars,Saturn,Merkur,Sonne', fr: 'Lune,Vénus,Jupiter,Mars,Saturne,Mercure,Soleil', pl: 'Księżyc,Wenus,Jowisz,Mars,Saturn,Merkury,Słońce', es: 'Luna,Venus,Júpiter,Marte,Saturno,Mercurio,Sol' };
+const lang = NAMES[q.get('lang')] ? q.get('lang') : NAMES[navigator.language.slice(0, 2)] ? navigator.language.slice(0, 2) : 'en', n = NAMES[lang].split(',');
+speak(lang, { sun: n[6], names: Object.fromEntries(['moon', 'venus', 'jupiter', 'mars', 'saturn', 'mercury'].map((k, i) => [k, n[i]])), dirs: ',,,' });
+const LOOK = { ground: '#05070d', ink: '#f4efe4' };
+let place = null;
+function paint(at = num('at') ?? Date.now()) {
+  if (!place) return;
+  const k = devicePixelRatio || 1, w = Math.round(innerWidth * k), h = Math.round(innerHeight * k); if (c.width !== w) c.width = w; if (c.height !== h) c.height = h;
+  const x = c.getContext('2d'), R = Math.hypot(w, h) * 0.53; x.textBaseline = 'middle';
+  draw(x, w / 2, h / 2, R, Math.max(1, h / 820), scene(at, place.lat, place.lon), { art: LOOK, words: q.get('names') === '0' ? 0 : 1, dark: true, fine: 2200, thick: h / 520 });
+}
+const parts = new Set(), all = new Promise(done => load(p => { parts.add(p); if (['stars', 'names', 'way', 'moon'].every(k => parts.has(k))) done(); }));
+place = num('lat') !== null && num('lon') !== null ? { lat: num('lat'), lon: num('lon') } : await where(lang).catch(() => null) || { lat: 39.9, lon: 32.9 };
+window.__sky = Promise.race([all, new Promise(r => setTimeout(r, 15000))]).then(async () => { await Promise.all(["italic 400 20px 'Instrument Serif'", "400 20px 'Instrument Serif'"].map(f => document.fonts.load(f, 'Şığ'))).catch(() => null); paint(); return q.get('once') ? c.toDataURL('image/png') : ''; });
+await window.__sky;
+if (!q.get('once')) { addEventListener('resize', () => paint()); setInterval(() => { if (!document.hidden) paint(); }, 60000); }
+</script>
+</body>
+</html>

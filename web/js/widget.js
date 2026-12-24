@@ -48,7 +48,7 @@ const picture = (size, paint) => { const c = document.createElement('canvas'); c
 const image = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 
 /** The place chosen on "Tonight", or the largest town of this computer's time zone. */
-async function where(lang) {
+export async function where(lang) {
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone, kept = k => { try { const p = JSON.parse(localStorage.getItem(k)); return p && Number.isFinite(p.lat) && Number.isFinite(p.lon) ? p : null; } catch { return null; } };
   const t = kept('chrono-town'); if (t?.name && t.zone) return t;
   const p = kept('chrono-place'); if (p) return { lat: p.lat, lon: p.lon, zone, name: '' };
