@@ -6,7 +6,7 @@
 // the browser's cache, with no limit in bytes on the tiles; now a phone that asked for nothing keeps about 5 MB.
 
 // VERSION is replaced with the commit id when the site is published, so every release is its own set.
-const VERSION = 'dev-326';
+const VERSION = 'dev-328';
 const SHELL = `chrono-shell-${VERSION}`, DATA = 'chrono-data-v2', TILES = 'chrono-tiles-v1', LOOKUP = 'chrono-lookup-v1';
 const KEPT = 'chrono-keep-v1';          // this cache holds nothing: that it exists says the visitor asked for things to be kept
 const KEEP = new Set([SHELL, DATA, TILES, LOOKUP, KEPT, 'chrono-live-v1']);
@@ -148,6 +148,7 @@ self.addEventListener('fetch', e => {
   if (url.origin === self.location.origin) {
     if (url.pathname.includes('/__live/')) return;
     if (/\/index\/manifest\.json$/.test(url.pathname)) e.respondWith(networkFirst(req, LOOKUP, 4000));        // says whether the sky index was rebuilt
+    else if (/\/clouds\/[^/]+\.json$/.test(url.pathname)) e.respondWith(networkFirst(req, LOOKUP, 8000));    // the forecast of the clouds, new twice a day under the same names
     else if (/\/(stars|game)\//.test(url.pathname)) return;                // pictures of the star pages and of the game: the browser's own cache is enough
     else if (/\/(fonts|vendor)\//.test(url.pathname)) e.respondWith(cacheFirst(req, DATA, 0, true));
     else if (/\/(data\/[^/]+\/|index\/c\/)/.test(url.pathname)) e.respondWith(cacheFirst(req, DATA));   // big, versioned by their address: kept where asked

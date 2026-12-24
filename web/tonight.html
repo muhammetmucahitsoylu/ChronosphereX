@@ -80,7 +80,7 @@
   /* the clouds: an hour a column, the grey as deep as the clouds are */
   .cloudsay { display: block; font: 400 22px/1.2 var(--serif); margin-bottom: 12px; } .cloudbars { display: flex; gap: 3px; } .cloudbars div { flex: 1; min-width: 0; } .cloudbars i { display: block; height: 46px; border-radius: 5px; background: linear-gradient(#8c96aa, #8c96aa) top / 100% var(--c) no-repeat, radial-gradient(circle at 34% 78%, #fff 0 1px, #0000 1.6px), radial-gradient(circle at 70% 52%, #fff 0 .8px, #0000 1.4px), radial-gradient(circle at 48% 24%, #fff 0 .9px, #0000 1.5px), #1b2b5c; }
   .cloudbars span { display: block; margin-top: 5px; height: 16px; font: 500 11.5px/16px var(--mono); color: var(--ink-2); white-space: nowrap; }
-  .cloudfoot { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 -8px; font-size: 13px; } .cloudfoot a { color: var(--ink-3); } .cloudfoot button { border: 0; background: none; color: var(--ink-2); padding: 8px 0 8px 16px; font-weight: 500; font-size: 13px; }
+  .cloudfoot { margin: 10px 0 0; font-size: 13px; } .cloudfoot a { color: var(--ink-3); }
   .moon { display: flex; align-items: center; gap: 16px; }
   .moon canvas { flex: none; width: 104px; height: 104px; }
   .moon .what { flex: 1; min-width: 0; }
@@ -152,15 +152,15 @@ import { place, gmst, precession } from './js/point.js';
 import { use, country, offset, moment, loadCities, match } from './js/places.js';
 import { orbit, over as stationOver, passes } from './js/station.js';
 import { next as nextEclipse } from './js/eclipses.js';
-import { wish as cloudWish, hours as cloudHours, sum as cloudSum } from './js/clouds.js';
+import { hours as cloudHours, sum as cloudSum } from './js/clouds.js';
 import { speak, load, at as pressed, scene, draw, turn, vec, moonFace } from './js/nightsky.js';          // the map of the sky, shared with "The sky that night"
 
 // What the sky holds tonight at the visitor's place, worked out on the device from the same orbits that name the
 // planets when the phone is held up to the sky (js/ephem.js: JPL's mean elements, the Astronomical Almanac's Moon).
-// The place: the one kept from "Point at the sky", or asked for with a press; it never leaves the device, but for the clouds, if they are asked for (js/clouds.js). Until then the
+// The place: the one kept from "Point at the sky", or asked for with a press; it never leaves the device. Until then the
 // main place of the device's time zone (data/zones.json), said so on the page, so that the page opens with a sky.
 const STR = {
-  en: { cl: { sky: 'Will it be clear tonight?', ask: 'The forecast comes from Open-Meteo. Your approximate place, to within about 10 km, is sent to it.', show: 'Show the forecast', clear: 'The sky is clear all night', part: 'Clear from {a} to {b}', mixed: 'Clouds come and go, fewest around {a}', cloudy: 'Cloudy all night', no: 'The forecast could not be reached.', by: 'Forecast: Open-Meteo', off: 'Turn off', hour: '{t}: {p}% of the sky under clouds' }, title: 'Tonight', other: 'See the sky of another night', otherSay: 'You can choose any date from 1900 to 2050.',
+  en: { cl: { sky: 'Will it be clear tonight?', clear: 'The sky is clear all night', part: 'Clear from {a} to {b}', mixed: 'Clouds come and go, fewest around {a}', cloudy: 'Cloudy all night', by: 'Forecast: ECMWF', hour: '{t}: {p}% of the sky under clouds' }, title: 'Tonight', other: 'See the sky of another night', otherSay: 'You can choose any date from 1900 to 2050.',
     skyNow: 'The sky now', skyDark: 'The sky once it is dark ({t})', tap: 'Press a star to see its name.', hold: 'The middle of the map is straight overhead, the edge is the horizon.',
     byZone: 'Shown for {c}, going by your time zone.', noLoc: 'Your location could not be read.', sunName: 'Sun',
     ask: 'To say when things rise and set, the page needs to know roughly where you are. Your place stays on this device.', askBtn: 'Use my location',
@@ -174,11 +174,11 @@ const STR = {
     ecSun: 'Solar eclipse', ecMoon: 'Lunar eclipse', ecPart: '{p}% of the Sun is covered at {t}', ecAll: 'The Sun is fully covered for {n} min around {t}', ecRed: '{a}–{b}: the whole Moon is in the Earth’s shadow and looks red', ecShade: '{a}–{b}: part of the Moon is in the Earth’s shadow', ecEyes: 'Never look at the Sun without eclipse glasses.',
     coming: 'Coming up', pair: '{a} and {b} close together', pairAt: '{t}, {dir}, {alt}° up', apart: 'about {n} Moon widths apart', fullSay: 'Rises around sunset and is up all night', newSay: 'No moonlight: the darkest nights for stars',
     shower: 'Meteor shower: {n}', sides: 'north,northeast,east,southeast,south,southwest,west,northwest', peak: 'Peak night {date}', rate: 'about {r} meteors an hour under a dark sky', moonThen: 'Moon {p}% lit that night',
-    source: 'Worked out on this device: the planets from JPL’s orbital elements, the Moon from the Astronomical Almanac’s series, good to a minute or two. Pictures of the Moon, the Sun and the planets: NASA. Orbit of the Space Station: CelesTrak. Meteor showers: American Meteor Society. Clouds: Open-Meteo (CC BY 4.0).',
+    source: 'Worked out on this device: the planets from JPL’s orbital elements, the Moon from the Astronomical Almanac’s series, good to a minute or two. Pictures of the Moon, the Sun and the planets: NASA. Orbit of the Space Station: CelesTrak. Meteor showers: American Meteor Society. Clouds: open data of ECMWF, the European weather centre (CC BY 4.0), adapted for this page.',
     tool: 'Open the whole tool', dirs: 'N,NE,E,SE,S,SW,W,NW', dateLoc: 'en-GB',
     names: { mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', moon: 'Moon' },
     showerNames: { gem: 'Geminids', urs: 'Ursids', qua: 'Quadrantids', lyr: 'Lyrids', eta: 'Eta Aquariids', sda: 'Southern Delta Aquariids', per: 'Perseids', ori: 'Orionids' } },
-  tr: { cl: { sky: 'Bu gece hava açık mı?', ask: 'Tahmin Open-Meteo’dan gelir. Ona yaklaşık konumun gider, 10 kilometre kadar yuvarlanmış olarak.', show: 'Tahmini göster', clear: 'Gökyüzü bütün gece açık', part: '{a} ile {b} arası açık', mixed: 'Parçalı bulutlu, en açık saat {a}', cloudy: 'Bütün gece bulutlu', no: 'Hava tahmini alınamadı.', by: 'Tahmin: Open-Meteo', off: 'Kapat', hour: '{t}: gökyüzünün %{p} kadarı bulutlu' }, title: 'Bu gece', other: 'Başka bir gecenin gökyüzüne bak', otherSay: '1900 ile 2050 arasında istediğin tarihi seçebilirsin.',
+  tr: { cl: { sky: 'Bu gece hava açık mı?', clear: 'Gökyüzü bütün gece açık', part: '{a} ile {b} arası açık', mixed: 'Parçalı bulutlu, en açık saat {a}', cloudy: 'Bütün gece bulutlu', by: 'Tahmin: ECMWF', hour: '{t}: gökyüzünün %{p} kadarı bulutlu' }, title: 'Bu gece', other: 'Başka bir gecenin gökyüzüne bak', otherSay: '1900 ile 2050 arasında istediğin tarihi seçebilirsin.',
     skyNow: 'Şu anki gökyüzü', skyDark: 'Hava kararınca gökyüzü ({t})', tap: 'Adını görmek için bir yıldıza dokun.', hold: 'Haritanın ortası başının tam üstü, kenarı ufuk.',
     byZone: 'Saat dilimine göre {c} için gösteriliyor.', noLoc: 'Konumun alınamadı.', sunName: 'Güneş',
     ask: 'Neyin ne zaman doğup battığını söylemek için kabaca nerede olduğunu bilmek gerekiyor. Konumun bu cihazdan çıkmaz.', askBtn: 'Konumumu kullan',
@@ -192,11 +192,11 @@ const STR = {
     ecSun: 'Güneş tutulması', ecMoon: 'Ay tutulması', ecPart: 'Saat {t} civarında Güneş’in %{p} kadarı kapanır', ecAll: 'Saat {t} civarında Güneş {n} dakika tamamen kapanır', ecRed: '{a}–{b}: Ay tamamen Dünya’nın gölgesinde, kızıl görünür', ecShade: '{a}–{b}: Ay’ın bir kısmı Dünya’nın gölgesinde', ecEyes: 'Tutulma gözlüğü olmadan Güneş’e bakma.',
     coming: 'Yaklaşanlar', pair: '{a} ve {b} yan yana', pairAt: '{t}, {dir}, ufkun {alt}° üstü', apart: 'aralarında yaklaşık {n} Ay boyu var', fullSay: 'Gün batarken doğar, bütün gece gökte kalır', newSay: 'Ay ışığı yok, yıldızlar için en karanlık geceler',
     shower: '{n} meteor yağmuru', sides: 'kuzey,kuzeydoğu,doğu,güneydoğu,güney,güneybatı,batı,kuzeybatı', peak: 'En iyi gecesi {date}', rate: 'karanlık bir gökyüzünde saatte yaklaşık {r} meteor', moonThen: 'O gece Ay %{p} aydınlık',
-    source: 'Bu cihazda hesaplanır: gezegenler JPL’nin yörünge öğelerinden, Ay Astronomical Almanac’ın serisinden, bir iki dakikalık sapma olabilir. Ay’ın, Güneş’in ve gezegenlerin görüntüleri: NASA. Uzay İstasyonu’nun yörüngesi: CelesTrak. Meteor yağmurları: American Meteor Society. Bulutlar: Open-Meteo (CC BY 4.0).',
+    source: 'Bu cihazda hesaplanır: gezegenler JPL’nin yörünge öğelerinden, Ay Astronomical Almanac’ın serisinden, bir iki dakikalık sapma olabilir. Ay’ın, Güneş’in ve gezegenlerin görüntüleri: NASA. Uzay İstasyonu’nun yörüngesi: CelesTrak. Meteor yağmurları: American Meteor Society. Bulutlar: Avrupa hava merkezi ECMWF’nin açık verisi (CC BY 4.0), bu sayfa için işlendi.',
     tool: 'Aracın tamamını aç', dirs: 'K,KD,D,GD,G,GB,B,KB', dateLoc: 'tr',
     names: { mercury: 'Merkür', venus: 'Venüs', mars: 'Mars', jupiter: 'Jüpiter', saturn: 'Satürn', moon: 'Ay' },
     showerNames: { gem: 'Geminid', urs: 'Ursid', qua: 'Kuadrantid', lyr: 'Lirid', eta: 'Eta Akuarid', sda: 'Güney Delta Akuarid', per: 'Perseid', ori: 'Orionid' } },
-  de: { cl: { sky: 'Wird es heute Nacht klar?', ask: 'Die Vorhersage kommt von Open-Meteo. Dorthin geht Ihr ungefährer Ort, auf etwa 10 km gerundet.', show: 'Vorhersage zeigen', clear: 'Die ganze Nacht klar', part: 'Klar von {a} bis {b}', mixed: 'Wechselnd bewölkt, am klarsten gegen {a}', cloudy: 'Die ganze Nacht bewölkt', no: 'Die Vorhersage war nicht erreichbar.', by: 'Vorhersage: Open-Meteo', off: 'Ausschalten', hour: '{t}: {p} % des Himmels bewölkt' }, title: 'Heute Nacht', other: 'Den Himmel einer anderen Nacht sehen', otherSay: 'Jedes Datum von 1900 bis 2050 ist möglich.',
+  de: { cl: { sky: 'Wird es heute Nacht klar?', clear: 'Die ganze Nacht klar', part: 'Klar von {a} bis {b}', mixed: 'Wechselnd bewölkt, am klarsten gegen {a}', cloudy: 'Die ganze Nacht bewölkt', by: 'Vorhersage: ECMWF', hour: '{t}: {p} % des Himmels bewölkt' }, title: 'Heute Nacht', other: 'Den Himmel einer anderen Nacht sehen', otherSay: 'Jedes Datum von 1900 bis 2050 ist möglich.',
     skyNow: 'Der Himmel jetzt', skyDark: 'Der Himmel bei Dunkelheit ({t})', tap: 'Auf einen Stern tippen, um seinen Namen zu sehen.', hold: 'Die Mitte der Karte ist genau über Ihnen, der Rand ist der Horizont.',
     byZone: 'Gezeigt für {c}, nach Ihrer Zeitzone.', noLoc: 'Ihr Standort ließ sich nicht bestimmen.', sunName: 'Sonne',
     ask: 'Um zu sagen, wann etwas auf- und untergeht, braucht die Seite Ihren ungefähren Ort. Er bleibt auf diesem Gerät.', askBtn: 'Meinen Standort verwenden',
@@ -210,11 +210,11 @@ const STR = {
     ecSun: 'Sonnenfinsternis', ecMoon: 'Mondfinsternis', ecPart: 'Gegen {t} sind {p} % der Sonne bedeckt', ecAll: 'Gegen {t} ist die Sonne {n} Min. lang ganz bedeckt', ecRed: '{a}–{b}: Der ganze Mond steht im Erdschatten und wirkt rötlich', ecShade: '{a}–{b}: Ein Teil des Mondes steht im Erdschatten', ecEyes: 'Nie ohne Sonnenfinsternisbrille in die Sonne schauen.',
     coming: 'Demnächst', pair: '{a} und {b} nah beieinander', pairAt: '{t}, {dir}, {alt}° hoch', apart: 'etwa {n} Mondbreiten auseinander', fullSay: 'Geht bei Sonnenuntergang auf und steht die ganze Nacht am Himmel', newSay: 'Kein Mondlicht, die dunkelsten Nächte für Sterne',
     shower: 'Sternschnuppen: {n}', sides: 'Norden,Nordosten,Osten,Südosten,Süden,Südwesten,Westen,Nordwesten', peak: 'Maximum: {date}', rate: 'bei dunklem Himmel etwa {r} Sternschnuppen pro Stunde', moonThen: 'Mond in dieser Nacht {p} % beleuchtet',
-    source: 'Auf diesem Gerät berechnet: die Planeten aus den Bahnelementen des JPL, der Mond aus der Reihe des Astronomical Almanac, auf ein, zwei Minuten genau. Bilder von Mond, Sonne und Planeten: NASA. Bahn der Raumstation: CelesTrak. Meteorströme: American Meteor Society. Wolken: Open-Meteo (CC BY 4.0).',
+    source: 'Auf diesem Gerät berechnet: die Planeten aus den Bahnelementen des JPL, der Mond aus der Reihe des Astronomical Almanac, auf ein, zwei Minuten genau. Bilder von Mond, Sonne und Planeten: NASA. Bahn der Raumstation: CelesTrak. Meteorströme: American Meteor Society. Wolken: offene Daten des europäischen Wetterzentrums EZMW (ECMWF, CC BY 4.0), für diese Seite bearbeitet.',
     tool: 'Das ganze Werkzeug öffnen', dirs: 'N,NO,O,SO,S,SW,W,NW', dateLoc: 'de',
     names: { mercury: 'Merkur', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', moon: 'Mond' },
     showerNames: { gem: 'Geminiden', urs: 'Ursiden', qua: 'Quadrantiden', lyr: 'Lyriden', eta: 'Eta-Aquariiden', sda: 'Südliche Delta-Aquariiden', per: 'Perseiden', ori: 'Orioniden' } },
-  fr: { cl: { sky: 'Le ciel sera-t-il dégagé cette nuit ?', ask: 'La prévision vient d’Open-Meteo. Votre position approximative, à 10 km près environ, lui est envoyée.', show: 'Voir la prévision', clear: 'Ciel dégagé toute la nuit', part: 'Dégagé de {a} à {b}', mixed: 'Passages nuageux, le plus dégagé vers {a}', cloudy: 'Nuageux toute la nuit', no: 'La prévision n’a pas pu être obtenue.', by: 'Prévision : Open-Meteo', off: 'Désactiver', hour: '{t} : {p} % du ciel couvert' }, title: 'Cette nuit', other: 'Voir le ciel d’une autre nuit', otherSay: 'Toutes les dates de 1900 à 2050 sont possibles.',
+  fr: { cl: { sky: 'Le ciel sera-t-il dégagé cette nuit ?', clear: 'Ciel dégagé toute la nuit', part: 'Dégagé de {a} à {b}', mixed: 'Passages nuageux, le plus dégagé vers {a}', cloudy: 'Nuageux toute la nuit', by: 'Prévision : ECMWF', hour: '{t} : {p} % du ciel couvert' }, title: 'Cette nuit', other: 'Voir le ciel d’une autre nuit', otherSay: 'Toutes les dates de 1900 à 2050 sont possibles.',
     skyNow: 'Le ciel maintenant', skyDark: 'Le ciel à la nuit tombée ({t})', tap: 'Touchez une étoile pour voir son nom.', hold: 'Le centre de la carte est juste au-dessus de vous, le bord est l’horizon.',
     byZone: 'Affiché pour {c}, d’après votre fuseau horaire.', noLoc: 'Votre position n’a pas pu être lue.', sunName: 'Soleil',
     ask: 'Pour dire quand les astres se lèvent et se couchent, la page doit savoir à peu près où vous êtes. Votre position reste sur cet appareil.', askBtn: 'Utiliser ma position',
@@ -228,11 +228,11 @@ const STR = {
     ecSun: 'Éclipse de Soleil', ecMoon: 'Éclipse de Lune', ecPart: 'Vers {t}, {p} % du Soleil est caché', ecAll: 'Vers {t}, le Soleil est entièrement caché pendant {n} min', ecRed: '{a}–{b} : la Lune est tout entière dans l’ombre de la Terre et paraît rousse', ecShade: '{a}–{b} : une partie de la Lune est dans l’ombre de la Terre', ecEyes: 'Ne regardez jamais le Soleil sans lunettes d’éclipse.',
     coming: 'Bientôt', pair: '{a} et {b} côte à côte', pairAt: '{t}, {dir}, {alt}° de hauteur', apart: 'écart d’environ {n} fois la largeur de la Lune', fullSay: 'Se lève au coucher du Soleil et reste toute la nuit', newSay: 'Pas de clair de lune, les nuits les plus noires pour les étoiles',
     shower: 'Étoiles filantes : {n}', sides: 'nord,nord-est,est,sud-est,sud,sud-ouest,ouest,nord-ouest', peak: 'Pic : nuit du {date}', rate: 'environ {r} étoiles filantes par heure sous un ciel noir', moonThen: 'Lune éclairée à {p} % cette nuit-là',
-    source: 'Calculé sur cet appareil : les planètes d’après les éléments orbitaux du JPL, la Lune d’après la série de l’Astronomical Almanac, à une ou deux minutes près. Images de la Lune, du Soleil et des planètes : NASA. Orbite de la Station spatiale : CelesTrak. Étoiles filantes : American Meteor Society. Nuages : Open-Meteo (CC BY 4.0).',
+    source: 'Calculé sur cet appareil : les planètes d’après les éléments orbitaux du JPL, la Lune d’après la série de l’Astronomical Almanac, à une ou deux minutes près. Images de la Lune, du Soleil et des planètes : NASA. Orbite de la Station spatiale : CelesTrak. Étoiles filantes : American Meteor Society. Nuages : données ouvertes du centre météorologique européen, le CEPMMT (ECMWF, CC BY 4.0), adaptées pour cette page.',
     tool: 'Ouvrir l’outil complet', dirs: 'N,NE,E,SE,S,SO,O,NO', dateLoc: 'fr',
     names: { mercury: 'Mercure', venus: 'Vénus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturne', moon: 'Lune' },
     showerNames: { gem: 'Géminides', urs: 'Ursides', qua: 'Quadrantides', lyr: 'Lyrides', eta: 'Êta Aquarides', sda: 'Delta Aquarides du Sud', per: 'Perséides', ori: 'Orionides' } },
-  pl: { cl: { sky: 'Czy dziś w nocy będzie pogodnie?', ask: 'Prognoza pochodzi z Open-Meteo. Wysyłane jest tam twoje przybliżone położenie, z dokładnością do około 10 km.', show: 'Pokaż prognozę', clear: 'Pogodnie przez całą noc', part: 'Pogodnie od {a} do {b}', mixed: 'Zmienne zachmurzenie, najmniejsze około {a}', cloudy: 'Pochmurno przez całą noc', no: 'Nie udało się pobrać prognozy.', by: 'Prognoza: Open-Meteo', off: 'Wyłącz', hour: '{t}: chmury zakrywają {p}% nieba' }, title: 'Dziś w nocy', other: 'Zobacz niebo innej nocy', otherSay: 'Można wybrać dowolną datę od 1900 do 2050 roku.',
+  pl: { cl: { sky: 'Czy dziś w nocy będzie pogodnie?', clear: 'Pogodnie przez całą noc', part: 'Pogodnie od {a} do {b}', mixed: 'Zmienne zachmurzenie, najmniejsze około {a}', cloudy: 'Pochmurno przez całą noc', by: 'Prognoza: ECMWF', hour: '{t}: chmury zakrywają {p}% nieba' }, title: 'Dziś w nocy', other: 'Zobacz niebo innej nocy', otherSay: 'Można wybrać dowolną datę od 1900 do 2050 roku.',
     skyNow: 'Niebo teraz', skyDark: 'Niebo po zmroku ({t})', tap: 'Dotknij gwiazdy, aby zobaczyć jej nazwę.', hold: 'Środek mapy to punkt dokładnie nad głową, a brzeg to horyzont.',
     byZone: 'Pokazane dla miejsca: {c}, według twojej strefy czasowej.', noLoc: 'Nie udało się odczytać położenia.', sunName: 'Słońce',
     ask: 'Aby podać, kiedy co wschodzi i zachodzi, strona musi znać twoje przybliżone położenie. Zostaje ono na tym urządzeniu.', askBtn: 'Użyj mojej lokalizacji',
@@ -246,11 +246,11 @@ const STR = {
     ecSun: 'Zaćmienie Słońca', ecMoon: 'Zaćmienie Księżyca', ecPart: 'Około {t} zakryte jest {p}% Słońca', ecAll: 'Około {t} Słońce jest całkowicie zakryte przez {n} min', ecRed: '{a}–{b}: cały Księżyc jest w cieniu Ziemi i wygląda na czerwony', ecShade: '{a}–{b}: część Księżyca jest w cieniu Ziemi', ecEyes: 'Nigdy nie patrz na Słońce bez okularów do zaćmień.',
     coming: 'Wkrótce', pair: '{a} i {b} blisko siebie', pairAt: '{t}, {dir}, {alt}° nad horyzontem', apart: 'odstęp: około {n} szerokości Księżyca', fullSay: 'Wschodzi o zachodzie Słońca i świeci całą noc', newSay: 'Bez światła Księżyca, najciemniejsze noce na gwiazdy',
     shower: 'Rój meteorów: {n}', sides: 'północ,północny wschód,wschód,południowy wschód,południe,południowy zachód,zachód,północny zachód', peak: 'Maksimum: {date}', rate: 'przy ciemnym niebie około {r} meteorów na godzinę', moonThen: 'Księżyc tej nocy oświetlony w {p}%',
-    source: 'Obliczone na tym urządzeniu: planety z elementów orbit JPL, Księżyc z szeregu Astronomical Almanac, z dokładnością do minuty, dwóch. Zdjęcia Księżyca, Słońca i planet: NASA. Orbita stacji kosmicznej: CelesTrak. Roje meteorów: American Meteor Society. Chmury: Open-Meteo (CC BY 4.0).',
+    source: 'Obliczone na tym urządzeniu: planety z elementów orbit JPL, Księżyc z szeregu Astronomical Almanac, z dokładnością do minuty, dwóch. Zdjęcia Księżyca, Słońca i planet: NASA. Orbita stacji kosmicznej: CelesTrak. Roje meteorów: American Meteor Society. Chmury: otwarte dane europejskiego centrum pogodowego ECMWF (CC BY 4.0), przetworzone na potrzeby tej strony.',
     tool: 'Otwórz całe narzędzie', dirs: 'N,NE,E,SE,S,SW,W,NW', dateLoc: 'pl',
     names: { mercury: 'Merkury', venus: 'Wenus', mars: 'Mars', jupiter: 'Jowisz', saturn: 'Saturn', moon: 'Księżyc' },
     showerNames: { gem: 'Geminidy', urs: 'Ursydy', qua: 'Kwadrantydy', lyr: 'Lirydy', eta: 'Eta Akwarydy', sda: 'Południowe Delta Akwarydy', per: 'Perseidy', ori: 'Orionidy' } },
-  es: { cl: { sky: '¿Estará despejado esta noche?', ask: 'El pronóstico viene de Open-Meteo. Se le envía tu ubicación aproximada, con unos 10 km de margen.', show: 'Ver el pronóstico', clear: 'Despejado toda la noche', part: 'Despejado de {a} a {b}', mixed: 'Nubes a ratos, menos hacia las {a}', cloudy: 'Nublado toda la noche', no: 'No se pudo obtener el pronóstico.', by: 'Pronóstico: Open-Meteo', off: 'Desactivar', hour: '{t}: {p} % del cielo con nubes' }, title: 'Esta noche', other: 'Ver el cielo de otra noche', otherSay: 'Puedes elegir cualquier fecha de 1900 a 2050.',
+  es: { cl: { sky: '¿Estará despejado esta noche?', clear: 'Despejado toda la noche', part: 'Despejado de {a} a {b}', mixed: 'Nubes a ratos, menos hacia las {a}', cloudy: 'Nublado toda la noche', by: 'Pronóstico: ECMWF', hour: '{t}: {p} % del cielo con nubes' }, title: 'Esta noche', other: 'Ver el cielo de otra noche', otherSay: 'Puedes elegir cualquier fecha de 1900 a 2050.',
     skyNow: 'El cielo ahora', skyDark: 'El cielo al anochecer ({t})', tap: 'Toca una estrella para ver su nombre.', hold: 'El centro del mapa está justo encima de ti y el borde es el horizonte.',
     byZone: 'Se muestra para {c}, según tu zona horaria.', noLoc: 'No se pudo leer tu ubicación.', sunName: 'Sol',
     ask: 'Para decir cuándo sale y se pone cada cosa, la página necesita saber más o menos dónde estás. Tu ubicación se queda en este dispositivo.', askBtn: 'Usar mi ubicación',
@@ -264,7 +264,7 @@ const STR = {
     ecSun: 'Eclipse de Sol', ecMoon: 'Eclipse de Luna', ecPart: 'Hacia las {t} se cubre el {p} % del Sol', ecAll: 'Hacia las {t} el Sol queda cubierto del todo durante {n} min', ecRed: '{a}–{b}: toda la Luna está en la sombra de la Tierra y se ve rojiza', ecShade: '{a}–{b}: una parte de la Luna está en la sombra de la Tierra', ecEyes: 'No mires nunca al Sol sin gafas para eclipses.',
     coming: 'Próximamente', pair: '{a} y {b}, muy cerca', pairAt: '{t}, {dir}, {alt}° de altura', apart: 'a unos {n} anchos de Luna', fullSay: 'Sale al ponerse el Sol y está toda la noche en el cielo', newSay: 'Sin luz de la Luna, las noches más oscuras para ver estrellas',
     shower: 'Lluvia de estrellas: {n}', sides: 'norte,noreste,este,sureste,sur,suroeste,oeste,noroeste', peak: 'Máximo: noche del {date}', rate: 'con cielo oscuro, unas {r} estrellas fugaces por hora', moonThen: 'Luna iluminada al {p} % esa noche',
-    source: 'Calculado en este dispositivo: los planetas con los elementos orbitales del JPL, la Luna con la serie del Astronomical Almanac, con uno o dos minutos de error. Imágenes de la Luna, del Sol y de los planetas: NASA. Órbita de la Estación Espacial: CelesTrak. Lluvias de estrellas: American Meteor Society. Nubes: Open-Meteo (CC BY 4.0).',
+    source: 'Calculado en este dispositivo: los planetas con los elementos orbitales del JPL, la Luna con la serie del Astronomical Almanac, con uno o dos minutos de error. Imágenes de la Luna, del Sol y de los planetas: NASA. Órbita de la Estación Espacial: CelesTrak. Lluvias de estrellas: American Meteor Society. Nubes: datos abiertos del centro meteorológico europeo ECMWF (CC BY 4.0), adaptados para esta página.',
     tool: 'Abrir la herramienta completa', dirs: 'N,NE,E,SE,S,SO,O,NO', dateLoc: 'es',
     names: { mercury: 'Mercurio', venus: 'Venus', mars: 'Marte', jupiter: 'Júpiter', saturn: 'Saturno', moon: 'Luna' },
     showerNames: { gem: 'Gemínidas', urs: 'Úrsidas', qua: 'Cuadrántidas', lyr: 'Líridas', eta: 'Eta Acuáridas', sda: 'Delta Acuáridas del Sur', per: 'Perseidas', ori: 'Oriónidas' } },
@@ -514,17 +514,14 @@ function stationNow() {
   const l = flight.look(Date.now()); $('stationnow').querySelector('span').textContent = `${l.alt > 0 ? first(fill(T.up, { dir: dirOf(l.az), alt: Math.round(l.alt) })) : T.under} · ${fill(T.farKm, { far: Math.round(l.far).toLocaleString(T.dateLoc) })}`;
 }
 
-// ---- the clouds of the night, only where the visitor asks for them: the one thing here that is told a place
+// ---- the clouds of the night, from the site's own copy of the forecast; without one that reaches to the morning the section stays away
 let cloudRun = 0;
 async function clouds(from, to) {
-  const C = T.cl, box = $('cloudbody'), run = ++cloudRun, { lat, lon } = place_; $('cloudstitle').textContent = C.sky;
-  if (!cloudWish()) { if (box.dataset.is !== 'ask') { box.dataset.is = 'ask'; box.innerHTML = `<p class="lead">${esc(C.ask)}</p><button type="button" class="btn find">${esc(C.show)}</button>`; box.querySelector('button').onclick = () => { cloudWish(true); render(); }; } return; }
-  let list; try { list = await cloudHours(lat, lon, from, to); } catch { list = []; } if (run !== cloudRun) return;
-  const s = cloudSum(list), foot = `<p class="cloudfoot"><a href="https://open-meteo.com/" target="_blank" rel="noopener">${esc(C.by)}</a><button type="button">${esc(C.off)}</button></p>`; box.dataset.is = 'told';
-  const hr = t => new Intl.DateTimeFormat(lang, { hour: 'numeric', timeZone: zone() }).format(t).replace(/\s?(Uhr|h)$/, '');
-  const step = Math.ceil(list.length / (list.length && hr(list[0].t).length > 2 ? 5 : 8));
-  box.innerHTML = (s ? `<b class="cloudsay">${esc(fill(C[s.kind], { a: hm(s.from || from), b: hm(s.to || to) }))}</b><div class="cloudbars">${list.map((o, i) => `<div role="img" aria-label="${esc(fill(C.hour, { t: hm(o.t), p: Math.round(o.cloud) }))}"><i style="--c:${Math.round(o.cloud)}%"></i><span>${i % step || (step > 2 && i > list.length - 2) ? '' : esc(hr(o.t))}</span></div>`).join('')}</div>` : `<p class="lead">${esc(C.no)}</p>`) + foot;
-  box.querySelector('button').onclick = () => { cloudWish(false); render(); };
+  const C = T.cl, box = $('cloudbody'), run = ++cloudRun, { lat, lon } = place_, past = +new Intl.DateTimeFormat('en', { minute: 'numeric', timeZone: zone() }).format(from) - new Date(from).getUTCMinutes();
+  let list; try { list = await cloudHours(lat, lon, from, to, past); } catch { list = []; } if (run !== cloudRun) return;
+  const s = cloudSum(list); $('clouds').hidden = !s; if (!s) return;
+  const hr = t => new Intl.DateTimeFormat(lang, { hour: 'numeric', timeZone: zone() }).format(t).replace(/\s?(Uhr|h)$/, ''), step = Math.ceil(list.length / (hr(list[0].t).length > 2 ? 5 : 8)); $('cloudstitle').textContent = C.sky;
+  box.innerHTML = `<b class="cloudsay">${esc(fill(C[s.kind], { a: hm(s.from || from), b: hm(s.to || to) }))}</b><div class="cloudbars">${list.map((o, i) => `<div role="img" aria-label="${esc(fill(C.hour, { t: hm(o.t), p: Math.round(o.cloud) }))}"><i style="--c:${Math.round(o.cloud)}%"></i><span>${i % step || (step > 2 && i > list.length - 2) ? '' : esc(hr(o.t))}</span></div>`).join('')}</div><p class="cloudfoot"><a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank" rel="noopener">${esc(C.by)}</a></p>`;
 }
 function render() {
   place_ = chosen || here || guess; clock = new Intl.DateTimeFormat(lang, { hour: 'numeric', minute: '2-digit', timeZone: zone() });
@@ -568,7 +565,7 @@ function render() {
   // ---- the planets: seen while the Sun is 6 degrees or more below the horizon, and the planet 5 degrees or more above it
   const win = dusk && dawn && dawn.t > dusk.t ? { from: dusk.t, to: dawn.t } : null;
   const eve = darkNow ? [...civil].reverse().find(e => !e.up && e.t <= now)?.t ?? now : dusk?.t, along = t => 100 * (t - eve) / (dawn.t - eve);          // the whole night, for the bars
-  $('clouds').hidden = !win; if (win) clouds(darkNow ? now : dusk.t, dawn.t);
+  if (win) clouds(darkNow ? now : dusk.t, dawn.t); else { cloudRun++; $('clouds').hidden = true; }
   $('planets').hidden = !win;
   if (win) {
     const rows = PLANETS.map(id => {
