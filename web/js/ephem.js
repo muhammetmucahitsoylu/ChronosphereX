@@ -52,7 +52,7 @@ export function planet(name, ms) {
 
 /**
  * The Moon as seen from a place on Earth (degrees, north and east positive; without a place, from the Earth's centre).
- * `lit` is the lit part of its disc, 0 to 1.
+ * `lit` is the lit part of its disc, 0 to 1; `far` its distance in km.
  */
 export function moon(ms, lat = null, lon = null) {
   const T = centuries(ms), s = x => Math.sin(x * RAD), c = x => Math.cos(x * RAD);
@@ -71,7 +71,7 @@ export function moon(ms, lat = null, lon = null) {
   }
   const sun = planet('sun', ms), ra = wrap(Math.atan2(y, x) * DEG), dec = Math.atan2(z, Math.hypot(x, y)) * DEG;
   const apart = Math.acos(Math.max(-1, Math.min(1, s(dec) * s(sun.dec) + c(dec) * c(sun.dec) * c(ra - sun.ra))));          // the angle between Moon and Sun in the sky
-  return { ra, dec, lit: (1 - Math.cos(apart)) / 2 };
+  return { ra, dec, lit: (1 - Math.cos(apart)) / 2, far: Math.hypot(x, y, z) * 6378.14 };
 }
 
 /** All seven, for the labels: [{ id, ra, dec }], the Sun first. */

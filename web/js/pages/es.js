@@ -1,6 +1,6 @@
 // The four information pages in Spanish. The English text is in ../pages.js: keep the two in step.
 export default {
-  nav: { hunt: 'Caza de asteroides', spherex: '¿Qué es SPHEREx?', how: 'Cómo funciona', about: 'Acerca de' },
+  nav: { spherex: '¿Qué es SPHEREx?', how: 'Cómo funciona', about: 'Acerca de' },
   figure: {
     label: 'Un filtro cuyo color cambia de un borde al otro; la misma estrella cae sobre un color distinto en cada exposición',
     exposure: 'exposición',
@@ -70,51 +70,10 @@ export default {
       <li>Nada de lo que hay aquí pretende ser un descubrimiento. Algo que parece nuevo es un motivo para comprobarlo en las otras herramientas enlazadas desde cada objeto.</li>
     </ul>`,
 
-    hunt: () => `
-    <p class="eyebrow">Caza de asteroides</p>
-    <h1>Encuentra un asteroide en las imágenes de SPHEREx</h1>
-    <p class="lead">Asteroides, cometas y planetas enanos cruzan sin cesar las imágenes de SPHEREx: puntos que están unos minutos en un mismo lugar y al día siguiente ya no. Aquí se explica cómo encontrar uno, qué obtienes al hacerlo y dónde se comunica un hallazgo.</p>
-    <p class="docgo"><a class="cta" href="./?hunt" data-do="hunt">Empezar una caza</a></p>
-    <h2>Tres maneras de encontrar uno</h2>
-    <ul>
-      <li><b>Deja que la herramienta elija el campo.</b> «Buscar un asteroide» toma al azar uno de los tres mil primeros asteroides numerados y abre una zona del cielo que cruzó mientras SPHEREx miraba. A la búsqueda no se le dice ni qué asteroide es ni dónde estaba. Lee todas las exposiciones de esa zona, unas trescientas, e indica qué pasó por allí. Tarda de dos a cuatro minutos.</li>
-      <li><b>Pídelo por su nombre.</b> Escribe un nombre o un número en la casilla de búsqueda: Ceres, 433 Eros, Plutón, Urano, 2P/Encke. La herramienta consulta la órbita, encuentra los días en que SPHEREx tuvo el cuerpo a la vista y abre esa zona del cielo con el anillo ya sobre él.</li>
-      <li><b>Mira en cualquier parte.</b> Abras el lugar que abras, en sus exposiciones se buscan cuerpos de paso, y lo encontrado se enumera bajo las imágenes. La mayoría de los cuerpos viaja cerca de la eclíptica, la franja del cielo por la que se mueven los planetas.</li>
-    </ul>
-    <h2>Cómo se distingue un cuerpo de un defecto</h2>
-    <p>En cada toma, SPHEREx se detiene y hace hasta cuatro exposiciones con dos minutos de diferencia, y dos de sus seis detectores miran siempre la misma zona del cielo en el mismo momento. Por eso un cuerpo aparece en varias imágenes independientes en un mismo lugar, y ya no está allí cuando el telescopio vuelve horas después. Una estrella está siempre. El impacto de un rayo cósmico aparece en una sola imagen.</p>
-    <p>La búsqueda se probó en campos cuya respuesta se conoce. En ocho campos a lo largo de la eclíptica señaló veinte cuerpos, y cada uno era un cuerpo catalogado en el lugar correcto. En otros ocho campos, lejos de la eclíptica o alrededor de estrellas, no señaló ninguno. Llega hasta la magnitud 18, aproximadamente.</p>
-    <h2>Qué obtienes</h2>
-    <ul>
-      <li><b>Un nombre.</b> Cada cuerpo encontrado se consulta en SkyBoT, un servicio del Observatorio de París que sabe dónde estaba cada cuerpo catalogado en ese momento.</li>
-      <li><b>Su movimiento.</b> Pulsa un cuerpo para seguirlo: una imagen por cada toma del telescopio, el anillo moviéndose con él, y cuánto y con qué rapidez se desplazó.</li>
-      <li><b>Su espectro.</b> Cada exposición lo captó en un color infrarrojo distinto, de 0,75 a 5 micras. Los estudios de los colores de los asteroides hechos desde tierra terminan cerca de las 2,5 micras; SPHEREx sigue hasta donde dejan su huella los minerales con agua y los hielos. El espectro de Plutón muestra hielo de metano.</li>
-      <li><b>Archivos para guardar.</b> Su brillo en cada longitud de onda en forma de tabla (CSV) y sus posiciones medidas en el formato del Minor Planet Center (ADES), con el lugar donde estaba el satélite en cada exposición.</li>
-    </ul>
-    <h2>¿Es nuevo?</h2>
-    <p>Casi seguro que no, y es mejor saberlo antes de la caza que después. Una sola exposición de SPHEREx alcanza asteroides de magnitud 18, aproximadamente. Los sondeos que buscan asteroides nuevos cada noche han catalogado el cinturón principal hasta cuerpos muchas veces más débiles, de modo que los que SPHEREx puede ver se encontraron hace tiempo. En nuestras pruebas, todos los cuerpos que señaló la búsqueda eran conocidos.</p>
-    <p>Un punto al que SkyBoT no puede poner nombre es, casi siempre, un defecto de una imagen. Antes de creerlo:</p>
-    <ol>
-      <li><b>Síguelo.</b> Un cuerpo real se encuentra en tres tomas o más, en línea recta y a un ritmo constante.</li>
-      <li><b>Míralo.</b> En «Exposiciones» debería parecerse a las estrellas que lo rodean y estar en todas las imágenes de una toma.</li>
-      <li><b>Pregunta al Minor Planet Center.</b> El recuadro de un punto sin nombre enlaza con MPChecker, la comprobación del Centro, con el lugar y el momento ya rellenados. Enumera todos los cuerpos conocidos cerca de allí, también los hallados la semana pasada.</li>
-    </ol>
-    <h2>Dónde se comunica un hallazgo</h2>
-    <p>Los asteroides y cometas nuevos se comunican al Centro de Planetas Menores (Minor Planet Center, MPC). Recibe las posiciones que miden los observatorios de todo el mundo y calcula las órbitas, bajo los auspicios de la Unión Astronómica Internacional. Lo que hace falta:</p>
-    <ul>
-      <li><b>Posiciones en su formato.</b> Al menos dos posiciones del cuerpo de una misma noche, en el formato llamado ADES. «Posiciones (ADES)» escribe ese archivo: las horas, las posiciones, con qué precisión se conocen y, para cada exposición, dónde estaba SPHEREx, porque un telescopio en órbita ve un cuerpo cercano desde un ángulo algo distinto del que tendría el centro de la Tierra. SPHEREx es el observatorio 288 de la lista del MPC.</li>
-      <li><b>Hablar antes con el MPC.</b> Las imágenes de SPHEREx son datos de archivo del telescopio de otros. Para esos datos, el MPC pide que se le escriba, a través de su servicio de ayuda, antes de enviar nada. El archivo es lo que hay que adjuntar.</li>
-      <li><b>Paciencia.</b> Un cuerpo visto una sola noche espera en un fichero de trazas sin confirmar hasta que se le enlazan otras observaciones. Con una órbita recibe una designación provisional. El número llega cuando la órbita es segura; para un asteroide del cinturón principal, tras unos cuatro retornos. Entonces se decide a quién corresponde el descubrimiento, y solo entonces puede el descubridor proponer un nombre, que decide un grupo de trabajo de la Unión Astronómica Internacional.</li>
-    </ul>
-    <p>Si lo que buscas es descubrir un asteroide nuevo: la International Astronomical Search Collaboration (IASC), de la NASA, da a los voluntarios imágenes recientes del telescopio Pan-STARRS para que las examinen, y comunica sus hallazgos al MPC.</p>
-    <h2>Lo que aporta SPHEREx</h2>
-    <p>Lo nuevo en estas imágenes no es el asteroide, sino su luz. Se espera que SPHEREx registre más de cien mil asteroides y cometas en 102 colores infrarrojos, y una colaboración en torno a la misión prepara un catálogo de sus espectros. Con esta herramienta puedes mirar cualquiera de ellos hoy mismo, toma a toma.</p>
-    <details class="from"><summary>Fuentes</summary><p class="fine"><a href="https://www.minorplanetcenter.net/about" target="_blank" rel="noopener">Minor Planet Center</a> · <a href="https://docs.minorplanetcenter.net/mpc-ops-docs/astrometry/" target="_blank" rel="noopener">MPC: guía para comunicar posiciones</a> · <a href="https://docs.minorplanetcenter.net/mpc-ops-docs/data-and-services/sarc/" target="_blank" rel="noopener">MPC: observaciones de archivo</a> · <a href="https://docs.minorplanetcenter.net/mpc-ops-docs/astrometry/discoveries-and-credit/" target="_blank" rel="noopener">MPC: descubrimientos, autoría y nombres</a> · <a href="https://minorplanetcenter.net/cgi-bin/checkmp.cgi" target="_blank" rel="noopener">MPChecker</a> · <a href="https://ssp.imcce.fr/webservices/skybot/" target="_blank" rel="noopener">SkyBoT</a>, <a href="https://ssp.imcce.fr/webservices/miriade/" target="_blank" rel="noopener">Miriade</a> (IMCCE, Observatorio de París) · <a href="https://irsa.ipac.caltech.edu/data/SPHEREx/docs/SPHEREx_Expsupp_QR.pdf" target="_blank" rel="noopener">SPHEREx Explanatory Supplement</a> · <a href="https://meetingorganizer.copernicus.org/EPSC2026/EPSC2026-797.html" target="_blank" rel="noopener">Mahlke et al. 2026</a> · <a href="https://arxiv.org/abs/2010.07822" target="_blank" rel="noopener">Hendler &amp; Malhotra 2020</a> · <a href="https://science.nasa.gov/get-involved/citizen-science/new-way-you-can-discover-asteroids/" target="_blank" rel="noopener">NASA: IASC</a></p></details>`,
-
     about: () => `
     <p class="eyebrow">Acerca de</p>
     <h1>Hecho para que más gente pueda mirar</h1>
-    <p class="lead">ChronosphereX lo construye el equipo ${TEAM.name}. Nuestra animación del centro galáctico, hecha con datos de SPHEREx, se publicó el 25 de noviembre de 2026 como <a href="https://science.nasa.gov/image-article/apod-2026-november-25-spherex-seeing-through-dust/" target="_blank" rel="noopener">Astronomy Picture of the Day</a> (APOD) de la NASA. En el sitio puedes mirar cualquier punto del cielo en los 102 colores de SPHEREx y en 27 años de imágenes, cazar asteroides o jugar a «Encuentra el punto que se movió».</p>
+    <p class="lead">ChronosphereX lo construye el equipo ${TEAM.name}. Nuestra animación del centro galáctico, hecha con datos de SPHEREx, se publicó el 25 de noviembre de 2026 como <a href="https://science.nasa.gov/image-article/apod-2026-november-25-spherex-seeing-through-dust/" target="_blank" rel="noopener">Astronomy Picture of the Day</a> (APOD) de la NASA. En el sitio puedes mirar cualquier punto del cielo en los 102 colores de SPHEREx y en 27 años de imágenes, o jugar a «Encuentra el punto que se movió».</p>
     ${team('El equipo')}
     <h2>Por qué lo hicimos</h2>
     <p>Plutón fue encontrado en 1930 por una persona que comparaba dos fotografías. Todavía hoy se encuentran mundos nuevos de esa manera. Voluntarios han localizado la mayoría de los más de 5000 cometas descubiertos en las imágenes de la nave SOHO, y unas 3000 candidatas a enana marrón en las imágenes del telescopio WISE de la NASA. SPHEREx está fotografiando ahora cientos de millones de objetos, una y otra vez: más de lo que cualquier grupo de profesionales puede inspeccionar.</p>
@@ -134,6 +93,7 @@ export default {
       <li><b>El centro de nuestra galaxia y el corazón de la nebulosa de Orión, de cerca, y los lugares que ha observado Roman:</b> telescopio espacial Nancy Grace Roman (NASA, STScI), observaciones públicas de octubre de 2026; los centros vacíos de las estrellas muy brillantes están rellenados. <span lang="en">This work is based in part on observations made with the NASA Nancy Grace Roman Space Telescope. Roman is supported by NASA’s Science Mission Directorate. The data were obtained from the Mikulski Archive for Space Telescopes at the Space Telescope Science Institute, which is operated by the Association of Universities for Research in Astronomy, Inc., under NASA contract NAS5-26555 for Roman. These observations are associated with programs 1054, 1055, 1059, 1083 and 1089.</span> <b>Los pares de imágenes de objetos famosos:</b> delante, el mapa de SPHEREx de este sitio a 1,35 µm; detrás, las exposiciones de Roman; se ha restado el brillo del cielo, el brillo y los colores los hemos ajustado nosotros, los píxeles defectuosos y los centros vacíos de las estrellas brillantes se han rellenado desde sus bordes, y no se ha añadido nada más. Los contornos del mapa proceden de la lista de observaciones del mismo archivo y se renuevan cada semana.</li>
       <li><b>Catálogos:</b> Gaia DR3, DR4 (ESA/Gaia/DPAC; DR4: CC BY-NC 3.0 IGO), CatWISE2020, SIMBAD (CDS, Estrasburgo).</li>
       <li><b>Componente de atlas del cielo:</b> Aladin Lite (CDS).</li>
+      <li><b>El cielo al levantar el teléfono:</b> distancias de las estrellas de Hipparcos (ESA; van Leeuwen 2007), líneas de las constelaciones de d3-celestial (Olaf Frohn), imágenes de la Luna, el Sol y los planetas de la NASA, órbita de la Estación Espacial de CelesTrak. Las imágenes de las constelaciones se hicieron para este sitio con inteligencia artificial (Nano Banana de Google), a partir de nuestras propias descripciones.</li>
       <li><b>Fichas de enciclopedia:</b> Wikipedia, mostradas con un enlace al artículo.</li>
     </ul>
     <h2>El código</h2>

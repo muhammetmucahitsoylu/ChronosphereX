@@ -1,6 +1,6 @@
 // The four information pages in Turkish. The English text is in ../pages.js: keep the two in step.
 export default {
-  nav: { hunt: 'Asteroit avı', spherex: 'SPHEREx nedir?', how: 'Nasıl çalışır?', about: 'Hakkında' },
+  nav: { spherex: 'SPHEREx nedir?', how: 'Nasıl çalışır?', about: 'Hakkında' },
   figure: {
     label: 'Rengi bir kenarından ötekine değişen bir filtre; aynı yıldız her pozda başka bir renge düşer',
     exposure: 'poz',
@@ -70,51 +70,10 @@ export default {
       <li>Buradaki hiçbir şey bir keşif iddiası değildir. Yeni görünen bir şey, onu her cisimden bağlantısı verilen öteki araçlarda kontrol etmek için bir nedendir.</li>
     </ul>`,
 
-    hunt: () => `
-    <p class="eyebrow">Asteroit avı</p>
-    <h1>SPHEREx görüntülerinde asteroit bulun</h1>
-    <p class="lead">Asteroitler, kuyruklu yıldızlar ve cüce gezegenler SPHEREx görüntülerinden durmadan geçer: birkaç dakika aynı yerde duran, ertesi gün orada olmayan noktalar. Birini nasıl bulursunuz, bulunca elinize ne geçer ve bulunan cisim nereye bildirilir, hepsi burada.</p>
-    <p class="docgo"><a class="cta" href="./?hunt" data-do="hunt">Ava başla</a></p>
-    <h2>Bulmanın üç yolu</h2>
-    <ul>
-      <li><b>Alanı araç seçsin.</b> “Asteroit bul” düğmesi, numara almış ilk üç bin asteroitten birini rastgele seçer ve SPHEREx bakarken onun geçtiği bir gökyüzü parçasını açar. Aramaya ne hangi asteroit olduğu ne de nerede olduğu söylenir. Arama o parçanın bütün pozlarını, yaklaşık üç yüz pozu okur ve oradan nelerin geçtiğini bildirir. Bu, iki ile dört dakika sürer.</li>
-      <li><b>Adıyla isteyin.</b> Arama kutusuna bir ad ya da numara yazın: Ceres, 433 Eros, Plüton, Uranüs, 2P/Encke. Araç yörüngeye bakar, SPHEREx’in o cismi gördüğü günleri bulur ve halka cismin üzerindeyken o gökyüzü parçasını açar.</li>
-      <li><b>Herhangi bir yere bakın.</b> Hangi yeri açarsanız açın, o yerin pozlarında geçen cisimler aranır ve bulunanlar görüntülerin altında listelenir. Cisimlerin çoğu tutulum (ekliptik) yakınında, yani gezegenlerin gökyüzünde izlediği kuşakta dolaşır.</li>
-    </ul>
-    <h2>Cisim, görüntü kusurundan nasıl ayırt edilir?</h2>
-    <p>Her çekimde SPHEREx durur ve ikişer dakika arayla en çok dört poz alır; altı dedektöründen ikisi de her an gökyüzünün aynı yerine bakar. Bu yüzden bir cisim aynı yerde, birbirinden bağımsız birkaç görüntüde birden görünür; teleskop saatler sonra geri döndüğünde ise orada olmaz. Yıldız her seferinde oradadır. Kozmik ışın izi yalnızca tek bir görüntüde görülür.</p>
-    <p>Arama, yanıtı bilinen alanlarda denendi. Tutulum boyunca sekiz alanda yirmi cisim bildirdi; hepsi de doğru yerde duran, kataloglanmış cisimlerdi. Tutulumdan uzaktaki ya da yıldızların çevresindeki sekiz başka alanda hiçbir şey bildirmedi. Arama yaklaşık 18. kadire kadar iner.</p>
-    <h2>Elinize ne geçer?</h2>
-    <ul>
-      <li><b>Bir ad.</b> Bulunan her cisim, kataloglanmış her cismin o anda nerede olduğunu bilen SkyBoT hizmetinde (Paris Gözlemevi) aranır.</li>
-      <li><b>Hareketi.</b> İzlemek için bir cisme basın: her çekim için bir görüntü, cisimle birlikte ilerleyen halka, ne kadar yol aldığı ve ne kadar hızlı gittiği.</li>
-      <li><b>Spektrumu.</b> Her poz onu 0,75 ile 5 mikron arasında başka bir kızılötesi renkte yakalar. Yerden yapılan asteroit renk taramaları 2,5 mikron dolayında biter; SPHEREx bunun ötesine, su içeren minerallerin ve buzların iz bıraktığı yere kadar gider. Plüton’un spektrumunda metan buzu görülür.</li>
-      <li><b>Saklayabileceğiniz dosyalar.</b> Her dalga boyundaki parlaklığı bir tablo olarak (CSV) ve ölçülen konumları, her pozda uydunun nerede olduğuyla birlikte, Minor Planet Center’ın biçiminde (ADES).</li>
-    </ul>
-    <h2>Bulduğunuz cisim yeni mi?</h2>
-    <p>Neredeyse kesinlikle hayır. Bunu avdan önce bilmek daha iyi. Tek bir SPHEREx pozu yaklaşık 18. kadire kadar olan asteroitleri görür. Her gece yeni asteroit arayan taramalar ise ana kuşağı bundan kat kat sönük cisimlere kadar katalogladı; yani SPHEREx’in görebildikleri çoktan bulundu. Denemelerimizde aramanın bildirdiği her cisim bilinen bir cisimdi.</p>
-    <p>SkyBoT’un adlandıramadığı bir nokta çoğu zaman bir görüntü kusurudur. Ona inanmadan önce:</p>
-    <ol>
-      <li><b>İzleyin.</b> Gerçek bir cisim üç ya da daha çok çekimde, düz bir çizgi üzerinde ve değişmeyen bir hızla bulunur.</li>
-      <li><b>Bakın.</b> “Pozlar” görünümünde çevresindeki yıldızlara benzemeli ve bir çekimin her görüntüsünde yer almalıdır.</li>
-      <li><b>Minor Planet Center’a sorun.</b> Adsız bir noktanın kutusunda, yeri ve anı doldurulmuş olarak merkezin MPChecker aracına giden bir bağlantı vardır. Bu araç oranın yakınında bilinen her cismi listeler; geçen hafta bulunanları da.</li>
-    </ol>
-    <h2>Bulunan cisim nereye bildirilir?</h2>
-    <p>Yeni asteroitler ve kuyruklu yıldızlar Küçük Gezegen Merkezi’ne (Minor Planet Center, MPC) bildirilir. Merkez, Uluslararası Astronomi Birliği’ne bağlı olarak dünyanın her yerindeki gözlemevlerinin ölçtüğü konumları toplar ve yörüngeleri hesaplar. Gerekenler:</p>
-    <ul>
-      <li><b>Merkezin biçiminde konumlar.</b> Cismin aynı geceden en az iki konumu, ADES adlı biçimde. “Konumlar (ADES)” düğmesi bu dosyayı yazar: zamanlar, konumlar, bunların ne kadar iyi bilindiği ve her poz için SPHEREx’in nerede olduğu; çünkü yörüngedeki bir teleskop yakın bir cismi Dünya’nın merkezinden biraz farklı bir açıdan görür. SPHEREx, MPC’nin listesinde 288 numaralı gözlemevidir.</li>
-      <li><b>Önce MPC’ye yazmak.</b> SPHEREx görüntüleri, başkasının teleskobundan gelen arşiv verisidir. MPC böyle veriler için, herhangi bir şey gönderilmeden önce yardım masası üzerinden kendisine yazılmasını ister. Dosya, o yazıya eklenecek şeydir.</li>
-      <li><b>Sabır.</b> Yalnızca bir gece görülen bir cisim, başka gözlemlerle birleştirilene kadar doğrulanmamış izler dosyasında bekler. Yörüngesi belli olunca geçici bir ad alır. Yörünge kesinleşince, ana kuşak asteroitlerinde yaklaşık dört dönüşten sonra, bir numara verilir. Keşfin kime ait olduğu o zaman belirlenir ve kaşif ancak o zaman bir ad önerebilir; ada Uluslararası Astronomi Birliği’nin bir çalışma grubu karar verir.</li>
-    </ul>
-    <p>Amacınız yeni bir asteroit keşfetmekse: NASA’nın Uluslararası Astronomik Arama İş Birliği (IASC), gönüllülere Pan-STARRS teleskobunun yeni görüntülerini taramaları için verir ve buluşlarını MPC’ye bildirir.</p>
-    <h2>SPHEREx’in kattığı</h2>
-    <p>Bu görüntülerin getirdiği yenilik, asteroitlerin kızılötesi ışığı. SPHEREx’in yüz binden fazla asteroit ve kuyruklu yıldızı 102 kızılötesi renkte kaydetmesi bekleniyor; görevin çevresindeki bir iş birliği de bunların spektrum kataloğunu hazırlıyor. Bu araçla herhangi birine bugün, çekimlerini tek tek izleyerek bakabilirsiniz.</p>
-    <details class="from"><summary>Kaynaklar</summary><p class="fine"><a href="https://www.minorplanetcenter.net/about" target="_blank" rel="noopener">Minor Planet Center</a> · <a href="https://docs.minorplanetcenter.net/mpc-ops-docs/astrometry/" target="_blank" rel="noopener">MPC: konum bildirme kılavuzu</a> · <a href="https://docs.minorplanetcenter.net/mpc-ops-docs/data-and-services/sarc/" target="_blank" rel="noopener">MPC: arşiv gözlemleri</a> · <a href="https://docs.minorplanetcenter.net/mpc-ops-docs/astrometry/discoveries-and-credit/" target="_blank" rel="noopener">MPC: keşif, hak sahipliği ve adlandırma</a> · <a href="https://minorplanetcenter.net/cgi-bin/checkmp.cgi" target="_blank" rel="noopener">MPChecker</a> · <a href="https://ssp.imcce.fr/webservices/skybot/" target="_blank" rel="noopener">SkyBoT</a>, <a href="https://ssp.imcce.fr/webservices/miriade/" target="_blank" rel="noopener">Miriade</a> (IMCCE, Paris Gözlemevi) · <a href="https://irsa.ipac.caltech.edu/data/SPHEREx/docs/SPHEREx_Expsupp_QR.pdf" target="_blank" rel="noopener">SPHEREx Explanatory Supplement</a> · <a href="https://meetingorganizer.copernicus.org/EPSC2026/EPSC2026-797.html" target="_blank" rel="noopener">Mahlke vd. 2026</a> · <a href="https://arxiv.org/abs/2010.07822" target="_blank" rel="noopener">Hendler &amp; Malhotra 2020</a> · <a href="https://science.nasa.gov/get-involved/citizen-science/new-way-you-can-discover-asteroids/" target="_blank" rel="noopener">NASA: IASC</a></p></details>`,
-
     about: () => `
     <p class="eyebrow">Hakkında</p>
     <h1>Daha çok insan bakabilsin diye yapıldı</h1>
-    <p class="lead">ChronosphereX’i ${TEAM.name} takımı geliştiriyor. SPHEREx verisinden hazırladığımız galaksi merkezi animasyonu 25 Kasım 2026’da NASA’nın <a href="https://science.nasa.gov/image-article/apod-2026-november-25-spherex-seeing-through-dust/" target="_blank" rel="noopener">Günün Astronomi Fotoğrafı</a> (APOD) sayfasında yayımlandı. Sitede gökyüzünün herhangi bir noktasını SPHEREx’in 102 renginde ve 27 yılın görüntülerinde inceleyebilir, asteroit avına çıkabilir ya da hareket eden noktayı bulma oyununu oynayabilirsiniz.</p>
+    <p class="lead">ChronosphereX’i ${TEAM.name} takımı geliştiriyor. SPHEREx verisinden hazırladığımız galaksi merkezi animasyonu 25 Kasım 2026’da NASA’nın <a href="https://science.nasa.gov/image-article/apod-2026-november-25-spherex-seeing-through-dust/" target="_blank" rel="noopener">Günün Astronomi Fotoğrafı</a> (APOD) sayfasında yayımlandı. Sitede gökyüzünün herhangi bir noktasını SPHEREx’in 102 renginde ve 27 yılın görüntülerinde inceleyebilir ya da hareket eden noktayı bulma oyununu oynayabilirsiniz.</p>
     ${team('Ekip')}
     <h2>Neden yaptık</h2>
     <p>Plüton 1930’da iki fotoğrafı karşılaştıran bir insan tarafından bulundu. İnsanlar hala yeni dünyaları bu yolla buluyor. SOHO uzay aracının görüntülerinde keşfedilen 5.000’den fazla kuyruklu yıldızın çoğunu ve NASA’nın WISE teleskobunun görüntülerindeki yaklaşık 3.000 kahverengi cüce adayını gönüllüler fark etti. SPHEREx şimdi yüz milyonlarca cismi tekrar tekrar fotoğraflıyor. Bu, herhangi bir uzman grubunun inceleyebileceğinden çok daha fazlası.</p>
@@ -134,6 +93,7 @@ export default {
       <li><b>Galaksimizin merkezi ve Orion Bulutsusu’nun kalbi, yakından; Roman’ın baktığı yerler:</b> Nancy Grace Roman Uzay Teleskobu (NASA, STScI), Ekim 2026’nın herkese açık gözlemleri; çok parlak yıldızların boş kalan ortası dolduruldu. <span lang="en">This work is based in part on observations made with the NASA Nancy Grace Roman Space Telescope. Roman is supported by NASA’s Science Mission Directorate. The data were obtained from the Mikulski Archive for Space Telescopes at the Space Telescope Science Institute, which is operated by the Association of Universities for Research in Astronomy, Inc., under NASA contract NAS5-26555 for Roman. These observations are associated with programs 1054, 1055, 1059, 1083 and 1089.</span> <b>Ünlü gök cisimlerinin çift görüntüleri:</b> önde bu sitenin 1,35 µm’deki SPHEREx haritası, arkada Roman’ın kendi pozları; göğün parıltısı çıkarıldı, parlaklığı ve renkleri biz ayarladık, bozuk pikseller ve parlak yıldızların boş kalan ortası kenarlarından dolduruldu, başka hiçbir şey eklenmedi. Haritadaki sınırlar aynı arşivin gözlem listesinden alınır ve her hafta yenilenir.</li>
       <li><b>Kataloglar:</b> Gaia DR3, DR4 (ESA/Gaia/DPAC; DR4: CC BY-NC 3.0 IGO), CatWISE2020, SIMBAD (CDS, Strazburg).</li>
       <li><b>Gökyüzü atlası bileşeni:</b> Aladin Lite (CDS).</li>
+      <li><b>Telefonu göğe tutunca görünenler:</b> yıldızların uzaklıkları Hipparcos’tan (ESA; van Leeuwen 2007), takımyıldız çizgileri d3-celestial’dan (Olaf Frohn), Ay’ın, Güneş’in ve gezegenlerin görüntüleri NASA’dan, Uzay İstasyonu’nun yörüngesi CelesTrak’tan. Takımyıldızların resimleri bu site için, kendi tariflerimizle, yapay zekayla (Google’ın Nano Banana modeli) yapıldı.</li>
       <li><b>Ansiklopedi kartları:</b> Vikipedi; maddeye bağlantıyla birlikte gösterilir.</li>
     </ul>
     <h2>Kod</h2>

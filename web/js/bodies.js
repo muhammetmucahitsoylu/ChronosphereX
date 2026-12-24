@@ -229,25 +229,3 @@ export function reportId(body, ra, dec, mjd) {
   const d = dateOf(mjd), k = Math.round(ra * 100) * 18001 + Math.round((dec + 90) * 100);
   return { trkSub: `CS${String(d.getUTCFullYear()).slice(2)}${(k % 46656).toString(36).toUpperCase().padStart(3, '0')}` };
 }
-
-// ---------------------------------------------------------------- a field to hunt in
-const NGP = [192.85948, 27.12825];          // the pole of the Milky Way
-const galLat = (ra, dec) => 90 - sepDeg(ra, dec, NGP[0], NGP[1]);
-/**
- * A field for an asteroid hunt: one of the first few thousand numbered asteroids, picked at random, and a patch of
- * sky it crossed while SPHEREx was looking, away from the crowded band of the Milky Way. Bright enough to be in
- * reach of a single exposure (magnitude 16.5 or brighter) and slow enough to stay in the field for three stops.
- * Returns { body, visit, rows } or null when a handful of picks gave nothing; `tried` is called with each pick.
- * `only` names the asteroid instead of picking one (a link that repeats a hunt): its first fitting visit is taken.
- */
-export async function pickHunt(mjd0, days, signal, { rand = Math.random, tries = 6, tried = null, upTo = 3000, only = 0, onWait = null } = {}) {
-  for (let k = 0; k < (only ? 1 : tries); k++) {
-    const num = only || 1 + Math.floor(rand() * upTo);
-    const body = await ephemeris(`a:${num}`, mjd0, days, '1d', signal, onWait);          // a Miriade that stays down past its waits ends the hunt
-    if (tried) tried(num, body);
-    if (!body) continue;
-    const good = (await visitsOf(body.rows, signal)).filter(v => v.v <= 16.5 && v.inField >= 3 && v.size === 10 && v.rate <= 45 && Math.abs(galLat(v.ra, v.dec)) >= 12);
-    if (good.length) return { body, visit: good[only ? good.length - 1 : Math.floor(rand() * good.length)], rows: body.rows };
-  }
-  return null;
-}

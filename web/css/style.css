@@ -26,9 +26,8 @@ button:disabled { opacity: .35; cursor: default; }
 .ghost { border: 1px solid var(--line-2); border-radius: 999px; padding: 8px 16px; min-height: 40px; color: var(--ink); background: color-mix(in srgb, var(--bg, #0a0d13) 60%, transparent); white-space: nowrap; }
 .ghost:hover { border-color: var(--ink-2); }
 .herobtns a.ghost { text-decoration: none; display: inline-flex; align-items: center; }
-#huntbtn { display: none; }          /* the asteroid hunt is a line of the menu since 27 Nov 2026, no longer a button of the opening */
 #starlink { display: none; }          /* a phone's opening has it; elsewhere it is a line of the menu */          /* the link to the game, among the buttons */
-html:not(.appline) .nav a.navapp, html:not(.homeline) .nav a.navhome, html:not(.wallline) .nav a.navwall { display: none !important; }          /* the Android app: not on an iPhone, not in the app itself (index.html, head) */
+html:not(.appline) .nav a.navapp, html:not(.homeline) .nav a.navhome { display: none !important; }          /* the Android app: not on an iPhone, not in the app itself (index.html, head) */
 .appcard { display: none; }          /* its card: Android phones held upright, further down */
 .navlinks a.navgame, .navlinks a.navsocial { display: none; }          /* the same link in the menu, for screens too short to hold another button */
 /* Safari draws its own light-coloured menu button unless told otherwise, so the arrow is drawn here. */
@@ -288,10 +287,11 @@ html.wait-words .hero, html.wait-words .nav, html.wait-words #search, html.wait-
 /* the menu's group of things to do: a heading that opens and closes */
 .navmore { display: contents; }
 .navgroup > summary { list-style: none; cursor: pointer; font-weight: 600; }
+.navlinks .navgroup[open] > summary { margin-bottom: 0; }
 .navgroup > summary::-webkit-details-marker { display: none; }
 .navgroup > summary::after { content: ""; margin-left: auto; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .15s; opacity: .8; }
 .navgroup[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
-.navgroup > a.navgame { display: flex !important; align-items: center; padding-left: 26px !important; }          /* under their heading, a step in */
+.navgroup > a { display: flex !important; align-items: center; padding-left: 26px !important; }          /* under their heading, a step in */
 @media (prefers-reduced-motion: reduce) { .navgroup > summary::after { transition: none; } }          /* the drop-down gave way to the panel; kept for the code that fills it */
 .topicon { display: inline-flex; align-items: center; justify-content: center; height: 40px; min-width: 40px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line-2); background: color-mix(in srgb, var(--bg, #0a0d13) 80%, transparent); color: var(--ink); cursor: pointer; }
 .topicon:hover, .topicon[aria-expanded="true"] { background: var(--surface-2); }
@@ -893,13 +893,6 @@ table.t td i { display: inline-block; width: 8px; height: 8px; border-radius: 50
 .bodybox .acts .ghost, .bodybox .acts .cta { margin-top: 0; min-height: 34px; padding: 5px 14px; font-size: 13.5px; }
 .bodybox [data-act=csv], .bodybox [data-act=ades] { border: 1px solid var(--line-2); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--ink); min-height: 32px; white-space: nowrap; }
 .bodybox [data-act=csv]:hover, .bodybox [data-act=ades]:hover { border-color: var(--ink-2); }
-/* an asteroid hunt tells its story above everything else: what is being done, then what was found */
-.huntbox { border-color: var(--ember); background: var(--surface); }
-.huntbox .kind { color: var(--ember); }
-.huntbox h2 { font-size: 23px; line-height: 1.15; }
-.huntbox .hint { margin: 8px 0 0; font-size: 12.5px; color: var(--ink-2); }
-.huntbox .linkish { font: inherit; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; padding: 0; }
-.huntbox .linkish:hover { text-decoration-color: var(--ember); color: var(--ember); }
 .meter { height: 5px; border-radius: 3px; background: var(--line); margin-top: 11px; overflow: hidden; }
 .meter i { display: block; height: 100%; background: var(--ember); border-radius: 3px; transition: width .5s; }
 .meter.busy i { animation: meterbusy 1.4s ease-in-out infinite alternate; }
@@ -1024,15 +1017,15 @@ dl#meta dd { margin: 0; overflow-wrap: anywhere; font-family: var(--mono); font-
 }
 
 /* ---------- narrower desktops ---------- */
-/* Desks: two pages in the bar (the picture studio, What is SPHEREx?); Planet X, the asteroid hunt, How it works and About
-   open from the menu button. On 27 Nov 2026 the studio took the hunt's place in the bar, and Planet X moved into the menu:
-   the user's calls (the studio matters more; the hunt rarely finds anything that is not already known). */
+/* Desks: two pages in the bar (the picture studio, What is SPHEREx?); Planet X, How it works and About
+   open from the menu button. On 27 Nov 2026 Planet X moved into the menu. */
 @media (min-width: 1241px) {
   .menubtn { display: flex; }
   /* the menu button opens one panel of the pages that are not in the bar (it was four lines placed at fixed heights) */
   .navmore { display: none; position: absolute; right: 10px; top: 52px; z-index: 50; width: 260px; max-height: calc(100vh - 70px); overflow-y: auto; flex-direction: column; gap: 2px; padding: 6px;
     background: var(--surface); border: 1px solid var(--line-2); border-radius: 14px; box-shadow: 0 16px 44px #0009; }
   .nav.open .navmore { display: flex; }
+  .navgroup > a.menupage { display: none !important; }          /* it is in the bar */
   #navmore a, #navmore summary { display: flex; align-items: center; min-height: 44px; padding: 10px 12px; border-radius: 8px; font-size: 15px; color: var(--ink); text-decoration: none; white-space: nowrap; }
   #navmore a.navgame { color: var(--gold); }
   #navmore a.navsocial { color: var(--ink-2); }
@@ -1042,11 +1035,11 @@ dl#meta dd { margin: 0; overflow-wrap: anywhere; font-family: var(--mono); font-
 @media (max-width: 1240px) {
   .menubtn { display: flex; }
   .navlinks { display: none; position: absolute; right: 10px; top: 52px; z-index: 50; flex-direction: column; align-items: stretch; gap: 0; background: var(--surface); border: 1px solid var(--line-2); border-radius: 12px; padding: 6px; box-shadow: 0 16px 40px #000c; min-width: 200px; }
-  .nav.open .navlinks { display: flex; }
+  .nav.open .navlinks { display: flex; max-height: calc(100vh - 70px); max-height: calc(100dvh - 70px); overflow-y: auto; }          /* longer than a low screen: it scrolls */
   .navlinks a[data-sheet], .navlinks a[data-sheet=how], .navlinks #navgloss { display: block; text-align: left; padding: 11px 12px; font-size: 15px; color: var(--ink); min-height: 44px; }          /* the glossary opens no page (no data-sheet), but it is one of these lines (28 Nov 2026: it stood further left) */
   .navlinks a.navgame { display: block; text-align: left; padding: 11px 12px; font-size: 15px; color: var(--gold); min-height: 44px; text-decoration: none; border-radius: 8px; }
   .navlinks a.navsocial { display: block; text-align: left; padding: 11px 12px; font-size: 15px; color: var(--ink-2); min-height: 44px; text-decoration: none; border-radius: 8px; }
-  .navlinks a.navpage { display: none; }          /* the menu has the studio among its gold lines */
+  .navlinks a.navpage, .navlinks a.barpage { display: none !important; }          /* the menu has the studio among its gold lines */
   .navlinks #navgloss { text-decoration: none; border-radius: 8px; }
   .navlinks #navgloss:hover { color: var(--ink); background: var(--surface); }
   .navgroup > summary { display: flex; align-items: center; min-height: 44px; padding: 11px 12px; font-size: 15px; color: var(--ink); border-radius: 8px; }
@@ -1089,6 +1082,7 @@ dl#meta dd { margin: 0; overflow-wrap: anywhere; font-family: var(--mono); font-
      map (the first words after "Explore the sky" lay across the chooser, 26 November 2026). With an object open the
      chooser is up in the row of buttons, and the words have the whole width. */
   body.pointing .mapnote, .app[data-panel=closed] .mapnote { right: 128px; text-align: left; }
+  body.pointing .app[data-panel=closed] .mapnote { right: 64px; }          /* only the two round buttons stand beside it there */
   .mapstage:has(> .hero:not([hidden])) .pointbtn { display: none; }          /* the opening has that button among its own, in words: a long title on two lines needs the corner */
   .aladin-location { display: none !important; }
   .aladin-logo-container { right: auto !important; left: 10px !important; bottom: 70px !important; }          /* the zoom buttons own the right edge of a short map */
@@ -1173,9 +1167,7 @@ dl#meta dd { margin: 0; overflow-wrap: anywhere; font-family: var(--mono); font-
   .mapstage:has(> .hero:not([hidden])) .zoom { display: none; }          /* under the words the map is a backdrop; two fingers still zoom it */
   .herobtns { gap: 8px; }
   .herobtns .ghost { padding-left: 14px; padding-right: 14px; }
-  /* a phone's opening offers what works at once there: the map, the phone held to the sky, the tour, the game. The
-     asteroid hunt reads hundreds of exposures live and is slow on a phone: it stays in the menu */
-  #huntbtn { display: none; }          /* the tour is the first line of the menu */
+  /* a phone's opening offers what works at once there: the map, the phone held to the sky, the tour, the game. */
   #starlink { display: inline-flex; }
   /* Phones: the opening names only what the two-minute tour does not visit (today the comet 3I/ATLAS), and says what it
      is. The tour's six stops are in the tour, which says what each one is, and Barnard's Star is the card above. Until
@@ -1261,21 +1253,28 @@ body.pointing .skynames { display: block; position: absolute; inset: 0; z-index:
   text-shadow: 0 0 3px #000, 0 0 7px #000, 0 1px 1px #000; pointer-events: auto; cursor: pointer; will-change: transform; transform: translate3d(-999px, -999px, 0); -webkit-tap-highlight-color: transparent; }
 .skyname::before { content: ""; position: absolute; left: -3px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: currentColor; box-shadow: 0 0 4px #000; }
 .skyname.deep::before { left: -5px; width: 8px; height: 8px; margin-top: -5px; background: none; border: 1.5px solid currentColor; }
-.skyname.body { color: var(--gold); }
+.skyname.body { color: var(--gold); padding-left: 23px; }
+.skyname.sun { padding-left: 29px; }
+.skyname.star::before, .skyname.body::before { display: none; }          /* the sheet under the names draws them (js/lookout.js) */
+.skyname.low { opacity: .5; }          /* under the horizon now */
 .skyname.target { color: var(--ember); font-weight: 600; }
 .skyname.target::before { left: -6px; width: 10px; height: 10px; margin-top: -6px; background: none; border: 2px solid currentColor; }
 .skyname.held { font-weight: 600; font-size: 13px; }
 body.pointing .aimring { display: block; position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border: 1.5px solid color-mix(in srgb, var(--ink, #eef2f7) 60%, transparent); border-radius: 50%; z-index: 6; pointer-events: none;
   box-shadow: 0 0 0 1px #0006, inset 0 0 0 1px #0006; transition: border-color .15s, transform .15s; }
 body.pointing .aimring.on { border-color: var(--ember); border-width: 2.5px; transform: scale(.82); }
-body.pointing .aimbar { display: flex; position: absolute; z-index: 8; left: 10px; right: 10px; bottom: calc(10px + var(--edge-b)); max-width: 520px; margin: 0 auto; align-items: center; gap: 10px;
-  padding: 8px 8px 8px 14px; min-height: 60px; background: color-mix(in srgb, var(--bg, #0a0d13) 92%, transparent); border: 1px solid var(--line-2); border-radius: 16px; }
+body.pointing .aimbar { display: flex; position: absolute; z-index: 8; left: 10px; right: 10px; bottom: calc(10px + var(--edge-b)); max-width: 520px; margin: 0 auto; align-items: center; flex-wrap: wrap; gap: 8px 10px;
+  padding: 8px 8px 8px 14px; min-height: 60px; background: color-mix(in srgb, var(--bg, #0a0d13) 97%, transparent); border: 1px solid var(--line-2); border-radius: 16px; }
+.aimpic { flex: none; display: block; margin: 0 -2px 0 -6px; }
+.aimpic[hidden] { display: none; }
 .aimwords { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 #aimname { font: 600 16px/1.2 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#aimsub { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); }
+#aimsub, #aimmore { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); }
+#aimmore { color: var(--ink); }
+#aimmore[hidden] { display: none; }
 #aimgo { flex: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ember); color: var(--ember-ink); font: 600 15px var(--sans); }
 #aimgo[hidden] { display: none; }
-body.pointing .ruler { display: none; }
+body.pointing .ruler, body.pointing .layerpick, body.pointing .zoom { display: none !important; }          /* two fingers come closer, and the eye's button changes the sky */
 @media (prefers-reduced-motion: reduce) { .aimring { transition: none; } }
 .pointbtn { top: 164px; right: 12px; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line-2); background: color-mix(in srgb, var(--bg, #0a0d13) 80%, transparent); color: var(--ink); }
 .pointbtn[aria-pressed=true], #pointbtn2[aria-pressed=true] { background: var(--ember); border-color: var(--ember); color: var(--ember-ink); }
@@ -1348,7 +1347,7 @@ body.pointing .ruler { display: none; }
   /* the opening: the title, the buttons and the names always; the rest by the height there is (see the last three lines) */
   .hero { right: 0; max-width: none; padding: 56px 64px 74px 20px; display: flex; flex-direction: column; align-items: flex-start; }
   .hero > .lede, .hero > .herobtns, .hero > .startwith { order: 2; }
-  .eyebrow, .lede .poem, .hero > .lede, #huntbtn { display: none; }          /* the asteroid hunt and the tour are in the menu (see the phone's opening above) */
+  .eyebrow, .lede .poem, .hero > .lede { display: none; }          /* the tour is in the menu (see the phone's opening above) */
   #starlink { display: inline-flex; }
   .hero h1 { font-size: clamp(32px, 5.2vw, 44px); }
   .mapstage:has(> .hero:not([hidden])) .zoom { display: none; }          /* under the words the map is a backdrop; two fingers still zoom it */
@@ -1413,7 +1412,7 @@ body.embed .panel { display: block !important; border: 0; }
 :root { --edge-b: env(safe-area-inset-bottom, 0px); }
 html.in-app { --edge-b: var(--sab, 0px); }
 @media (max-width: 599px), (max-width: 900px) and (orientation: portrait), (max-width: 900px) and (min-height: 501px) {
-  .top, .layerpick, .zoom, .pointbtn, .nightbtn, .seebtn, .mapnote { translate: 0 var(--sat, 0px); }
+  .top, .layerpick, .zoom, .pointbtn, .nightbtn, .seebtn, .hourbtn, .mapnote { translate: 0 var(--sat, 0px); }
   .app[data-panel=closed] .mapwrap { height: calc(100vh - var(--tabs, 0px)); height: calc(100dvh - var(--tabs, 0px)); }
   html.in-app .app[data-panel=open] .mapstage { height: calc(34vh + var(--sat, 0px)); height: calc(34dvh + var(--sat, 0px)); min-height: calc(230px + var(--sat, 0px)); }
   html.in-app body.touring .app .mapstage { height: calc(var(--tourmap) + var(--sat, 0px)); }
@@ -1431,25 +1430,48 @@ html.in-app { --edge-b: var(--sab, 0px); }
 
 /* ---------- night mode: its button while the phone is held up to the sky, and a line of a phone's menu ----------
    The red light itself is laid over the page by js/tabs.js, on every page. */
-.nightbtn { display: none; top: 212px; right: 12px; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line-2); background: color-mix(in srgb, var(--bg, #0a0d13) 80%, transparent); color: var(--ink); }
+body.pointing .pointbtn { top: 12px; }
+.nightbtn { display: none; top: 60px; right: 12px; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line-2); background: color-mix(in srgb, var(--bg, #0a0d13) 80%, transparent); color: var(--ink); }
 body.pointing .nightbtn { display: flex; }
 .nightbtn[aria-pressed=true] { background: #8f1d14; border-color: #8f1d14; color: #fff; }
-.seebtn { display: none; top: 260px; right: 12px; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line-2); background: color-mix(in srgb, var(--bg, #0a0d13) 80%, transparent); color: var(--ink); }
+.seebtn { display: none; top: 108px; right: 12px; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line-2); background: color-mix(in srgb, var(--bg, #0a0d13) 80%, transparent); color: var(--ink); }
 body.pointing .seebtn { display: flex; }
+.hourbtn { display: none; top: 156px; right: 12px; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line-2); background: color-mix(in srgb, var(--bg, #0a0d13) 80%, transparent); color: var(--ink); }
+body.pointing .hourbtn { display: flex; }
+.hourbtn[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--bg, #0a0d13); }
+.hourbtn.away { background: var(--ember); border-color: var(--ember); color: var(--ember-ink); }          /* the sky shown is not that of now */
+.hourbar { flex: 0 0 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 4px 6px 4px 0; border-bottom: 1px solid var(--line-2); }          /* the hour shown; the slider; under it what its left end, middle and right end stand for */
+.hourbar[hidden] { display: none; }
+#hourat { grid-column: 1 / -1; text-align: center; font: 600 15px/1.2 var(--sans); font-variant-numeric: tabular-nums; }
+#hour { grid-column: 1 / -1; width: 100%; min-width: 0; height: 40px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
+#hour::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: var(--light); box-shadow: inset 0 0 0 1px var(--line-2); }
+#hour::-moz-range-track { height: 10px; border-radius: 5px; background: var(--light); box-shadow: inset 0 0 0 1px var(--line-2); }
+#hour::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -7px; border-radius: 50%; background: var(--ember); border: 3px solid var(--bg, #0a0d13); }
+#hour::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--ember); border: 3px solid var(--bg, #0a0d13); }
+#hourback { justify-self: start; min-height: 36px; padding: 0 13px; border: 1px solid var(--line-2); border-radius: 999px; background: none; color: var(--ink); font: 600 13px var(--sans); }
+#hourback[aria-pressed=true] { border-color: transparent; padding: 0; color: var(--ember); }          /* the sky of now is shown */
+#hourmid, #hourend { font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+#hourend { justify-self: end; }
 .seebtn[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--bg, #0a0d13); }          /* the eye's sky is on */
 .navnight { display: none; }
 @media (max-width: 900px), (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
-  .nightbtn { top: 152px; right: 10px; width: 40px; height: 40px; }
-  .seebtn { top: 200px; right: 10px; width: 40px; height: 40px; }
+  body.pointing .pointbtn { top: 56px; }
+  .nightbtn { top: 104px; right: 10px; width: 40px; height: 40px; }
+  .seebtn { top: 152px; right: 10px; width: 40px; height: 40px; }
+  .hourbtn { top: 200px; right: 10px; width: 40px; height: 40px; }
   .navlinks .navnight { display: block; width: 100%; text-align: left; padding: 11px 12px; font: inherit; font-size: 15px; color: var(--ink); min-height: 44px; background: none; border: 0; border-radius: 8px; cursor: pointer; }
   .navlinks .navnight[aria-pressed=true]::after { content: ' ●'; color: #e0352b; }
 }
-@media (max-width: 599px), (max-width: 900px) and (orientation: portrait), (max-width: 900px) and (min-height: 501px) {
-  body.canpoint.pointing:not(.touring) .app[data-panel=closed] .zoom { top: 248px; }          /* under the night button and the eye's */
-}
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 600px) and (max-width: 1100px) {
-  .nightbtn { top: 56px; right: 58px; }          /* left of the zoom buttons */
-  .seebtn { top: 104px; right: 58px; }
+  body.pointing .pointbtn { top: 8px; }
+  .nightbtn { top: 56px; right: 10px; }
+  .seebtn { top: 104px; right: 10px; }
+  .hourbtn { top: 152px; right: 10px; }
+  .hourbar { grid-template-columns: auto 1fr auto; gap: 0 14px; }          /* low: all in one line, now on the left */
+  #hourback { order: 1; } #hour { order: 2; grid-column: auto; } #hourat { order: 3; grid-column: auto; }
+  #hourmid, #hourend { display: none; }
+  body.pointing .mapstage:has(#hourbar:not([hidden])) .mapnote { bottom: 142px; }
+  body.pointing .mapnote { width: max-content; max-width: 62%; white-space: normal; border-radius: 14px; text-align: center; }
 }
 
 /* ---------- looking for something while the phone is held up to the sky ----------
@@ -1461,17 +1483,21 @@ body.pointing .findway:not([hidden]) { display: flex; position: absolute; left: 
 .findway b { font: 600 12.5px/1.3 var(--sans); text-align: center; }
 .findway button { position: absolute; top: -12px; right: -12px; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); font-size: 16px; line-height: 1; }
 .skyname.found { color: var(--ember); font-weight: 600; font-size: 13px; }
-.skyname.found::before { left: -8px; width: 12px; height: 12px; margin-top: -7px; background: none; border: 2px solid currentColor; animation: findpulse 1.4s ease-in-out infinite; }
+.skyname.found::before { display: block; left: -8px; width: 12px; height: 12px; margin-top: -7px; background: none; border: 2px solid currentColor; animation: findpulse 1.4s ease-in-out infinite; }
 @keyframes findpulse { 50% { transform: scale(1.7); opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .skyname.found::before { animation: none; } }
 /* a name that would run off the right edge is written to the left of its dot (app.js, nameFlips) */
 .skyname.flip { padding: 9px 12px 9px 10px; }
+.skyname.flip.body { padding-right: 23px; }
+.skyname.flip.sun { padding-right: 29px; }
+.skyname.body.held { padding-left: 30px; }          /* clear of the ring */
+.skyname.flip.body.held { padding-left: 10px; padding-right: 30px; }
 .skyname.flip::before { left: auto; right: -3px; }
 .skyname.flip.deep::before { left: auto; right: -5px; }
 .skyname.flip.target::before { left: auto; right: -6px; }
 .skyname.flip.found::before { left: auto; right: -8px; }
 /* a name wider than about 150 px wraps onto two lines (app.js, NAME_MAX: the same 172 px with the padding) */
-.skyname.long { white-space: normal; width: max-content; max-width: 172px; line-height: 1.2; }
+.skyname.long { white-space: normal; text-align: left; width: max-content; max-width: 172px; line-height: 1.2; }
 .skyname.long.flip { text-align: right; }
 
 /* ---------- the constellations' figures while the phone is held up to the sky (drawn by the page's code) ---------- */
@@ -1515,7 +1541,7 @@ body:not(.touring):not(.embed) #panel.simple .fullwrap { display: flex; flex-dir
   body:not(.touring):not(.embed) #panel:not(.simple) .viewer > .blocktitle { order: 0; }
   body:not(.touring):not(.embed) #panel:not(.simple) .viewer > .stage { order: 1; }
   body:not(.touring):not(.embed) #panel:not(.simple) .viewer > .transport { order: 2; }
-  body:not(.touring):not(.embed) #panel:not(.simple) :is(#huntbox, #bodybox) { order: 3; margin-top: 16px; }
+  body:not(.touring):not(.embed) #panel:not(.simple) #bodybox { order: 3; margin-top: 16px; }
   body:not(.touring):not(.embed) #panel:not(.simple) #findings { order: 4; margin-top: 16px; }
   body:not(.touring):not(.embed) #panel:not(.simple) #lookbox { order: 5; margin-top: 16px; }
   body:not(.touring):not(.embed) #panel:not(.simple) .viewer > #modes { margin-top: 18px; }
@@ -1576,6 +1602,18 @@ body:not(.touring):not(.embed) #panel.simple .fullwrap { display: flex; flex-dir
 body.pointwait #pointbtn2 { display: inline-flex !important; align-items: center; order: -1; }
 
 /* ---------- the dust curtain (js/dust.js): two pictures of the centre of the galaxy over the whole screen ---------- */
+.depth { position: fixed; inset: 0; z-index: 92; display: flex; flex-direction: column; background: #070a16; color: #eef2f7; -webkit-user-select: none; user-select: none; }
+.depth[hidden] { display: none; }
+.depthhead { order: -1; display: flex; gap: 12px; align-items: flex-start; padding: calc(16px + var(--sat, 0px)) 14px 4px 18px; }
+.depthhead div { flex: 1; min-width: 0; max-width: 640px; }
+.depthhead h2 { margin: 0; font: 600 21px/1.2 var(--sans); }
+.depthhead p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.45; color: #c3ccdc; }
+#depthcv { flex: 1; min-height: 0; width: 100%; touch-action: none; cursor: grab; }
+#depthcv:active { cursor: grabbing; }
+.depthfoot { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 18px calc(14px + var(--edge-b, 0px)); text-align: center; }
+.depthfoot button { min-height: 46px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--ember); color: var(--ember-ink); font: 600 15px var(--sans); }
+.depthfoot p { margin: 0; font-size: 12.5px; line-height: 1.4; color: #9aa6ba; }
+@media (max-height: 460px) { .depthhead { padding-top: calc(8px + var(--sat, 0px)); } .depthhead p { margin-top: 2px; font-size: 13px; } .depthfoot { flex-direction: row-reverse; justify-content: center; gap: 16px; padding-bottom: calc(8px + var(--edge-b, 0px)); } .depthfoot button { min-height: 44px; } }
 .dust { position: fixed; inset: 0; z-index: 93; background: #000; color: #eef2f7; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; --at: 0%; }
 .duststage, .dustfar { position: absolute; inset: 0; }
 .duststage { touch-action: none; cursor: ew-resize; opacity: 0; transition: opacity .5s; }
@@ -1643,3 +1681,39 @@ body.pointwait #pointbtn2 { display: inline-flex !important; align-items: center
 .mapstage:has(.dustmark:not([hidden])) .romanhere { display: none; }          /* the ring of the dust curtain is on the map: not both, not for one frame of a leap in zoom */
 .romanover, .romanover canvas { cursor: pointer !important; }
 .romanover .romanhere { background: #0a0908ee; color: #fff; }
+
+/* ---------- a phone's opening (24 Dec 2026): what this is in two words, one sentence, three ways in ----------
+   Nobody new knew what "The sky is not still." was the title of. Held upright or sideways, a phone (and a tablet held upright) says "Sky map" and
+   leads to tonight's sky, the sky of a date and the map itself; the colour bar and the map chooser wait until the map is open. */
+.forphone, .layerkind { display: none; }
+@media (max-width: 600px), (max-width: 900px) and (orientation: portrait), (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+  .notphone, .hero > .eyebrow, .hero > .lede, .hero .shots, .hero > .startwith, .hero #starlink, .hero #studiolink { display: none !important; }
+  span.forphone { display: inline; }
+  p.forphone { display: block; }          /* sizes: the user, 24 Dec 2026: the first ones were far too large */
+  .hero h1 { font-size: 32px; }
+  .mapsay { order: 1; margin: 6px 0 0; max-width: 30em; font-size: 15px; line-height: 1.45; color: var(--ink); }
+  .ways { order: 1; align-self: stretch; max-width: 620px; display: grid; gap: 8px; margin-top: 14px; }
+  .way { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; text-decoration: none; color: var(--ink); background: color-mix(in srgb, var(--surface, #121722) 95%, transparent); border: 1px solid var(--line-2); border-radius: 14px; }
+  .way > img, .way > svg { flex: none; width: 42px; height: 42px; border-radius: 50%; }
+  .way b { display: block; font: 500 16px/1.25 var(--sans); }
+  .way span span { display: block; margin-top: 1px; font-size: 13px; line-height: 1.35; color: var(--ink-2); }
+  .mapstage:has(> .hero:not([hidden])) :is(.ruler, .layerpick, .zoom, .pointbtn, .aladin-logo-container) { display: none; }
+  /* the map could not be fetched: that is said right under the title, and nothing offers to open it */
+  .hero:has(> .mapout) > .mapsay, .hero:has(> .mapout) #hidewelcome { display: none; }
+  .hero > .mapout { order: 0; margin: 10px 0 0; } .hero > .mapout button { display: block; margin: 10px 0 0; }
+  #welcome.hero { padding-bottom: 24px; }
+  .herobtns { margin-top: 14px; }
+  .herobtns .cta { font-size: 14.5px; }
+  .app[data-panel=closed] .layerkind { display: block; }
+  .app[data-panel=closed] .layershort { display: none; }
+  .app[data-panel=closed] .mapnote { right: 158px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 601px) and (max-width: 1100px) {
+  #welcome.hero { top: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; pointer-events: auto; padding: 58px 64px 14px 20px; }          /* words taller than the screen scroll, clear of the name at the top */
+  .hero > h1 { margin-top: auto; }
+  .mapsay { max-width: none; margin-top: 4px; }
+  .ways { grid-template-columns: 1fr 1fr; max-width: none; margin-top: 10px; }
+}
+@media (orientation: landscape) and (max-height: 380px) and (min-width: 601px) and (max-width: 1100px) {
+  .hero h1 { font-size: 27px; }
+}

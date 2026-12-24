@@ -92,7 +92,7 @@ try { var L = new URLSearchParams(location.search).get('lang') || localStorage.g
 <script data-goatcounter="https://chronospherex.goatcounter.com/count" async src="/js/count.js"></script>
 </head>
 <body>
-<noscript><p style="margin:0;padding:14px 18px;background:#1b1512;color:var(--ink, #eef2f7);font:15px/1.5 system-ui,sans-serif">ChronosphereX reads NASA's SPHEREx images in your browser, so it needs JavaScript. Turn it on for this site and reload the page. To read about it meanwhile: <a href="planet-x.html" style="color:#ff7b39">Planet X, Pluto and SPHEREx</a> · <a href="find-asteroids.html" style="color:#ff7b39">Asteroid hunt</a> · <a href="what-is-spherex.html" style="color:#ff7b39">What is SPHEREx?</a> · <a href="how-it-works.html" style="color:#ff7b39">How it works</a> · <a href="about.html" style="color:#ff7b39">About</a></p></noscript>
+<noscript><p style="margin:0;padding:14px 18px;background:#1b1512;color:var(--ink, #eef2f7);font:15px/1.5 system-ui,sans-serif">ChronosphereX reads NASA's SPHEREx images in your browser, so it needs JavaScript. Turn it on for this site and reload the page. To read about it meanwhile: <a href="planet-x.html" style="color:#ff7b39">Planet X, Pluto and SPHEREx</a> · <a href="what-is-spherex.html" style="color:#ff7b39">What is SPHEREx?</a> · <a href="how-it-works.html" style="color:#ff7b39">How it works</a> · <a href="about.html" style="color:#ff7b39">About</a></p></noscript>
 <header class="top" id="top">
   <a class="brand" href="./" aria-label="ChronosphereX, home">
     <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle cx="13" cy="17" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="19" cy="14" r="8" fill="var(--ember)"/></svg>
@@ -114,21 +114,23 @@ try { var L = new URLSearchParams(location.search).get('lang') || localStorage.g
       <a class="ic ic-image-gold navgame navstudio" href="studio.html" data-t="hero.studio">Make a picture</a>
       <!-- desks: the studio and What is SPHEREx? in the bar; the rest open from the menu button, in one panel (.navmore) -->
       <a class="ic ic-image navpage" href="studio.html" data-t="nav.studio">Picture studio</a>
-      <a href="what-is-spherex.html" data-sheet="spherex" class="ic ic-spherex">What is SPHEREx?</a>
+      <a href="what-is-spherex.html" data-sheet="spherex" class="ic ic-spherex barpage">What is SPHEREx?</a>
       <div class="navmore" id="navmore">
         <!-- the things to do, under one heading that opens and closes (27 Nov 2026: "çok fazla şey var") -->
-        <details class="navgroup" id="navgroup"><summary class="ic ic-activities"><span data-t="nav.activities">Activities</span></summary>
+        <details class="navgroup" id="navgroup" name="menugroup"><summary class="ic ic-activities"><span data-t="nav.activities">Activities</span></summary>
           <a class="ic ic-daily-gold navgame" href="games.html" data-t="hero.play">Play a game</a>
           <a class="ic ic-star-gold navgame navstar" href="star.html" data-t="hero.star">The star of your year</a>
           <a class="ic ic-tonight-gold navgame navtonight" href="tonight.html" data-t="nav.tonight">Tonight’s sky</a>
           <a class="ic ic-night-gold navgame navthatnight" href="that-night.html" data-t="nav.thatnight">The sky that night</a>
-          <a class="ic ic-wall-gold navgame navwall" id="walllink" href="#" data-t="nav.wall">Live wallpaper</a>
-          <a href="find-asteroids.html" data-sheet="hunt" class="ic ic-crosshair-gold navgame navhunt">Asteroid hunt</a>
         </details>
-        <a href="planet-x.html" data-sheet="planetx" data-t="tour.px.title" class="ic ic-planet">Planet X</a>
-        <a href="how-it-works.html" data-sheet="how" class="ic ic-layers">How it works</a>
-        <!-- the glossary: the words of the sky, each in a sentence or two (js/glossary.js) -->
-        <a href="#glossary" id="navgloss" class="ic ic-howread" data-t="nav.glossary">Glossary</a>
+        <!-- what there is to read, under a heading of its own (24 Dec 2026) -->
+        <details class="navgroup" id="navlearn" name="menugroup"><summary class="ic ic-book"><span data-t="nav.learn">Learn</span></summary>
+          <a href="what-is-spherex.html" data-sheet="spherex" class="ic ic-spherex menupage">What is SPHEREx?</a>
+          <a href="planet-x.html" data-sheet="planetx" data-t="tour.px.title" class="ic ic-planet">Planet X</a>
+          <a href="how-it-works.html" data-sheet="how" class="ic ic-layers">How it works</a>
+          <!-- the glossary: the words of the sky, each in a sentence or two (js/glossary.js) -->
+          <a href="#glossary" id="navgloss" class="ic ic-howread" data-t="nav.glossary">Glossary</a>
+        </details>
         <a href="about.html" data-sheet="about" class="ic ic-info">About</a>
         <a class="ic ic-phone navsocial navapp" href="https://play.google.com/store/apps/details?id=com.chronospherex.app&amp;referrer=utm_source%3Dchronospherex.com%26utm_medium%3Dsite%26utm_campaign%3Dmenu" target="_blank" rel="noopener" data-t="nav.app">Android app</a>
         <a class="ic ic-phone navsocial navhome" id="homelink" href="#" data-t="home.title">Add to Home Screen</a>
@@ -159,7 +161,7 @@ try { var L = new URLSearchParams(location.search).get('lang') || localStorage.g
         <label class="sr" for="layer">Sky map</label>
         <select id="layer" title="Which survey to fly over"></select>
         <!-- phones: the chooser is a small chip with the survey's name alone; the list it opens has the full lines -->
-        <span class="layershort" id="layershort" aria-hidden="true">SPHEREx</span>
+        <span class="layerkind" aria-hidden="true" data-t="map.kind">Map type</span><span class="layershort" id="layershort" aria-hidden="true">SPHEREx</span>
       </div>
       <div class="mapui zoom" id="zoom">
         <button type="button" id="zoomin" aria-label="Zoom in" title="Zoom in">+</button>
@@ -175,14 +177,22 @@ try { var L = new URLSearchParams(location.search).get('lang') || localStorage.g
       <!-- while the phone is held up: one press between what the eye sees (visible light) and what SPHEREx sees (infrared) -->
       <button type="button" class="mapui seebtn" id="seebtn" aria-pressed="false" aria-label="Visible light or infrared" data-t-label="see.btn"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M2.5 12s3.5-6.4 9.5-6.4 9.5 6.4 9.5 6.4-3.5 6.4-9.5 6.4S2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
 
+      <!-- while the phone is held up: the sky at another hour of the coming day -->
+      <button type="button" class="mapui hourbtn" id="hourbtn" aria-pressed="false" aria-label="Another hour" data-t-label="point.hour"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M20.4 12a8.4 8.4 0 1 1-2.5-6M20.6 3v4.2h-4.2M12 7.4V12l3.1 2.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
       <div class="hero" id="welcome">
         <p class="eyebrow" data-t="hero.eyebrow">NASA SPHEREx · 102 infrared colours · the whole sky, twice a year</p>
-        <h1 data-t="hero.title">The sky is not still.</h1>
+        <!-- a phone's opening says what this is and offers three ways in (24 Dec 2026); a desk keeps its own (style.css: .forphone, .notphone) -->
+        <h1><span class="notphone" data-t="hero.title">The sky is not still.</span><span class="forphone" data-t="hero.map">Sky map</span></h1>
+        <p class="mapsay forphone" data-t="hero.mapSay">See what is in the sky tonight, and what was there on the night you were born.</p>
+        <div class="ways forphone">
+          <a class="way" href="tonight.html"><img src="img/moon.webp" width="56" height="56" alt=""><span><b data-t="way.tonight">Tonight</b><span data-t="way.tonightSay">The Moon, the planets, the bright stars</span></span></a>
+          <a class="way" href="that-night.html"><svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#0d1a3a" stroke="#7f95c8" stroke-width="1.4"/><path d="M13 24l9-7 11 4 10-5M33 21l-3 13 12 7M30 34l-10 5" fill="none" stroke="#9fb2dd" stroke-width="1"/><g fill="#fff"><circle cx="13" cy="24" r="1.8"/><circle cx="22" cy="17" r="2.2"/><circle cx="43" cy="16" r="1.7"/><circle cx="30" cy="34" r="2"/><circle cx="42" cy="41" r="2.3"/><circle cx="20" cy="39" r="1.6"/></g><circle cx="33" cy="21" r="3" fill="#ffc95c"/></svg><span><b data-t="nav.thatnight">The sky that night</b><span data-t="way.thatSay">Your birthday, or any other date</span></span></a>
+        </div>
         <p class="lede"><span class="poem" data-t="hero.lede">Year after year, NASA photographs the same sky again. Lay the pictures side by side and it shows: stars have moved, some have gone dim.</span> <span data-t="hero.do">Pick a spot and see what has changed there.</span></p>
         <div class="herobtns">
-          <button type="button" class="ic ic-sky-dark cta" id="hidewelcome" data-t="hero.explore">Explore the sky</button>
+          <button type="button" class="ic ic-sky-dark cta" id="hidewelcome"><span class="notphone" data-t="hero.explore">Explore the sky</span><span class="forphone" data-t="way.map">Open the map</span></button>
           <button type="button" class="ic ic-point ghost" id="pointbtn2" hidden data-t="point.btn">Point at the sky</button>
-          <button type="button" class="ic ic-crosshair ghost" id="huntbtn" data-t="hero.hunt">Find an asteroid</button>
           <!-- phones: pick a year, meet the star whose light of tonight set out then (star.html) -->
           <a class="ic ic-star ghost" id="starlink" href="star.html" data-t="hero.star">The star of your year</a>
           <!-- the picture studio has a card of its own (below); this button stands in only where no card can show: a narrow desk, a phone on its side (style.css) -->
@@ -225,8 +235,10 @@ try { var L = new URLSearchParams(location.search).get('lang') || localStorage.g
       <div class="aimring" id="aimring" aria-hidden="true"></div>
       <!-- while the phone is held up: the way to something looked for, while it is out of sight -->
       <div class="findway" id="findway" hidden role="status"><svg class="findtip" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M3 12h15M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="findname"></b><button type="button" id="findstop" aria-label="Stop looking" data-t-label="find.stop">×</button></div>
-      <div class="aimbar" id="aimbar" role="status">
-        <div class="aimwords"><b id="aimname"></b><span id="aimsub"></span></div>
+      <div class="aimbar" id="aimbar">
+        <div class="hourbar" id="hourbar" hidden><b id="hourat"></b><input type="range" id="hour" min="0" max="1440" step="10" value="0" aria-label="Another hour" data-t-label="point.hour"><button type="button" id="hourback" data-t="point.nowbtn" aria-pressed="true">Now</button><span id="hourmid" aria-hidden="true"></span><span id="hourend" aria-hidden="true"></span></div>
+        <img class="aimpic" id="aimpic" width="68" height="51" alt="" hidden>
+        <div class="aimwords" role="status"><b id="aimname"></b><span id="aimsub"></span><span id="aimmore" hidden></span></div>
         <button type="button" id="aimgo"></button>
       </div>
 
@@ -276,7 +288,6 @@ try { var L = new URLSearchParams(location.search).get('lang') || localStorage.g
 
     <div class="cols">
       <div class="lead">
-        <div id="huntbox" class="bodybox huntbox" hidden></div>
         <div id="bodybox" class="bodybox" hidden></div>
         <div id="lookbox" class="lookbox"></div>
         <!-- the story: what happened to this object, said and drawn (app.js, storyLead) -->
@@ -431,6 +442,12 @@ try { var L = new URLSearchParams(location.search).get('lang') || localStorage.g
 </div>
 
 <!-- the dust curtain, over the whole screen; empty until it is opened (js/dust.js) -->
+<!-- a constellation in depth, from the phone held up to the sky (js/depth.js) -->
+<div class="depth" id="depth" role="dialog" aria-modal="true" aria-labelledby="depthname" hidden>
+  <canvas id="depthcv" aria-hidden="true"></canvas>
+  <div class="depthhead"><div><h2 id="depthname"></h2><p id="depthsay"></p></div><button type="button" class="appx" id="depthclose" aria-label="Close" data-t-label="set.close">×</button></div>
+  <div class="depthfoot"><button type="button" id="depthflip"></button><p data-t="depth.source">Distances measured by the Hipparcos satellite. Drag to turn.</p></div>
+</div>
 <div class="dust" id="dust" role="dialog" aria-modal="true" aria-labelledby="dustsay" hidden></div>
 
 <div class="coach" id="coach" hidden role="region" aria-label="A walk through the panel" aria-live="polite">

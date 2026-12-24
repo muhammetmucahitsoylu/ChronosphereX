@@ -21,7 +21,7 @@ const vec = (ra, dec) => { const a = ra * RAD, d = dec * RAD; return [Math.cos(d
 
 // Names as each language's own books, planetariums and sky apps give them, not word for word. Star names are the IAU's,
 // the same in every language. The list's own names (data/sky.json) are the English ones.
-// Constellations: Turkish has its own names (the same as star.html); the other languages keep the Latin names there too.
+// Constellations: English keeps the Latin names; one not given in a table has the same name there as in Latin.
 const CON = {
   tr: { 'Andromeda': 'Andromeda', 'Antlia': 'Hava Pompası', 'Apus': 'Cennet Kuşu', 'Aquarius': 'Kova', 'Aquila': 'Kartal', 'Ara': 'Sunak',
     'Aries': 'Koç', 'Auriga': 'Arabacı', 'Boötes': 'Çoban', 'Caelum': 'Oyma Kalemi', 'Camelopardalis': 'Zürafa', 'Cancer': 'Yengeç',
@@ -38,6 +38,66 @@ const CON = {
     'Sculptor': 'Heykeltıraş', 'Scutum': 'Kalkan', 'Serpens': 'Yılan', 'Sextans': 'Sekstant', 'Taurus': 'Boğa', 'Telescopium': 'Teleskop',
     'Triangulum': 'Üçgen', 'Triangulum Australe': 'Güney Üçgeni', 'Tucana': 'Tukan', 'Ursa Major': 'Büyük Ayı', 'Ursa Minor': 'Küçük Ayı',
     'Vela': 'Yelken', 'Virgo': 'Başak', 'Volans': 'Uçan Balık', 'Vulpecula': 'Tilki' },
+  en: { 'Chamaleon': 'Chamaeleon', 'Pisces Austrinus': 'Piscis Austrinus' },          // as the list spells them, and as they are spelled
+  de: { 'Antlia': 'Luftpumpe', 'Apus': 'Paradiesvogel', 'Aquila': 'Adler', 'Aquarius': 'Wassermann', 'Ara': 'Altar', 'Aries': 'Widder',
+    'Auriga': 'Fuhrmann', 'Boötes': 'Bärenhüter', 'Canis Major': 'Großer Hund', 'Canis Minor': 'Kleiner Hund', 'Canes Venatici': 'Jagdhunde',
+    'Caelum': 'Grabstichel', 'Camelopardalis': 'Giraffe', 'Capricornus': 'Steinbock', 'Carina': 'Schiffskiel', 'Cassiopeia': 'Kassiopeia',
+    'Centaurus': 'Zentaur', 'Cepheus': 'Kepheus', 'Cetus': 'Walfisch', 'Chamaleon': 'Chamäleon', 'Circinus': 'Zirkel', 'Cancer': 'Krebs',
+    'Columba': 'Taube', 'Coma Berenices': 'Haar der Berenike', 'Corona Australis': 'Südliche Krone', 'Corona Borealis': 'Nördliche Krone',
+    'Crater': 'Becher', 'Crux': 'Kreuz des Südens', 'Corvus': 'Rabe', 'Cygnus': 'Schwan', 'Delphinus': 'Delphin', 'Dorado': 'Schwertfisch',
+    'Draco': 'Drache', 'Equuleus': 'Füllen', 'Fornax': 'Chemischer Ofen', 'Gemini': 'Zwillinge', 'Grus': 'Kranich', 'Hercules': 'Herkules',
+    'Horologium': 'Pendeluhr', 'Hydra': 'Wasserschlange', 'Hydrus': 'Kleine Wasserschlange', 'Indus': 'Indianer', 'Leo Minor': 'Kleiner Löwe',
+    'Lacerta': 'Eidechse', 'Leo': 'Löwe', 'Lepus': 'Hase', 'Libra': 'Waage', 'Lupus': 'Wolf', 'Lynx': 'Luchs', 'Lyra': 'Leier', 'Mensa': 'Tafelberg',
+    'Microscopium': 'Mikroskop', 'Monoceros': 'Einhorn', 'Musca': 'Fliege', 'Norma': 'Winkelmaß', 'Octans': 'Oktant', 'Ophiuchus': 'Schlangenträger',
+    'Pavo': 'Pfau', 'Phoenix': 'Phönix', 'Pictor': 'Maler', 'Pisces Austrinus': 'Südlicher Fisch', 'Pisces': 'Fische', 'Puppis': 'Achterdeck',
+    'Pyxis': 'Kompass', 'Reticulum': 'Netz', 'Sculptor': 'Bildhauer', 'Scorpius': 'Skorpion', 'Scutum': 'Schild', 'Serpens': 'Schlange',
+    'Sextans': 'Sextant', 'Sagitta': 'Pfeil', 'Sagittarius': 'Schütze', 'Taurus': 'Stier', 'Telescopium': 'Teleskop',
+    'Triangulum Australe': 'Südliches Dreieck', 'Triangulum': 'Dreieck', 'Tucana': 'Tukan', 'Ursa Major': 'Großer Bär', 'Ursa Minor': 'Kleiner Bär',
+    'Vela': 'Segel', 'Virgo': 'Jungfrau', 'Volans': 'Fliegender Fisch', 'Vulpecula': 'Fuchs' },
+  fr: { 'Andromeda': 'Andromède', 'Antlia': 'Machine pneumatique', 'Apus': 'Oiseau de paradis', 'Aquila': 'Aigle', 'Aquarius': 'Verseau',
+    'Ara': 'Autel', 'Aries': 'Bélier', 'Auriga': 'Cocher', 'Boötes': 'Bouvier', 'Canis Major': 'Grand Chien', 'Canis Minor': 'Petit Chien',
+    'Canes Venatici': 'Chiens de chasse', 'Caelum': 'Burin', 'Camelopardalis': 'Girafe', 'Capricornus': 'Capricorne', 'Carina': 'Carène',
+    'Cassiopeia': 'Cassiopée', 'Centaurus': 'Centaure', 'Cepheus': 'Céphée', 'Cetus': 'Baleine', 'Chamaleon': 'Caméléon', 'Circinus': 'Compas',
+    'Columba': 'Colombe', 'Coma Berenices': 'Chevelure de Bérénice', 'Corona Australis': 'Couronne australe', 'Corona Borealis': 'Couronne boréale',
+    'Crater': 'Coupe', 'Crux': 'Croix du Sud', 'Corvus': 'Corbeau', 'Cygnus': 'Cygne', 'Delphinus': 'Dauphin', 'Dorado': 'Dorade', 'Draco': 'Dragon',
+    'Equuleus': 'Petit Cheval', 'Eridanus': 'Éridan', 'Fornax': 'Fourneau', 'Gemini': 'Gémeaux', 'Grus': 'Grue', 'Hercules': 'Hercule',
+    'Horologium': 'Horloge', 'Hydra': 'Hydre', 'Hydrus': 'Hydre mâle', 'Indus': 'Indien', 'Leo Minor': 'Petit Lion', 'Lacerta': 'Lézard',
+    'Leo': 'Lion', 'Lepus': 'Lièvre', 'Libra': 'Balance', 'Lupus': 'Loup', 'Lyra': 'Lyre', 'Mensa': 'Table', 'Microscopium': 'Microscope',
+    'Monoceros': 'Licorne', 'Musca': 'Mouche', 'Norma': 'Règle', 'Octans': 'Octant', 'Pavo': 'Paon', 'Pegasus': 'Pégase', 'Perseus': 'Persée',
+    'Phoenix': 'Phénix', 'Pictor': 'Peintre', 'Pisces Austrinus': 'Poisson austral', 'Pisces': 'Poissons', 'Puppis': 'Poupe', 'Pyxis': 'Boussole',
+    'Reticulum': 'Réticule', 'Sculptor': 'Sculpteur', 'Scorpius': 'Scorpion', 'Scutum': 'Écu', 'Serpens': 'Serpent', 'Sextans': 'Sextant',
+    'Sagitta': 'Flèche', 'Sagittarius': 'Sagittaire', 'Taurus': 'Taureau', 'Telescopium': 'Télescope', 'Triangulum Australe': 'Triangle austral',
+    'Triangulum': 'Triangle', 'Tucana': 'Toucan', 'Ursa Major': 'Grande Ourse', 'Ursa Minor': 'Petite Ourse', 'Vela': 'Voiles', 'Virgo': 'Vierge',
+    'Volans': 'Poisson volant', 'Vulpecula': 'Petit Renard' },
+  pl: { 'Antlia': 'Pompa', 'Apus': 'Ptak Rajski', 'Aquila': 'Orzeł', 'Aquarius': 'Wodnik', 'Ara': 'Ołtarz', 'Aries': 'Baran', 'Auriga': 'Woźnica',
+    'Boötes': 'Wolarz', 'Canis Major': 'Wielki Pies', 'Canis Minor': 'Mały Pies', 'Canes Venatici': 'Psy Gończe', 'Caelum': 'Rylec',
+    'Camelopardalis': 'Żyrafa', 'Capricornus': 'Koziorożec', 'Carina': 'Kil', 'Cassiopeia': 'Kasjopeja', 'Centaurus': 'Centaur', 'Cepheus': 'Cefeusz',
+    'Cetus': 'Wieloryb', 'Chamaleon': 'Kameleon', 'Circinus': 'Cyrkiel', 'Cancer': 'Rak', 'Columba': 'Gołąb', 'Coma Berenices': 'Warkocz Bereniki',
+    'Corona Australis': 'Korona Południowa', 'Corona Borealis': 'Korona Północna', 'Crater': 'Puchar', 'Crux': 'Krzyż Południa', 'Corvus': 'Kruk',
+    'Cygnus': 'Łabędź', 'Delphinus': 'Delfin', 'Dorado': 'Złota Ryba', 'Draco': 'Smok', 'Equuleus': 'Źrebię', 'Eridanus': 'Erydan', 'Fornax': 'Piec',
+    'Gemini': 'Bliźnięta', 'Grus': 'Żuraw', 'Hercules': 'Herkules', 'Horologium': 'Zegar', 'Hydrus': 'Wąż Wodny', 'Indus': 'Indianin',
+    'Leo Minor': 'Mały Lew', 'Lacerta': 'Jaszczurka', 'Leo': 'Lew', 'Lepus': 'Zając', 'Libra': 'Waga', 'Lupus': 'Wilk', 'Lynx': 'Ryś',
+    'Lyra': 'Lutnia', 'Mensa': 'Góra Stołowa', 'Microscopium': 'Mikroskop', 'Monoceros': 'Jednorożec', 'Musca': 'Mucha', 'Norma': 'Węgielnica',
+    'Octans': 'Oktant', 'Ophiuchus': 'Wężownik', 'Pavo': 'Paw', 'Pegasus': 'Pegaz', 'Perseus': 'Perseusz', 'Phoenix': 'Feniks', 'Pictor': 'Malarz',
+    'Pisces Austrinus': 'Ryba Południowa', 'Pisces': 'Ryby', 'Puppis': 'Rufa', 'Pyxis': 'Kompas', 'Reticulum': 'Sieć', 'Sculptor': 'Rzeźbiarz',
+    'Scorpius': 'Skorpion', 'Scutum': 'Tarcza', 'Serpens': 'Wąż', 'Sextans': 'Sekstant', 'Sagitta': 'Strzała', 'Sagittarius': 'Strzelec',
+    'Taurus': 'Byk', 'Telescopium': 'Teleskop', 'Triangulum Australe': 'Trójkąt Południowy', 'Triangulum': 'Trójkąt', 'Tucana': 'Tukan',
+    'Ursa Major': 'Wielka Niedźwiedzica', 'Ursa Minor': 'Mała Niedźwiedzica', 'Vela': 'Żagiel', 'Virgo': 'Panna', 'Volans': 'Ryba Latająca',
+    'Vulpecula': 'Lis' },
+  es: { 'Andromeda': 'Andrómeda', 'Antlia': 'Máquina Neumática', 'Apus': 'Ave del Paraíso', 'Aquila': 'Águila', 'Aquarius': 'Acuario', 'Ara': 'Altar',
+    'Auriga': 'Cochero', 'Boötes': 'Boyero', 'Canis Major': 'Can Mayor', 'Canis Minor': 'Can Menor', 'Canes Venatici': 'Perros de Caza',
+    'Caelum': 'Cincel', 'Camelopardalis': 'Jirafa', 'Capricornus': 'Capricornio', 'Carina': 'Quilla', 'Cassiopeia': 'Casiopea',
+    'Centaurus': 'Centauro', 'Cepheus': 'Cefeo', 'Cetus': 'Ballena', 'Chamaleon': 'Camaleón', 'Circinus': 'Compás', 'Cancer': 'Cáncer',
+    'Columba': 'Paloma', 'Coma Berenices': 'Cabellera de Berenice', 'Corona Australis': 'Corona Austral', 'Corona Borealis': 'Corona Boreal',
+    'Crater': 'Copa', 'Crux': 'Cruz del Sur', 'Corvus': 'Cuervo', 'Cygnus': 'Cisne', 'Delphinus': 'Delfín', 'Draco': 'Dragón',
+    'Equuleus': 'Caballito', 'Eridanus': 'Erídano', 'Fornax': 'Horno', 'Gemini': 'Géminis', 'Grus': 'Grulla', 'Hercules': 'Hércules',
+    'Horologium': 'Reloj', 'Hydra': 'Hidra', 'Hydrus': 'Hidra Macho', 'Indus': 'Indio', 'Leo Minor': 'León Menor', 'Lacerta': 'Lagarto',
+    'Lepus': 'Liebre', 'Lupus': 'Lobo', 'Lynx': 'Lince', 'Lyra': 'Lira', 'Mensa': 'Mesa', 'Microscopium': 'Microscopio', 'Monoceros': 'Unicornio',
+    'Musca': 'Mosca', 'Norma': 'Escuadra', 'Octans': 'Octante', 'Ophiuchus': 'Ofiuco', 'Orion': 'Orión', 'Pegasus': 'Pegaso', 'Perseus': 'Perseo',
+    'Phoenix': 'Fénix', 'Pictor': 'Pintor', 'Pisces Austrinus': 'Pez Austral', 'Pisces': 'Piscis', 'Puppis': 'Popa', 'Pyxis': 'Brújula',
+    'Reticulum': 'Retículo', 'Sculptor': 'Escultor', 'Scorpius': 'Escorpio', 'Scutum': 'Escudo', 'Serpens': 'Serpiente', 'Sextans': 'Sextante',
+    'Sagitta': 'Flecha', 'Sagittarius': 'Sagitario', 'Taurus': 'Tauro', 'Telescopium': 'Telescopio', 'Triangulum Australe': 'Triángulo Austral',
+    'Triangulum': 'Triángulo', 'Tucana': 'Tucán', 'Ursa Major': 'Osa Mayor', 'Ursa Minor': 'Osa Menor', 'Volans': 'Pez Volador', 'Vulpecula': 'Zorra' },
 };
 // Clusters, nebulae and galaxies: the list's short English names (e.g. 'North America') in each language's full name.
 // A name not given here stays as it is (M13, Omega Centauri, Sgr A*, ...).
@@ -74,14 +134,16 @@ const DEEP = {
     'North America': 'Nebulosa Norteamérica', 'Double Cluster': 'Doble Cúmulo de Perseo' },
 };
 
-/** The constellation a place of the sky (degrees, J2000) lies in, in the language given (Latin where it has no table); '' before the list has come. */
-export function constellation(ra, dec, lang) {
+/** The constellation a place of the sky (degrees, J2000) lies in, in the language given; '' before the list has come. */
+export const constellation = (ra, dec, lang) => { const c = latin(ra, dec); return CON[lang]?.[c] || c; };
+/** The same by its name in the list (data/sky.json), which is the key of every table. */
+export function latin(ra, dec) {
   if (!data) return '';
   const { rows, names, to1875: M } = data.cons, v = vec(ra, dec);
   // the borders were drawn along the coordinates of 1875: turn the place into those first
   const x = M[0][0] * v[0] + M[0][1] * v[1] + M[0][2] * v[2], y = M[1][0] * v[0] + M[1][1] * v[1] + M[1][2] * v[2], z = M[2][0] * v[0] + M[2][1] * v[1] + M[2][2] * v[2];
   const hours = ((Math.atan2(y, x) / RAD + 360) % 360) / 15, d = Math.asin(Math.max(-1, Math.min(1, z))) / RAD;
-  for (const [lo, hi, south, k] of rows) if (d >= south && hours >= lo && hours < hi) return CON[lang]?.[names[k]] || names[k];          // the rows run from north to south: the first that fits
+  for (const [lo, hi, south, k] of rows) if (d >= south && hours >= lo && hours < hi) return names[k];          // the rows run from north to south: the first that fits
   return '';
 }
 
@@ -130,7 +192,7 @@ export function findConstellation(text, lang) {
 export function things(ms, lat, lon, targets, say, lang) {
   if (!data) return [];
   const out = [];
-  for (const b of wanderers(ms, lat, lon)) out.push({ name: say(b.id), ra: b.ra, dec: b.dec, kind: 'body', rank: b.id === 'sun' || b.id === 'moon' ? -6 : -5 });
+  for (const b of wanderers(ms, lat, lon)) out.push({ id: b.id, lit: b.lit, name: say(b.id), ra: b.ra, dec: b.dec, kind: 'body', rank: b.id === 'sun' || b.id === 'moon' ? -6 : -5 });
   for (const t of targets) out.push({ name: t.label, ra: t.ra, dec: t.dec, kind: 'target', rank: -3, target: t });
   for (const [name, ra, dec, v, query] of data.stars) out.push({ name, ra, dec, kind: 'star', rank: v, query });          // a star's rank is its brightness
   for (const [name, ra, dec, width, query] of data.deep) {          // among the stars of the first magnitude
@@ -144,3 +206,16 @@ export function things(ms, lat, lon, targets, say, lang) {
 
 /** The cosine of the angle between a thing and a place of the sky. */
 export const cosTo = (thing, ra, dec) => { const c = vec(ra, dec); return thing.v[0] * c[0] + thing.v[1] * c[1] + thing.v[2] * c[2]; };
+
+// checked against the 5,000 stars of data/nightstars.json: Acrux is two stars in the list and one to the eye, Alpheratz and Mirach are
+// alike to a hundredth, and the brightest of Vela has no name
+let leaders = null;
+/** The brightest star of a constellation (by its name in the list) that has a name of its own, or ''. */
+export function brightest(con) {
+  if (!data) return '';
+  if (!leaders) { leaders = { Crux: 'Acrux', Andromeda: 'Alpheratz', Vela: '' }; for (const [name, ra, dec] of [...data.stars].sort((a, b) => a[3] - b[3])) leaders[latin(ra, dec)] ??= name; }
+  return leaders[con] || '';
+}
+
+/** The names of all the constellations in a language. */
+export const constellations = lang => (data ? data.cons.names.map(n => CON[lang]?.[n] || n) : []);

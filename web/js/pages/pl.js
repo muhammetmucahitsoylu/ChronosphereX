@@ -1,6 +1,6 @@
 // The four information pages in Polish. The English text is in ../pages.js: keep the two in step.
 export default {
-  nav: { hunt: 'Polowanie na planetoidy', spherex: 'Czym jest SPHEREx?', how: 'Jak to działa', about: 'O projekcie' },
+  nav: { spherex: 'Czym jest SPHEREx?', how: 'Jak to działa', about: 'O projekcie' },
   figure: {
     label: 'Filtr, którego kolor zmienia się od jednej krawędzi do drugiej; ta sama gwiazda trafia w każdej ekspozycji na inny kolor',
     exposure: 'ekspozycja',
@@ -70,51 +70,10 @@ export default {
       <li>Nic tutaj nie jest twierdzeniem o odkryciu. Coś, co wygląda na nowe, to powód, by sprawdzić to w innych narzędziach, do których prowadzą odnośniki przy każdym obiekcie.</li>
     </ul>`,
 
-    hunt: () => `
-    <p class="eyebrow">Polowanie na planetoidy</p>
-    <h1>Znajdź planetoidę na zdjęciach SPHEREx</h1>
-    <p class="lead">Planetoidy, komety i planety karłowate bez przerwy przechodzą przez zdjęcia SPHEREx: punkty, które przez kilka minut stoją w jednym miejscu, a następnego dnia już ich tam nie ma. Oto jak znaleźć jedną z nich, co się wtedy dostaje i gdzie zgłasza się znalezisko.</p>
-    <p class="docgo"><a class="cta" href="./?hunt" data-do="hunt">Zacznij polowanie</a></p>
-    <h2>Trzy sposoby, by ją znaleźć</h2>
-    <ul>
-      <li><b>Niech narzędzie wybierze pole.</b> „Znajdź planetoidę” losuje jedną z pierwszych trzech tysięcy ponumerowanych planetoid i otwiera fragment nieba, przez który przeszła, gdy patrzył tam SPHEREx. Wyszukiwanie nie wie ani która to planetoida, ani gdzie była. Odczytuje wszystkie ekspozycje tego fragmentu, około trzystu, i podaje, co przez niego przeszło. Trwa to od dwóch do czterech minut.</li>
-      <li><b>Zapytaj o nią po nazwie.</b> Wpisz nazwę albo numer w pole wyszukiwania: Ceres, 433 Eros, Pluton, Uran, 2P/Encke. Narzędzie sprawdza orbitę, znajduje dni, w których SPHEREx miał to ciało w polu widzenia, i otwiera ten fragment nieba z pierścieniem już na nim.</li>
-      <li><b>Zajrzyj gdziekolwiek.</b> Którekolwiek miejsce otworzysz, jego ekspozycje są przeszukiwane pod kątem przechodzących ciał, a to, co znaleziono, jest wymienione pod obrazami. Większość ciał wędruje w pobliżu ekliptyki, czyli pasa nieba, po którym poruszają się planety.</li>
-    </ul>
-    <h2>Jak odróżnić ciało od wady obrazu</h2>
-    <p>SPHEREx zatrzymuje się, wykonuje do czterech ekspozycji w odstępach dwóch minut, a dwa z jego sześciu detektorów zawsze patrzą w tej samej chwili na ten sam fragment nieba. Ciało jest więc na kilku niezależnych obrazach w jednym miejscu, a gdy teleskop wraca po kilku godzinach, już go tam nie ma. Gwiazda jest tam za każdym razem. Ślad promienia kosmicznego jest tylko na jednym obrazie.</p>
-    <p>Wyszukiwanie wypróbowano na polach, dla których odpowiedź jest znana. W ośmiu polach wzdłuż ekliptyki zgłosiło dwadzieścia ciał i każde z nich było skatalogowanym ciałem we właściwym miejscu. W ośmiu innych polach, z dala od ekliptyki albo wokół gwiazd, nie zgłosiło żadnego. Sięga mniej więcej 18. wielkości gwiazdowej.</p>
-    <h2>Co dostajesz</h2>
-    <ul>
-      <li><b>Nazwę.</b> Każde znalezione ciało jest sprawdzane w SkyBoT, serwisie Obserwatorium Paryskiego, który wie, gdzie w tamtej chwili było każde skatalogowane ciało.</li>
-      <li><b>Jego ruch.</b> Naciśnij ciało, aby je śledzić: jeden obraz na każde ujęcie teleskopu, pierścień przesuwający się razem z nim oraz to, jak daleko i jak szybko się przemieściło.</li>
-      <li><b>Jego widmo.</b> Każda ekspozycja uchwyciła je w innej barwie podczerwieni, od 0,75 do 5 mikrometrów. Naziemne przeglądy barw planetoid kończą się w pobliżu 2,5 mikrometra; SPHEREx sięga dalej, tam gdzie swój ślad zostawiają uwodnione minerały i lody. Widmo Plutona pokazuje lód metanowy.</li>
-      <li><b>Pliki do zachowania.</b> Jego jasność na każdej długości fali w postaci tabeli (CSV) oraz zmierzone pozycje w formacie Minor Planet Center (ADES), razem z położeniem satelity przy każdej ekspozycji.</li>
-    </ul>
-    <h2>Czy jest nowe?</h2>
-    <p>Prawie na pewno nie i lepiej wiedzieć to przed polowaniem niż po nim. Pojedyncza ekspozycja SPHEREx sięga planetoid o wielkości gwiazdowej około 18. Przeglądy, które co noc szukają nowych planetoid, skatalogowały pas główny aż do ciał wielokrotnie słabszych, więc te, które widzi SPHEREx, znaleziono dawno temu. W naszych testach każde ciało zgłoszone przez wyszukiwanie było już znane.</p>
-    <p>Punkt, którego SkyBoT nie potrafi nazwać, to najczęściej wada obrazu. Zanim w niego uwierzysz:</p>
-    <ol>
-      <li><b>Śledź go.</b> Prawdziwe ciało jest znajdowane w trzech ujęciach lub więcej, na linii prostej, w stałym tempie.</li>
-      <li><b>Obejrzyj go.</b> W trybie „Ekspozycje” powinien wyglądać jak gwiazdy wokół i być na każdym obrazie z jednego ujęcia.</li>
-      <li><b>Zapytaj Minor Planet Center.</b> Ramka bezimiennego punktu zawiera odnośnik do narzędzia MPChecker tego centrum, z wypełnionym miejscem i chwilą. Wymienia ono każde znane ciało w pobliżu, także te znalezione w zeszłym tygodniu.</li>
-    </ol>
-    <h2>Gdzie zgłasza się znalezisko</h2>
-    <p>Nowe planetoidy i komety zgłasza się do Centrum Małych Planet (Minor Planet Center, MPC). Przyjmuje ono pozycje mierzone przez obserwatoria na całym świecie i wyznacza orbity, pod auspicjami Międzynarodowej Unii Astronomicznej. Czego potrzeba:</p>
-    <ul>
-      <li><b>Pozycji w jego formacie.</b> Co najmniej dwóch pozycji ciała z jednej nocy, w formacie o nazwie ADES. „Pozycje (ADES)” zapisuje taki plik: czasy, pozycje, ich dokładność oraz, dla każdej ekspozycji, położenie SPHEREx, bo teleskop na orbicie widzi bliskie ciało pod nieco innym kątem niż środek Ziemi. Na liście MPC SPHEREx jest obserwatorium numer 288.</li>
-      <li><b>Najpierw kontaktu z MPC.</b> Zdjęcia SPHEREx to dane archiwalne z cudzego teleskopu. W przypadku takich danych MPC prosi o kontakt przez swój dział pomocy, zanim cokolwiek zostanie wysłane. Plik jest tym, co należy załączyć.</li>
-      <li><b>Cierpliwości.</b> Ciało widziane tylko jednej nocy czeka w pliku niepotwierdzonych śladów, dopóki nie zostaną z nim powiązane inne obserwacje. Gdy znana jest orbita, dostaje oznaczenie tymczasowe. Numer otrzymuje, gdy orbita jest pewna, w przypadku planetoidy pasa głównego po około czterech powrotach. Wtedy rozstrzyga się, komu przypada odkrycie, i dopiero wtedy odkrywca może zaproponować nazwę, o której decyduje grupa robocza Międzynarodowej Unii Astronomicznej.</li>
-    </ul>
-    <p>Jeśli zależy ci na odkryciu nowej planetoidy: International Astronomical Search Collaboration (IASC), program NASA, daje ochotnikom do przejrzenia świeże zdjęcia z teleskopu Pan-STARRS i zgłasza ich znaleziska do MPC.</p>
-    <h2>Co wnosi SPHEREx</h2>
-    <p>Nowa na tych zdjęciach jest nie planetoida, lecz jej światło. SPHEREx ma zarejestrować ponad sto tysięcy planetoid i komet w 102 barwach podczerwieni, a współpracujący z misją zespół przygotowuje katalog ich widm. Dzięki temu narzędziu możesz obejrzeć każdą z nich już dziś, ujęcie po ujęciu.</p>
-    <details class="from"><summary>Źródła</summary><p class="fine"><a href="https://www.minorplanetcenter.net/about" target="_blank" rel="noopener">Minor Planet Center</a> · <a href="https://docs.minorplanetcenter.net/mpc-ops-docs/astrometry/" target="_blank" rel="noopener">MPC: przewodnik po zgłaszaniu pozycji</a> · <a href="https://docs.minorplanetcenter.net/mpc-ops-docs/data-and-services/sarc/" target="_blank" rel="noopener">MPC: obserwacje archiwalne</a> · <a href="https://docs.minorplanetcenter.net/mpc-ops-docs/astrometry/discoveries-and-credit/" target="_blank" rel="noopener">MPC: odkrycia, autorstwo i nazwy</a> · <a href="https://minorplanetcenter.net/cgi-bin/checkmp.cgi" target="_blank" rel="noopener">MPChecker</a> · <a href="https://ssp.imcce.fr/webservices/skybot/" target="_blank" rel="noopener">SkyBoT</a>, <a href="https://ssp.imcce.fr/webservices/miriade/" target="_blank" rel="noopener">Miriade</a> (IMCCE, Obserwatorium Paryskie) · <a href="https://irsa.ipac.caltech.edu/data/SPHEREx/docs/SPHEREx_Expsupp_QR.pdf" target="_blank" rel="noopener">SPHEREx Explanatory Supplement</a> · <a href="https://meetingorganizer.copernicus.org/EPSC2026/EPSC2026-797.html" target="_blank" rel="noopener">Mahlke i in. 2026</a> · <a href="https://arxiv.org/abs/2010.07822" target="_blank" rel="noopener">Hendler &amp; Malhotra 2020</a> · <a href="https://science.nasa.gov/get-involved/citizen-science/new-way-you-can-discover-asteroids/" target="_blank" rel="noopener">NASA: IASC</a></p></details>`,
-
     about: () => `
     <p class="eyebrow">O projekcie</p>
     <h1>Zrobione po to, by mogło patrzeć więcej osób</h1>
-    <p class="lead">ChronosphereX tworzy i rozwija zespół ${TEAM.name}. Nasza animacja centrum Galaktyki, przygotowana z danych SPHEREx, ukazała się 25 listopada 2026 roku jako <a href="https://science.nasa.gov/image-article/apod-2026-november-25-spherex-seeing-through-dust/" target="_blank" rel="noopener">Astronomy Picture of the Day</a> (APOD) NASA. Na stronie możesz obejrzeć dowolny punkt nieba w 102 barwach SPHEREx i na zdjęciach z 27 lat, zapolować na planetoidy albo zagrać w „Znajdź punkt, który się przesunął”.</p>
+    <p class="lead">ChronosphereX tworzy i rozwija zespół ${TEAM.name}. Nasza animacja centrum Galaktyki, przygotowana z danych SPHEREx, ukazała się 25 listopada 2026 roku jako <a href="https://science.nasa.gov/image-article/apod-2026-november-25-spherex-seeing-through-dust/" target="_blank" rel="noopener">Astronomy Picture of the Day</a> (APOD) NASA. Na stronie możesz obejrzeć dowolny punkt nieba w 102 barwach SPHEREx i na zdjęciach z 27 lat albo zagrać w „Znajdź punkt, który się przesunął”.</p>
     ${team('Zespół')}
     <h2>Dlaczego to zbudowaliśmy</h2>
     <p>Plutona odnalazł w 1930 roku człowiek porównujący dwie fotografie. Ludzie wciąż znajdują w ten sposób nowe światy. Wolontariusze wypatrzyli większość z ponad 5000 komet odkrytych na zdjęciach z sondy SOHO oraz około 3000 kandydatów na brązowe karły na zdjęciach z teleskopu WISE należącego do NASA. SPHEREx fotografuje teraz setki milionów obiektów, raz za razem: więcej, niż jakakolwiek grupa zawodowców zdoła przejrzeć.</p>
@@ -134,6 +93,7 @@ export default {
       <li><b>Centrum naszej galaktyki i serce Mgławicy Oriona z bliska oraz miejsca, które obserwował Roman:</b> Kosmiczny Teleskop Nancy Grace Roman (NASA, STScI), publiczne obserwacje z października 2026; puste środki bardzo jasnych gwiazd wypełniono. <span lang="en">This work is based in part on observations made with the NASA Nancy Grace Roman Space Telescope. Roman is supported by NASA’s Science Mission Directorate. The data were obtained from the Mikulski Archive for Space Telescopes at the Space Telescope Science Institute, which is operated by the Association of Universities for Research in Astronomy, Inc., under NASA contract NAS5-26555 for Roman. These observations are associated with programs 1054, 1055, 1059, 1083 and 1089.</span> <b>Pary zdjęć słynnych obiektów:</b> z przodu mapa SPHEREx z tej strony przy 1,35 µm, za nią ekspozycje Romana; poświatę nieba odjęto, jasność i kolory ustawiliśmy sami, wadliwe piksele i puste środki jasnych gwiazd wypełniono od ich krawędzi, niczego więcej nie dodano. Zarysy na mapie pochodzą z listy obserwacji tego samego archiwum i są odnawiane co tydzień.</li>
       <li><b>Katalogi:</b> Gaia DR3, DR4 (ESA/Gaia/DPAC; DR4: CC BY-NC 3.0 IGO), CatWISE2020, SIMBAD (CDS, Strasburg).</li>
       <li><b>Komponent atlasu nieba:</b> Aladin Lite (CDS).</li>
+      <li><b>Niebo po uniesieniu telefonu:</b> odległości gwiazd z satelity Hipparcos (ESA; van Leeuwen 2007), linie gwiazdozbiorów z d3-celestial (Olaf Frohn), zdjęcia Księżyca, Słońca i planet z NASA, orbita stacji kosmicznej z CelesTrak. Obrazy gwiazdozbiorów powstały dla tej strony z pomocą sztucznej inteligencji (Nano Banana firmy Google), według naszych własnych opisów.</li>
       <li><b>Karty encyklopedyczne:</b> Wikipedia, pokazywane z odnośnikiem do artykułu.</li>
     </ul>
     <h2>Kod</h2>

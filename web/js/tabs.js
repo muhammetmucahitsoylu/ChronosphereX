@@ -2,7 +2,8 @@
 // Everywhere: night mode, the page in red light, kept on this device. Inside the Android app, and nowhere else: the
 // app's window lets the page have the whole glass and tells it how much of each edge is taken (the camera's notch, the
 // bar of the phone's own buttons), and a phone held upright gets the app's bar of places along the bottom: the sky,
-// tonight's sky, the phone held up to it, the star of a year, today's puzzle.
+// tonight's sky, the phone held up to it, the sky of a date of one's own, today's puzzle. (The star of a year had that
+// fourth place until 24 Dec 2026; it is a part of "The sky that night" and a line of the menu on the site.)
 (function () {
   var A = window.ChronoApp, h = document.documentElement;
   // Night mode: red light leaves eyes used to the dark as they are (white light undoes twenty minutes of getting used
@@ -31,12 +32,12 @@
   try { if (A.insets) window.__chronoInsets.apply(null, String(A.insets()).split(',').map(Number)); } catch (e) { /* an older app: it keeps the page clear of the edges itself */ }
 
   var q = new URLSearchParams(location.search), path = location.pathname;
-  var page = /\/star\.html$/.test(path) ? 'star' : /\/(play|fingerprint|games)\.html$/.test(path) ? 'daily' : /\/(tonight|that-night)\.html$/.test(path) ? 'tonight' : /\/studio\.html$/.test(path) ? 'studio' : 'sky';          // the picture studio is none of the bar's places: from it every place is a link
+  var page = /\/(that-night|star)\.html$/.test(path) ? 'thatnight' : /\/(play|fingerprint|games)\.html$/.test(path) ? 'daily' : /\/tonight\.html$/.test(path) ? 'tonight' : /\/studio\.html$/.test(path) ? 'studio' : 'sky';          // the picture studio is none of the bar's places: from it every place is a link
   var lang = q.get('lang');
   try { lang = lang || localStorage.getItem('chrono-lang'); } catch (e) { /* private mode */ }
-  var WORDS = {          // the sky, tonight, the phone held up, the star of a year, today's puzzle (the game's objects are brown dwarfs: never "star")
-    en: ['Sky', 'Tonight', 'Point', 'Your year', 'Puzzle'], tr: ['Gökyüzü', 'Bu gece', 'Göğe tut', 'Yılın yıldızı', 'Bulmaca'], de: ['Himmel', 'Heute Nacht', 'Ausrichten', 'Dein Jahr', 'Rätsel'],
-    fr: ['Ciel', 'Cette nuit', 'Viser', 'Votre année', 'Défi'], pl: ['Niebo', 'Dziś w nocy', 'Wskaż', 'Twój rok', 'Zagadka'], es: ['Cielo', 'Esta noche', 'Apuntar', 'Tu año', 'Reto'],
+  var WORDS = {          // the sky, tonight, the phone held up, the sky of a date, today's puzzle (the game's objects are brown dwarfs: never "star")
+    en: ['Map', 'Tonight', 'Point', 'That night', 'Puzzle'], tr: ['Harita', 'Bu gece', 'Göğe tut', 'O gece', 'Bulmaca'], de: ['Karte', 'Heute Nacht', 'Ausrichten', 'Jene Nacht', 'Rätsel'],
+    fr: ['Carte', 'Cette nuit', 'Viser', 'Autre nuit', 'Défi'], pl: ['Mapa', 'Dziś w nocy', 'Wskaż', 'Tamta noc', 'Zagadka'], es: ['Mapa', 'Esta noche', 'Apuntar', 'Otra noche', 'Reto'],
   };
   if (!WORDS[lang]) lang = ((navigator.languages || [navigator.language || 'en']).map(function (l) { return l.slice(0, 2).toLowerCase(); }).filter(function (l) { return WORDS[l]; })[0] || '');
   var W = WORDS[lang] || WORDS.en, to = lang ? 'lang=' + lang : '';
@@ -46,14 +47,14 @@
     sky: '<path d="M12 3.2l1.9 5.4 5.4 1.9-5.4 1.9L12 17.8l-1.9-5.4-5.4-1.9 5.4-1.9z"/><path d="M18.6 16.4v3.2M17 18h3.2"/>',
     tonight: '<path d="M18.6 14.9A7.6 7.6 0 0 1 9.1 5.4a7.6 7.6 0 1 0 9.5 9.5z"/><path d="M17.4 3v3.4M15.7 4.7h3.4"/>',
     point: '<circle cx="12" cy="12" r="8.6"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/>',
-    star: '<rect x="4" y="5.2" width="16" height="14.6" rx="2.4"/><path d="M8 3.2v3.6M16 3.2v3.6M4 9.8h16"/><path d="M12 12.2l.8 1.7 1.9.2-1.4 1.3.4 1.9-1.7-1-1.7 1 .4-1.9-1.4-1.3 1.9-.2z"/>',
+    thatnight: '<rect x="4" y="5.2" width="16" height="14.6" rx="2.4"/><path d="M8 3.2v3.6M16 3.2v3.6M4 9.8h16"/><path d="M12 12.2l.8 1.7 1.9.2-1.4 1.3.4 1.9-1.7-1-1.7 1 .4-1.9-1.4-1.3 1.9-.2z"/>',
     daily: '<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
   };
   var PLACES = [
     ['sky', W[0], './' + (to ? '?' + to : '')],
     ['tonight', W[1], 'tonight.html' + (to ? '?' + to : '')],
     ['point', W[2], './?point=1' + (to ? '&' + to : '')],
-    ['star', W[3], 'star.html' + (to ? '?' + to : '')],
+    ['thatnight', W[3], 'that-night.html' + (to ? '?' + to : '')],
     ['daily', W[4], 'games.html' + (to ? '?' + to : '')],          // the games, on one page (28 Nov 2026); the app's reminder still opens today's puzzle itself
   ].filter(function (p) { return p[0] !== 'point' || canPoint; });
 
@@ -75,9 +76,9 @@
       // the map's page: what the bar of places offers is not offered again, and the round button that points the map
       // where the phone looks gives its corner to the next
       'html.in-app #pointbtn2,html.in-app #starlink,html.in-app .pointbtn{display:none!important}' +
-      // and the menu does not say again what the bar says: tonight's sky and the star of a year (the game's ten levels stay: the bar has today's board only)
-      ON + ' .navlinks a.navstar,' + ON + ' .navlinks a.navtonight{display:none}' +
-      'html.in-app body.canpoint:not(.touring) .app[data-panel=closed] .zoom{top:104px}html.in-app body.pointing .nightbtn{top:104px}html.in-app body.pointing .seebtn{top:152px}html.in-app body.canpoint.pointing:not(.touring) .app[data-panel=closed] .zoom{top:200px}' +
+      // and the menu does not say again what the bar says: tonight's sky, the sky of a date (the star of a year is a part of that page) and the games
+      ON + ' #navgroup{display:none!important}' +
+      'html.in-app body.canpoint:not(.touring) .app[data-panel=closed] .zoom{top:104px}html.in-app body.pointing .nightbtn{top:56px}html.in-app body.pointing .seebtn{top:104px}html.in-app body.pointing .hourbtn{top:152px}' +
       'html.in-app .wrap{padding-top:calc(18px + var(--sat,0px))}' +
     '}' +
     // from one place to the next the new page fades in over the old one and the bar stays where it is (an engine
