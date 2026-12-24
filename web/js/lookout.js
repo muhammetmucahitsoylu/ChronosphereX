@@ -48,8 +48,10 @@ export function make(here, screenOf, lang, sides) {
   Sky.speak(lang, { names: {}, dirs: '' });
   if (!Sky.stars) Sky.load(() => {}, { way: false });
   plate('');          // the list of the constellations' pictures, so that the first one comes at once
-  let M = null, madeAt = -1e9, iss = null, path = [], pathAt = 0, words = []; const faded = new Map(), risen = {};          // words: the constellations' names as they stand now; risen: how far each figure has lit up
-  const ready = Station.orbit().then(o => { if (o) iss = Station.over(o, here.lat, here.lon); }).catch(() => null);
+  let M = null, madeAt = -1e9, words = []; const faded = new Map(), risen = {};          // words: the constellations' names as they stand now; risen: how far each figure has lit up
+  const craft = {};          // the stations and the telescope whose orbits have come: { look, path, at } by their names in Station.CRAFT
+  const come = id => Station.orbit(id).then(o => { if (o) craft[id] = { look: Station.over(o, here.lat, here.lon), path: [], at: 0 }; }).catch(() => null);
+  const ready = come('iss').then(() => { for (const id of Object.keys(Station.CRAFT)) if (id !== 'iss') come(id); });          // the Station first
   /** A direction { alt, az } over this place, as a direction in the frame of 2000 with its right ascension and declination. */
   const place = (alt, az) => { const v = back(M, up(alt, az)); return { v, ra: (Math.atan2(v[1], v[0]) / RAD + 360) % 360, dec: Math.asin(cut(v[2])) / RAD }; };
   const turnTo = ms => { if (Math.abs(ms - madeAt) > 1000) { M = Sky.frame(ms, here.lat, here.lon); madeAt = ms; } };
@@ -58,8 +60,10 @@ export function make(here, screenOf, lang, sides) {
     ready,          // once the Station's orbit has come, or cannot be had
     /** The direction straight up, in the frame of 2000. */
     zenith(ms) { turnTo(ms); return back(M, [0, 0, 1]); },
-    /** The Station now: { alt, far (km), seen (by the eye), v, ra, dec }, or null before its orbit has come. */
-    station(ms) { if (!iss) return null; turnTo(ms); const l = iss(ms); return { alt: l.alt, far: l.far, seen: l.alt > 5 && iss.lit(ms), ...place(l.alt, l.az) }; },
+    /** One of the stations, or the telescope, now: { alt, far (km), seen (by the eye), v, ra, dec }, or null before its orbit has come. */
+    station(ms, id = 'iss') { const c = craft[id]; if (!c) return null; turnTo(ms); const l = c.look(ms); return { alt: l.alt, far: l.far, seen: l.alt > 5 && c.look.lit(ms), ...place(l.alt, l.az) }; },
+    /** Whether the camera's picture lies behind: then the ground is the real one. */
+    bare: false,
     /** Put the Sun, the Moon and the planets among `all` where they stand at a moment. */
     move(all, ms) { for (const b of wanderers(ms, here.lat, here.lon)) { const o = all.find(t => t.id === b.id); if (o) Object.assign(o, b, { v: Sky.vec(b.ra, b.dec) }); } },
     /** When one of them next crosses the horizon after a moment: { t, up } (up: it rises), or null where it does not within a day. */
@@ -155,13 +159,12 @@ export function make(here, screenOf, lang, sides) {
         }
       }
 
-      // ---- the Space Station: its way from two minutes ago to eight minutes ahead, and the Station itself
-      const at = iss?.(ms);
-      if (at && at.alt > -25) {
-        if (Math.abs(ms - pathAt) > 15000) { pathAt = ms; path = []; for (let t = ms - 120000; t <= ms + 480000; t += 10000) { const q = iss(t); if (q.alt > -1) path.push({ t, v: back(M, up(q.alt, q.az)) }); } }
-        for (const o of path) { if (front(o.v) < 0.02) continue; const p = put(o.v); if (!inside(p, 4)) continue; g.fillStyle = o.t < ms ? 'rgba(127,224,208,.35)' : 'rgba(127,224,208,.8)'; g.beginPath(); g.arc(p[0], p[1], 1.4, 0, 2 * Math.PI); g.fill(); }
-        const v = place(at.alt, at.az).v;
-        if (front(v) > 0.02) { const p = put(v); if (inside(p, 30)) station(g, p); }
+      // ---- the Space Station, the Chinese station and Hubble: the way of each from two minutes ago to eight minutes ahead, and itself
+      for (const [id, c] of Object.entries(craft)) {
+        const at = c.look(ms); if (at.alt < -25) continue;
+        if (Math.abs(ms - c.at) > 15000) { c.at = ms; c.path = []; for (let t = ms - 120000; t <= ms + 480000; t += 10000) { const q = c.look(t); if (q.alt > -1) c.path.push({ t, v: back(M, up(q.alt, q.az)) }); } }
+        for (const o of c.path) { if (front(o.v) < 0.02) continue; const p = put(o.v); if (!inside(p, 4)) continue; g.fillStyle = o.t < ms ? 'rgba(127,224,208,.35)' : 'rgba(127,224,208,.8)'; g.beginPath(); g.arc(p[0], p[1], 1.4, 0, 2 * Math.PI); g.fill(); }
+        const v = place(at.alt, at.az).v; if (front(v) > 0.02) { const p = put(v); if (inside(p, 30)) (id === 'hst' ? telescope : station)(g, p); }
       }
 
       // ---- the ground: what lies under the horizon, darker, and everything there seen through it
@@ -174,7 +177,7 @@ export function make(here, screenOf, lang, sides) {
         const tilt = [0, 1, 2].map(i => zen[i] * Math.cos(dip) - ahead[i] * Math.sin(dip)), rim = [], a0 = Math.atan2(...((v => [v.reduce((x, q, i) => x + q * tilt[i], 0), v.reduce((x, q, i) => x + q * right[i], 0)])(along(wide))));
         for (let i = 0; i <= 40; i++) { const a = a0 + (-Math.PI - 2 * a0) * i / 40, r = Math.sin(89 * RAD); rim.push(put([0, 1, 2].map(j => edge * c[j] + r * (Math.cos(a) * right[j] + Math.sin(a) * tilt[j])))); }
         g.beginPath(); line.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); for (const p of rim) g.lineTo(p[0], p[1]); g.closePath();
-        g.fillStyle = 'rgba(17,15,15,.76)'; g.fill();
+        if (!this.bare) { g.fillStyle = 'rgba(17,15,15,.76)'; g.fill(); }
         const run = () => { g.beginPath(); line.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.stroke(); };
         g.strokeStyle = 'rgba(255,176,120,.016)'; for (let w = 3; w < 44; w += 2.5) { g.lineWidth = w; run(); }          // a soft light along it
         g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,196,150,.8)'; run();
@@ -186,7 +189,7 @@ export function make(here, screenOf, lang, sides) {
           if (main) { g.font = `600 ${i % 6 ? 12.5 : 14.5}px ${Sky.css('--sans')}`; g.fillStyle = i % 6 ? '#d9c3b4' : '#ffe3d0'; const w = g.measureText(sides[i / 3]).width / 2 + 10, x = Math.min(Math.max(p[0], w), W - w); if (Math.abs(x - p[0]) < w + 14) g.fillText(sides[i / 3], (x - p[0]) / Math.max(0.5, Math.cos(t)), 19); }          // whole on the screen as long as its mark is near
           g.restore();
         }
-      } else if (sky.alt < 0) { g.fillStyle = 'rgba(17,15,15,.76)'; g.fillRect(0, 0, W, H); }
+      } else if (sky.alt < 0 && !this.bare) { g.fillStyle = 'rgba(17,15,15,.76)'; g.fillRect(0, 0, W, H); }
       if (logo) g.clearRect(...logo);
     },
   };
@@ -198,4 +201,10 @@ function station(g, [a, b]) {
   g.save(); g.translate(a, b); g.rotate(-0.5); g.fillStyle = '#eafffb'; g.fillRect(-9, -0.8, 18, 1.6); g.fillRect(-1.8, -3, 3.6, 6); g.fillStyle = '#7fe0d0';
   for (const x of [-9, -5.6, 3.6, 7]) { g.fillRect(x, -6.4, 2, 5); g.fillRect(x, 1.4, 2, 5); }
   g.restore();
+}
+
+/** Hubble's mark: a tube with a wing on either side. */
+function telescope(g, [a, b]) {
+  Sky.halo(g, [a, b], 18, 'rgb(127,224,208)', 0.45);
+  g.save(); g.translate(a, b); g.rotate(-0.6); g.fillStyle = '#eafffb'; g.fillRect(-7, -2.2, 14, 4.4); g.fillStyle = '#7fe0d0'; g.fillRect(-3, -7.4, 6, 4); g.fillRect(-3, 3.4, 6, 4); g.restore();
 }

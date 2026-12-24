@@ -1438,6 +1438,13 @@ body.pointing .nightbtn { display: flex; }
 body.pointing .seebtn { display: flex; }
 .hourbtn { display: none; top: 156px; right: 12px; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line-2); background: color-mix(in srgb, var(--bg, #0a0d13) 80%, transparent); color: var(--ink); }
 body.pointing .hourbtn { display: flex; }
+body.pointing .cambtn[hidden] { display: none; }
+.cambtn { top: 204px; }
+.camview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+.camview[hidden] { display: none; }
+body.camera #map { opacity: 0; }          /* the map still turns with the phone, unseen: the names and the figures are placed by it */
+body.camera .seebtn { display: none; }
+body.camera .skyname { text-shadow: 0 0 3px #000, 0 0 6px #000, 0 0 2px #000, 0 1px 1px #000; }
 .hourbtn[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--bg, #0a0d13); }
 .hourbtn.away { background: var(--ember); border-color: var(--ember); color: var(--ember-ink); }          /* the sky shown is not that of now */
 .hourbar { flex: 0 0 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 4px 6px 4px 0; border-bottom: 1px solid var(--line-2); }          /* the hour shown; the slider; under it what its left end, middle and right end stand for */
@@ -1459,6 +1466,7 @@ body.pointing .hourbtn { display: flex; }
   .nightbtn { top: 104px; right: 10px; width: 40px; height: 40px; }
   .seebtn { top: 152px; right: 10px; width: 40px; height: 40px; }
   .hourbtn { top: 200px; right: 10px; width: 40px; height: 40px; }
+  .cambtn { top: 248px; }
   .navlinks .navnight { display: block; width: 100%; text-align: left; padding: 11px 12px; font: inherit; font-size: 15px; color: var(--ink); min-height: 44px; background: none; border: 0; border-radius: 8px; cursor: pointer; }
   .navlinks .navnight[aria-pressed=true]::after { content: ' ●'; color: #e0352b; }
 }
@@ -1467,6 +1475,7 @@ body.pointing .hourbtn { display: flex; }
   .nightbtn { top: 56px; right: 10px; }
   .seebtn { top: 104px; right: 10px; }
   .hourbtn { top: 152px; right: 10px; }
+  .cambtn { top: 200px; }
   .hourbar { grid-template-columns: auto 1fr auto; gap: 0 14px; }          /* low: all in one line, now on the left */
   #hourback { order: 1; } #hour { order: 2; grid-column: auto; } #hourat { order: 3; grid-column: auto; }
   #hourmid, #hourend { display: none; }

@@ -16,6 +16,7 @@ import * as Point from './point.js';
 import * as Names from './names.js';
 import * as Lookout from './lookout.js';
 import * as Depth from './depth.js';
+import * as Camera from './camera.js';
 import * as Topics from './topics.js';
 import { declination } from './magnet.js';
 
@@ -4793,8 +4794,8 @@ async function pointStart() {
   note(pointSaid = T('point.on'), 8000);
   const dirs = T('point.sides').split(','), layer = $('skynames'), ring = $('aimring');
   const when = new Date(), east = declination(here.lat, here.lon, when.getFullYear() + when.getMonth() / 12);          // the compass needle's error here
-  const outlook = Lookout.make(here, Sky.screenOf, Lang.lang, dirs), iss = { id: 'iss', name: T('sky.iss'), kind: 'body', rank: -4, also: 'ISS', ra: 0, dec: 0, v: null, far: 0, seen: false };
-  const list = () => [...Names.things(clock(), here.lat, here.lon, S.targets.filter(t => !t.follow), id => T(`sky.${id}`), Lang.lang), ...(iss.v ? [iss] : [])];
+  const outlook = Lookout.make(here, Sky.screenOf, Lang.lang, dirs), crafts = [['iss', 'ISS', -4], ['css', 'Tiangong', 0], ['hst', 'HST', 0]].map(([id, also, rank]) => ({ id, name: T(`sky.${id}`), kind: 'body', craft: true, rank, also, ra: 0, dec: 0, v: null, far: 0, seen: false }));
+  const list = () => [...Names.things(clock(), here.lat, here.lon, S.targets.filter(t => !t.follow), id => T(`sky.${id}`), Lang.lang), ...crafts.filter(c => c.v)];
   // the hour the sky is shown for: now, or up to a day on, as the clock's button sets it
   let shift = 0, sunSaid = false; const clock = () => Date.now() + shift;
   let all = list(), listedAt = performance.now();
@@ -4807,8 +4808,8 @@ async function pointStart() {
     const Wd = layer.clientWidth, Hd = layer.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1), ms = clock();
     if (sketch.width !== Math.round(Wd * dpr) || sketch.height !== Math.round(Hd * dpr)) { sketch.width = Math.round(Wd * dpr); sketch.height = Math.round(Hd * dpr); }
     const g = sketch.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const now = outlook.station(ms); if (now) { Object.assign(iss, now); if (!all.includes(iss)) all.push(iss); }
-    outlook.draw(g, Wd, Hd, sky, ms, Sky.fov(), all.filter(t => t.kind === 'body' && t !== iss), [...clear, ...shown.filter(o => o.box).map(o => o.box)], logo, conOn);
+    for (const c of crafts) { const now = outlook.station(ms, c.id); if (now) { Object.assign(c, now); if (!all.includes(c)) all.push(c); } }
+    outlook.draw(g, Wd, Hd, sky, ms, Sky.fov(), all.filter(t => t.kind === 'body' && !t.craft), [...clear, ...shown.filter(o => o.box).map(o => o.box)], logo, conOn);
   };
   // the names: a few buttons made once and handed from one owner to the next
   const pool = Array.from({ length: NAMES_SHOWN }, () => { const el = document.createElement('button'); el.type = 'button'; el.className = 'skyname'; el.hidden = true; layer.appendChild(el); return el; });
@@ -4832,7 +4833,7 @@ async function pointStart() {
   pointFind = async text => {
     const want = plainN(text);
     if (!want) return;
-    if (!iss.v && [plainN(iss.name), 'iss'].includes(want)) { await outlook.ready; if (!pointOn()) return; const now = outlook.station(clock()); if (now) { Object.assign(iss, now); all.push(iss); } }          // asked for before its orbit has come
+    { const c = crafts.find(o => !o.v && [plainN(o.name), plainN(o.also)].includes(want)); if (c) { await outlook.ready; for (let i = 0; i < 20 && !outlook.station(clock(), c.id) && c.id !== 'iss'; i++) await nap(150); if (!pointOn()) return; const now = outlook.station(clock(), c.id); if (now) { Object.assign(c, now); if (!all.includes(c)) all.push(c); } } }          // asked for before its orbit has come
     const con = Names.findConstellation(text, Lang.lang);
     let thing = all.find(t => plainN(t.name) === want) || all.find(t => t.also && plainN(t.also) === want) || all.find(t => t.query && plainN(t.query) === want)
       || (con && { name: con.name, ra: con.ra, dec: con.dec, kind: 'con', rank: -9, key: con.latin, v: vecOf(con.ra, con.dec) })
@@ -4859,7 +4860,7 @@ async function pointStart() {
   if (findLater) { const w = findLater; findLater = ''; pointFind(w); }
   else if (!findHinted) { findHinted = true; setTimeout(() => { if (pointOn() && !found && $('mapnote').textContent === T('point.on')) note(pointSaid = T('find.hint'), 9000); }, 8500); }          // takes the place of the first words only, never of what a press just said
   const caps1 = t => t.charAt(0).toLocaleUpperCase(Lang.lang) + t.slice(1);
-  const issSay = () => T(iss.seen && !shift ? 'sky.issseen' : 'sky.issfar', { far: (Math.round(iss.far / 10) * 10).toLocaleString(Lang.locale) });
+  const issSay = c => T(c.seen && !shift && c.id !== 'hst' ? 'sky.issseen' : 'sky.issfar', { far: (Math.round(c.far / 10) * 10).toLocaleString(Lang.locale) });
   // what is worth knowing of the Sun, the Moon or a planet: when it next rises or sets, and how far it is
   const hm = new Intl.DateTimeFormat(Lang.locale, { hour: 'numeric', minute: '2-digit' }), known = {};
   const facts = b => {
@@ -4887,11 +4888,20 @@ $('hourat').textContent = hour.ariaValueText = hourSay(m ? to : Date.now());
   const hourOpen = on => { $('hourbar').hidden = !on; $('hourbtn').setAttribute('aria-pressed', String(on)); if (on) { note(''); hour.style.setProperty('--light', outlook.light(Date.now())); $('hourmid').textContent = hourSay(Date.now() + 43200000); $('hourend').textContent = hourSay(Date.now() + 86400000); } else { hour.value = 0; hourSet(); } };
   $('hourbtn').onclick = () => hourOpen($('hourbar').hidden); hour.oninput = hourSet; $('hourback').onclick = () => { hour.value = 0; hourSet(); };
   hourOpen(false);
+  // the camera's picture behind the sky; the map turns on unseen, as wide as the picture
+  let camShut = null; const camera = async on => {
+    if (!on) { if (camShut && pointOn()) Sky.zoomBy(60 / Sky.fov()); camShut?.(); camShut = null; $('camview').hidden = true; outlook.bare = false; document.body.classList.remove('camera'); $('cambtn').setAttribute('aria-pressed', 'false'); return; }
+    let shut; try { shut = await Camera.open($('camview')); } catch { note(pointSaid = T('point.camno'), 6000); return; }
+    if (!pointOn()) return shut();
+    camShut = shut; $('camview').hidden = false; outlook.bare = true; document.body.classList.add('camera'); $('cambtn').setAttribute('aria-pressed', 'true'); note(pointSaid = T('point.camon'), 8000);
+    const wide = Camera.width($('camview'), layer.clientWidth, layer.clientHeight); Sky.zoomBy(wide / Sky.fov());
+  };
+  $('cambtn').hidden = !Camera.able(); $('cambtn').onclick = () => camera(!camShut);
   layer.onclick = e => {
     const thing = shown.find(s => s.el === e.target)?.thing;
     if (!thing) return;
     if (thing.kind === 'con') return;
-    if (thing === iss) note(pointSaid = `${iss.name}: ${issSay()}`, 7000);
+    if (thing.craft) note(pointSaid = `${thing.name}: ${issSay(thing)}`, 7000);
     else if (thing.kind === 'body') note(pointSaid = `${thing.name}: ${facts(thing)}`, 7000); else pointOpen(thing);
   };
   $('aimgo').onclick = () => {
@@ -4992,7 +5002,7 @@ $('hourat').textContent = hour.ariaValueText = hourSay(m ? to : Date.now());
       if (picked && now > pickedTill) picked = null;
       const at = picked ? { ra: Math.atan2(picked.v[1], picked.v[0]) / rad, dec: Math.asin(picked.v[2]) / rad } : hold || sky; conOn = picked ? picked.key : Names.latin((at.ra + 360) % 360, at.dec);
       const con = Names.constellation((at.ra + 360) % 360, at.dec, Lang.lang), star = !picked && hold && hold.kind !== 'con';          // star: a single thing is in the ring, no constellation
-      const title = star ? hold.name : con || where, sub = [star && hold !== iss && con, picked ? '' : con || hold ? where : ''].filter(Boolean).join(' · '), more = !star ? conFacts(conOn) : hold === iss ? issSay() : hold.kind === 'body' ? facts(hold) : '';
+      const title = star ? hold.name : con || where, sub = [star && !hold.craft && con, picked ? '' : con || hold ? where : ''].filter(Boolean).join(' · '), more = !star ? conFacts(conOn) : hold.craft ? issSay(hold) : hold.kind === 'body' ? facts(hold) : '';
       const go = star && hold.kind === 'body' ? '' : T(star ? 'point.open' : 'point.space'), all3 = `${title}|${sub}|${more}|${go}`;
       if (all3 !== said) { said = all3; $('aimname').textContent = title; $('aimsub').textContent = sub; $('aimsub').hidden = !sub; $('aimmore').textContent = more; $('aimmore').hidden = !more; const pic = star && PICTURED.includes(hold.id) ? `img/planet/${hold.id}.webp` : ''; if (pic) $('aimpic').src = pic; $('aimpic').hidden = !pic; $('aimgo').textContent = go; $('aimgo').hidden = !go; }
     }
@@ -5016,7 +5026,7 @@ $('hourat').textContent = hour.ariaValueText = hourSay(m ? to : Date.now());
   navigator.wakeLock?.request('screen').then(lock => { if (pointOn()) pointLock = lock; else lock.release(); }).catch(() => { /* the screen may dim */ });
   pointStop = () => {
     cancelAnimationFrame(raf); quit(); $('hourbar').hidden = true; layer.onclick = null; layer.textContent = ''; ring.classList.remove('on'); $('aimname').textContent = $('aimsub').textContent = ''; $('aimpic').hidden = true;
-    way.hidden = true; pointFind = pointPress = null; $('q').placeholder = placeholder; $('suggest').innerHTML = suggestions; $('q').removeAttribute('list'); sketch.remove();
+    camera(false); $('cambtn').hidden = true; way.hidden = true; pointFind = pointPress = null; $('q').placeholder = placeholder; $('suggest').innerHTML = suggestions; $('q').removeAttribute('list'); sketch.remove();
   };
 }
 // A constellation in depth (js/depth.js): over everything, until it is closed.

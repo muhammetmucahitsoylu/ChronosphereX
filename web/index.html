@@ -155,6 +155,7 @@ try { var L = new URLSearchParams(location.search).get('lang') || localStorage.g
 <main class="app" id="app" data-panel="closed">
   <section class="mapwrap" aria-label="Sky map">
     <div class="mapstage" id="mapstage">
+      <video class="camview" id="camview" muted playsinline hidden aria-hidden="true"></video>
       <div id="map"></div>
 
       <div class="mapui layerpick">
@@ -179,6 +180,9 @@ try { var L = new URLSearchParams(location.search).get('lang') || localStorage.g
 
       <!-- while the phone is held up: the sky at another hour of the coming day -->
       <button type="button" class="mapui hourbtn" id="hourbtn" aria-pressed="false" aria-label="Another hour" data-t-label="point.hour"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M20.4 12a8.4 8.4 0 1 1-2.5-6M20.6 3v4.2h-4.2M12 7.4V12l3.1 2.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+      <!-- while the phone is held up: the camera's picture behind the sky (js/camera.js) -->
+      <button type="button" class="mapui hourbtn cambtn" id="cambtn" hidden aria-pressed="false" aria-label="Camera" data-t-label="point.cam"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M3.5 8.2a1.7 1.7 0 0 1 1.7-1.7h2.4l1.5-2.2h5.8l1.5 2.2h2.4a1.7 1.7 0 0 1 1.7 1.7v9a1.7 1.7 0 0 1-1.7 1.7H5.2a1.7 1.7 0 0 1-1.7-1.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12.6" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
 
       <div class="hero" id="welcome">
         <p class="eyebrow" data-t="hero.eyebrow">NASA SPHEREx · 102 infrared colours · the whole sky, twice a year</p>

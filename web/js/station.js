@@ -7,15 +7,17 @@ import { planet } from './ephem.js';
 
 const RAD = Math.PI / 180, TAU = 2 * Math.PI, DAY = 86400000, RE = 6378.137, J2 = 0.00108262998905, J3 = -0.00000253215306, KE = 0.0743669161331734;          // KE: per minute, for Earth radii (WGS 72's own value for SGP4)
 const KEY = 'chrono-station';
+/** What crosses the sky here: the Station, the Chinese station and the Hubble telescope, by their numbers in the catalogue of satellites. */
+export const CRAFT = { iss: 25544, css: 48274, hst: 20580 };
 
-/** The Station's present orbit, from this device if it is younger than twelve hours, or, without a connection, than a week. Null where there is none. */
-export async function orbit() {
-  let kept = null; try { kept = JSON.parse(localStorage.getItem(KEY)); } catch { /* private mode */ }
+/** The present orbit of the Station, or of another of CRAFT, from this device if it is younger than twelve hours, or, without a connection, than a week. Null where there is none. */
+export async function orbit(id = 'iss') {
+  const key = id === 'iss' ? KEY : `${KEY}-${id}`; let kept = null; try { kept = JSON.parse(localStorage.getItem(key)); } catch { /* private mode */ }
   if (kept && Date.now() - kept.at < DAY / 2) return kept.o;
   try {
-    const r = await fetch('https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=json'), [o] = await r.json();
+    const r = await fetch(`https://celestrak.org/NORAD/elements/gp.php?CATNR=${CRAFT[id]}&FORMAT=json`), [o] = await r.json();
     if (!Number.isFinite(o.MEAN_MOTION) || !Number.isFinite(Date.parse(`${o.EPOCH}Z`))) throw new Error('no orbit');
-    try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), o })); } catch { /* private mode */ }
+    try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), o })); } catch { /* private mode */ }
     return o;
   } catch { return kept && Date.now() - kept.at < 7 * DAY ? kept.o : null; }
 }
