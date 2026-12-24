@@ -515,6 +515,15 @@ function set(y, m, d, time, at) { $('year').value = y; $('month').value = m; $('
 /** A month has only its own days. */
 function days() { const n = new Date(Date.UTC(+$('year').value, +$('month').value, 0)).getUTCDate(); [...$('day').options].forEach((o, i) => { o.hidden = o.disabled = i >= n; }); if (+$('day').value > n) $('day').value = n; }
 $('month').onchange = $('year').onchange = days;
+/** The page goes with the form at once: the picture and the film below it are always of the night written there, whether "Show the sky" was pressed or not. */
+function follow() {
+  if (slot || pair || !chosen || document.body.classList.contains('guest')) return;
+  const v = [+$('year').value, +$('month').value, +$('day').value, $('time').value || '21:00', chosen, tidy($('own').value, 40), tidy($('note1').value, 100)];
+  if ([shown.y, shown.m, shown.d, shown.time, shown.at, shown.own, shown.say].every((o, i) => o === v[i])) return;
+  halt(); shown = night(...v); point(null); noFilm(); hours(); say(); run++; paint();
+}
+$('form').addEventListener('change', follow);
+$('share').parentNode.addEventListener('click', e => { if (slot || pair || chosen || document.body.classList.contains('guest')) return; e.stopPropagation(); $('bad').textContent = T.bad; $('bad').hidden = false; $('place').focus(); }, true);          // a place begun and not found: no picture of the place before it
 
 let found = [], on = -1;
 const close = () => { $('list').hidden = true; $('place').setAttribute('aria-expanded', 'false'); on = -1; };
@@ -523,7 +532,7 @@ function offer() {
   $('list').innerHTML = found.map((c, i) => `<button type="button" role="option" tabindex="-1" data-i="${i}">${esc(c[0])} <small>${esc(country(c[1]))}</small></button>`).join('');
   $('list').hidden = false; $('place').setAttribute('aria-expanded', 'true');
 }
-const take = c => { chosen = c; $('place').value = label(c); $('bad').hidden = true; close(); };
+const take = c => { chosen = c; $('place').value = label(c); $('bad').hidden = true; close(); follow(); };
 $('place').onfocus = () => { $('place').select(); loadCities().catch(() => null); };
 $('place').oninput = () => { chosen = null; loadCities().then(offer).catch(() => null); };
 $('place').onkeydown = e => {
@@ -764,7 +773,8 @@ async function shoot(tell) {
       const rest = left(t), out = soft(ramp(t, 0.9, SPIN)), R0 = Math.hypot(CW, CH) * 0.535, R = R0 * (G.R / R0) ** out, cy = CH / 2 + (G.cy - CH / 2) * out, turned = 620 * rest;
       x.textBaseline = 'middle'; draw(x, CW / 2, cy, R, G.k, shown.s, { art: L, words: 0, dark: true, spin: back * turned + 0.001, trail: back * Math.min(46, 620 * (left(t - 0.16) - rest)), fine: 560, thick: G.R / 170 * (1 + 0.5 * (1 - out)) }); x.textBaseline = 'alphabetic';
       // the year, in the middle of the sky
-      const at = new Date(to + (from - to) * rest); x.globalAlpha = 1 - ramp(t, SPIN - 0.45, SPIN - 0.05); x.textAlign = 'center'; x.fillStyle = '#f7f3ea'; x.shadowColor = 'rgba(4,7,18,.85)'; x.shadowBlur = 46; x.font = `400 ${near ? 130 : 250 - 70 * out}px ${css('--serif')}`; for (let n = 0; n < 2; n++) x.fillText(near ? dm.format(at) : String(at.getFullYear()), CW / 2, cy + (near ? 40 : 76 - 22 * out)); x.shadowBlur = 0; x.shadowColor = 'transparent'; x.globalAlpha = 1;
+      const at = new Date(Math.abs(from - to) * rest < 366 * DAY && !near ? to : to + (from - to) * rest); x.globalAlpha = ramp(t, 0.5, 1.1) - ramp(t, SPIN - 0.45, SPIN - 0.05);          // not from the first picture on: a gallery shows that one, and today's year stood on somebody's birthday
+      x.textAlign = 'center'; x.fillStyle = '#f7f3ea'; x.shadowColor = 'rgba(4,7,18,.85)'; x.shadowBlur = 46; x.font = `400 ${near ? 130 : 250 - 70 * out}px ${css('--serif')}`; for (let n = 0; n < 2; n++) x.fillText(near ? dm.format(at) : String(at.getFullYear()), CW / 2, cy + (near ? 40 : 76 - 22 * out)); x.shadowBlur = 0; x.shadowColor = 'transparent'; x.globalAlpha = 1;
       return;
     }
     x.drawImage(still, 0, 0, CW, CH); x.globalAlpha = ramp(t, SPIN, SPIN + 0.8); x.drawImage(full, 0, 0, CW, CH); x.globalAlpha = 1;
