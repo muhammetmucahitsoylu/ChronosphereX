@@ -591,7 +591,15 @@ function lines(x, text, cx, y, width, size, step, face, colour, most = 9, slant 
   step *= size / full; if (out.length > 1) for (let w = width - 20; w > width / 2; w -= 20) { const l = wrap(w); if (l.length > out.length || l.some(t => x.measureText(t).width > w)) break; out = l; }          // lines of about one length, no lone last word
   out.slice(0, most).forEach((l, i) => x.fillText(l, cx, y + i * step)); return y + Math.min(most, out.length) * step;
 }
-const canvas = (W, H) => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; return [cv, cv.getContext('2d')]; };
+const canvas = (W, H, still = false) => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; return [cv, cv.getContext('2d', { willReadFrequently: still })]; };          // still: a picture to be kept, drawn in memory: it is read back whole, which a phone's graphics chip can be very slow at
+/** A drawing as a file, made at once. (toBlob waits for the page to have nothing else to do: on a phone each press of "Share" took many seconds, and the sheets then came one after another.) */
+const filed = (cv, type) => { const u = cv.toDataURL(type, 0.95), raw = atob(u.slice(u.indexOf(',') + 1)), b = new Uint8Array(raw.length); if (!raw.length) return null; for (let i = 0; i < raw.length; i++) b[i] = raw.charCodeAt(i); return new Blob([b], { type }); };
+/** A press that takes a moment: the button says so and hears nothing more until it is over. */
+const during = async (id, work) => {
+  const b = $(id); if (b.disabled) return; const was = b.textContent; b.disabled = true; b.textContent = T.making; await new Promise(done => setTimeout(done, 60));
+  let end = null; try { end = await work(); } catch { /* the visitor closed the sheet, or the phone had no room for the picture */ }
+  if (end) { b.textContent = end; await new Promise(done => setTimeout(done, 2500)); } b.textContent = was; b.disabled = false;
+};
 const CW = 1080; let CH = 1920;
 /** The pictures' and the film's shapes, 1080 wide: the sky's middle and radius, how large its words are, the title's line and size, the site's name; `low`: smaller words, for the lower pictures. */
 const SHAPES = {
@@ -664,7 +672,7 @@ function story(x, L = LOOKS[look], fine = 1100) {
 }
 const wish = { shape: 'story', names: 'poster', pic: 'png', film: 'hd', size: '50x70', file: 'jpg' };          // how the files are made; chosen under "Size and file type"
 /** The picture to share, twice as fine as a phone's screen asks for. */
-async function card() { const [cv, x] = canvas(CW * 2, CH * 2); x.scale(2, 2); await ready(); story(x, LOOKS[look], 1500); return new Promise(done => cv.toBlob(done, wish.pic === 'png' ? 'image/png' : 'image/jpeg', 0.95)); }
+async function card() { const [cv, x] = canvas(CW * 2, CH * 2, true); x.scale(2, 2); await ready(); story(x, LOOKS[look], 1500); return filed(cv, wish.pic === 'png' ? 'image/png' : 'image/jpeg'); }
 /** Papers, in centimetres. */
 const PAPERS = { '50x70': [50, 70, '50 × 70 cm'], '30x40': [30, 40, '30 × 40 cm'], a3: [29.7, 42, 'A3'], a4: [21, 29.7, 'A4'], ...(lang === 'en' ? { '18x24': [45.72, 60.96, '18 × 24 in'] } : {}) };
 /** One JPEG on one page of just the paper's size: what a print shop asks for. */
@@ -681,7 +689,7 @@ async function pdf(jpg, w, h, cw, ch) {
 /** A poster: the sky, the words, nothing else; 300 dots to the inch, or as fine as a phone's memory allows. With two nights it lies on its side. Drawn on a sheet 2952 wide (pair: high). */
 async function sheet() {
   const [a, b] = PAPERS[wish.size], long = Math.round(2952 * b / a), [W, H] = pair ? [long, 2952] : [2952, long], most = matchMedia('(pointer: coarse)').matches ? 16.5e6 : 50e6;
-  const z = Math.min(a / 2.54 * 300 / 2952, Math.sqrt(most / (W * H))), [cv, x] = canvas(Math.round(W * z), Math.round(H * z)), L = LOOKS[look], off = pair ? 0 : H - 4134; await ready(); x.scale(z, z);
+  const z = Math.min(a / 2.54 * 300 / 2952, Math.sqrt(most / (W * H))), [cv, x] = canvas(Math.round(W * z), Math.round(H * z), true), L = LOOKS[look], off = pair ? 0 : H - 4134; await ready(); x.scale(z, z);
   x.fillStyle = L.ground; x.fillRect(0, 0, W + 2, H + 2);
   const all = inNames('poster');
   if (pair) {
@@ -700,7 +708,7 @@ async function sheet() {
     x.textBaseline = 'middle'; draw(x, W / 2, 1530 + off * 0.3 - over / 2, 1190 - over / 2, 3.9, shown.s, { fine: 1900, art: L, all }); x.textBaseline = 'alphabetic'; words(x, y0 - over);
   }
   sign(x, 'chronospherex.com', W / 2, H - 195, 62, L);
-  const out = await new Promise(done => cv.toBlob(done, wish.file === 'png' ? 'image/png' : 'image/jpeg', 0.95)); if (!out) throw new Error('no picture');
+  const out = filed(cv, wish.file === 'png' ? 'image/png' : 'image/jpeg'); if (!out) throw new Error('no picture');
   return wish.file === 'pdf' ? pdf(out, cv.width, cv.height, ...(pair ? [b, a] : [a, b])) : out;
 }
 /** The two small pictures to choose the colour by: the story itself, small. */
@@ -785,16 +793,12 @@ $('share').textContent = shares ? T.share : T.savePic;
 const phone = !!window.ChronoApp || shares && matchMedia('(pointer: coarse)').matches; $('share').parentNode.classList.toggle('phone', phone);
 $('save').textContent = T.savePic; $('save').hidden = !phone; $('paper').textContent = T.wallPic; $('paper').hidden = !canWall;
 if (canWall) $('copy').className = 'plain', document.querySelector('.more').append($('copy'));          // a line of its own: the app has a button more
-$('save').onclick = async () => {
-  const b = $('save'); b.disabled = true;
-  try { save(await card(), `chronospherex-that-night.${wish.pic}`); told('save', T.saved, T.savePic); } catch { /* the phone had no room for the picture */ }
-  b.disabled = false;
-};
+$('save').onclick = () => during('save', async () => { save(await card(), `chronospherex-that-night.${wish.pic}`); return T.saved; });
 // the sky as the phone's wallpaper: a picture of just the glass's size, shown first, then the home screen, the lock screen or both
 /** The wallpaper's picture for the lock screen (the sky with its words, clear of the clock) or the home screen (the sky alone, all over the glass: icons lie on it), `wide` pixels across, as tall as the glass is. */
 async function wallCard(glass, wide, fine) {
   const [w, h] = (/^\d+x\d+$/.test(window.ChronoApp.glass?.()) ? window.ChronoApp.glass() : '1080x2340').split('x').map(Number), H = Math.max(2060, Math.min(2560, Math.round(CW * h / w))), more = H - SHAPES.wall.H;
-  const px = wide || Math.min(1440, w), [cv, x] = canvas(px, Math.round(H * px / CW)); x.scale(px / CW, px / CW); await ready();
+  const px = wide || Math.min(1440, w), [cv, x] = canvas(px, Math.round(H * px / CW), true); x.scale(px / CW, px / CW); await ready();
   if (glass === 'home') { x.fillStyle = LOOKS.night.ground; x.fillRect(0, 0, CW, H); x.textBaseline = 'middle'; draw(x, CW / 2, H / 2, Math.hypot(CW, H) * 0.53, 2.6, shown.s, { art: LOOKS.night, words: 0, dark: true, fine }); return cv; }
   const was = [wish.shape, CH, SHAPES.wall]; wish.shape = 'wall'; CH = H; SHAPES.wall = { ...was[2], H, cy: was[2].cy + more * 0.55, y: was[2].y + more * 0.75, url: was[2].url + more };
   try { story(x, LOOKS[look], fine); } finally { [wish.shape, CH, SHAPES.wall] = was; room(); } return cv;
@@ -817,20 +821,14 @@ $('wallwhere').onclick = async e => {
     over(all);
   } catch { over(false); }
 };
-$('share').onclick = async () => {
-  const text = T.shareText, url = link();
-  try {
-    const file = new File([await card()], `chronospherex-that-night.${wish.pic}`, { type: wish.pic === 'png' ? 'image/png' : 'image/jpeg' });
-    if (navigator.canShare?.({ files: [file] })) return await navigator.share(window.ChronoApp ? { files: [file] } : { files: [file], text: `${text} ${url}` });          // in the app the picture goes by itself: some of the places it can be sent to kept only the words and the address
-    if (navigator.share && window.ChronoApp) return await navigator.share({ text, url });
-    save(file, file.name); told('share', T.saved, T.savePic);          // a desk: the picture is saved
-  } catch { /* the visitor closed the sheet */ }
-};
-$('poster').onclick = async () => {
-  $('poster').disabled = true; $('poster').textContent = T.making; await new Promise(r => setTimeout(r, 60));          // the words first: the drawing takes a moment
-  try { save(await sheet(), `chronospherex-poster.${wish.file}`); told('poster', T.saved, T.posterBtn); } catch { $('poster').textContent = T.posterBtn; }
-  $('poster').disabled = false;
-};
+$('share').onclick = () => during('share', async () => {
+  const text = T.shareText, url = link(), file = new File([await card()], `chronospherex-that-night.${wish.pic}`, { type: wish.pic === 'png' ? 'image/png' : 'image/jpeg' });
+  const sheet = d => Promise.race([navigator.share(d), new Promise(done => setTimeout(done, 1500))]).then(() => new Promise(done => setTimeout(done, window.ChronoApp ? 1200 : 0)));          // the button is itself again once the sheet has had time to open
+  if (navigator.canShare?.({ files: [file] })) return sheet(window.ChronoApp ? { files: [file] } : { files: [file], text: `${text} ${url}` });          // in the app the picture goes by itself: some of the places it can be sent to kept only the words and the address
+  if (navigator.share && window.ChronoApp) return sheet({ text, url });
+  save(file, file.name); return T.saved;          // a desk: the picture is saved
+});
+$('poster').onclick = () => during('poster', async () => { save(await sheet(), `chronospherex-poster.${wish.file}`); return T.saved; });
 
 $('copy').onclick = async () => {
   const url = link(); try { await navigator.clipboard.writeText(url); } catch { const t = document.createElement('textarea'); t.value = url; document.body.append(t); t.select(); try { document.execCommand('copy'); } catch { /* nothing more to try */ } t.remove(); }

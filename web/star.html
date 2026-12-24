@@ -321,10 +321,10 @@ async function card() {
   const [before, after] = (sure ? T.card2 : T.card2a).split('{y}'); let at = 60;
   for (const [text, colour] of [[before, '#f3eee6'], [String(y), '#f2c14e'], [after, '#f3eee6']]) { x.fillStyle = colour; x.font = `${colour === '#f2c14e' ? 600 : 400} 58px ${font('--sans')}`; x.fillText(text, at, 1640); at += x.measureText(text).width; }
   x.fillStyle = '#8a8175'; x.font = `400 36px ${font('--mono')}`; x.fillText('chronospherex.com/star.html', 60, 1820);
-  return new Promise(done => cv.toBlob(done, 'image/png'));
+  const u = cv.toDataURL('image/png'), raw = atob(u.slice(u.indexOf(',') + 1)); return new Blob([Uint8Array.from(raw, c => c.charCodeAt(0))], { type: 'image/png' });          // at once: toBlob waits until the page has nothing else to do
 }
 $('share').onclick = async () => {
-  if (!shown) return;
+  if (!shown || $('share').disabled) return; $('share').disabled = true; setTimeout(() => { $('share').disabled = false; }, 2500);          // presses that pile up open one sheet
   const text = fill(shown.sure ? T.shareText : T.shareTextA, { name: shown.star.n, y: shown.y }), url = `${location.origin}${location.pathname}`;
   try {
     const file = new File([await card()], 'chronospherex-star.png', { type: 'image/png' });

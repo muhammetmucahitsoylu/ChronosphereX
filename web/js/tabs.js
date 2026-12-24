@@ -23,6 +23,17 @@
     h.classList.toggle('night', !!on); glass();
     try { if (on) localStorage.setItem(NIGHT, '1'); else localStorage.removeItem(NIGHT); } catch (e) { /* private mode */ }
   };
+  // A page opened by itself (the app's tabs, a kept tab) looks for a newer version of the site too: before, only the map's
+  // page did, and the others stayed as they had been stored. The new one shows at once where nothing has been touched yet,
+  // else at the next opening. The map's page has its own way (js/app.js).
+  var sw = navigator.serviceWorker;
+  if (sw && sw.getRegistration && !/\/(index\.html)?$/.test(location.pathname)) {
+    var had = !!sw.controller, born = Date.now(), asked = 0, touched = false;
+    var look = function () { if (Date.now() - asked < 600000) return; asked = Date.now(); sw.getRegistration().then(function (r) { if (r) return r.update(); }).catch(function () { /* no connection */ }); };
+    ['pointerdown', 'keydown'].forEach(function (n) { window.addEventListener(n, function () { touched = true; }, { once: true, capture: true }); });
+    sw.addEventListener('controllerchange', function () { if (had && !touched && Date.now() - born < 20000) location.reload(); had = true; });
+    window.addEventListener('load', look); document.addEventListener('visibilitychange', function () { if (!document.hidden) look(); });
+  }
   if (!A) return;
   h.classList.add('in-app');
   // the edges, in the page's own pixels; the app says them again whenever they change (the phone is turned)
