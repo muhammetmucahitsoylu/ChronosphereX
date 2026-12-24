@@ -7,11 +7,18 @@
 <script src="js/tabs.js"></script>
 <meta name="theme-color" content="#0a0d13">
 <script src="js/look.js"></script>
-<title>Tonight · ChronosphereX</title>
-<meta name="description" content="What is in the sky tonight where you are: the Moon's phase, sunset and dark sky, the planets you can see and when, the bright stars up now, the next meteor shower. Worked out on your device.">
+<title>Tonight’s sky: the Moon, planets, clouds, Space Station · ChronosphereX</title>
+<meta name="description" content="What can be seen in the sky tonight from your place: the Moon’s phase, the planets and when to see them, the clouds, passes of the Space Station, the next meteor showers and eclipses.">
 <link rel="canonical" href="https://chronospherex.com/tonight.html">
-<meta property="og:title" content="Tonight · ChronosphereX">
-<meta property="og:description" content="The Moon, the planets you can see and when, the bright stars up now, the next meteor shower.">
+<link rel="alternate" hreflang="en" href="https://chronospherex.com/tonight.html">
+<link rel="alternate" hreflang="tr" href="https://chronospherex.com/tr/tonight.html">
+<link rel="alternate" hreflang="es" href="https://chronospherex.com/es/tonight.html">
+<link rel="alternate" hreflang="de" href="https://chronospherex.com/de/tonight.html">
+<link rel="alternate" hreflang="fr" href="https://chronospherex.com/fr/tonight.html">
+<link rel="alternate" hreflang="pl" href="https://chronospherex.com/pl/tonight.html">
+<link rel="alternate" hreflang="x-default" href="https://chronospherex.com/tonight.html">
+<meta property="og:title" content="Tonight’s sky: the Moon, planets, clouds, Space Station">
+<meta property="og:description" content="What can be seen in the sky tonight from your place: the Moon’s phase, the planets and when to see them, the clouds, passes of the Space Station, the next meteor showers and eclipses.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chronospherex.com/tonight.html">
 <meta property="og:image" content="https://chronospherex.com/share.jpg">
@@ -136,7 +143,7 @@
     <div id="all">
       <section id="sun" hidden><div class="sunhead"><h2 id="suntitle"></h2><img src="img/sun.webp" width="84" height="84" alt=""></div><div class="times" id="suntimes"></div></section>
       <section id="clouds" hidden><h2 id="cloudstitle"></h2><div id="cloudbody" aria-live="polite"></div></section>
-      <section id="moon"><h2 id="moontitle"></h2><div class="moon"><canvas id="moonpic" aria-hidden="true"></canvas><div class="what"><b id="moonphase"></b><span id="moonlit"></span><span id="moontimes"></span></div></div><div class="acts"><a class="btn find" id="moonfind" hidden></a><button type="button" id="wall" hidden></button></div></section>
+      <section id="moon"><h2 id="moontitle"></h2><div class="moon"><canvas id="moonpic" aria-hidden="true"></canvas><div class="what"><b id="moonphase"></b><span id="moonlit"></span><span id="moontimes"></span></div></div><div class="acts"><a class="btn find" id="moonfind" hidden></a><button type="button" id="wall" hidden></button><button type="button" class="btn find" id="widget" hidden></button></div></section>
       <section id="mooncal"><details id="calfold"><summary><h2 id="caltitle"></h2></summary><div class="calnav"><button type="button" id="calback">‹</button><b id="calmonth" aria-live="polite"></b><button type="button" id="calnext">›</button></div><div class="calweek" id="calweek" aria-hidden="true"></div><div class="caldays" id="caldays"></div><p class="calsay" id="calsay" role="status"></p></details></section>
       <section id="planets" hidden><h2 id="planetstitle"></h2><div id="planetrows"></div></section>
       <section id="stars" hidden><h2 id="starstitle"></h2><div id="starrows"></div></section>
@@ -162,7 +169,7 @@ import { speak, load, at as pressed, scene, draw, turn, vec, moonFace } from './
 // The place: the one kept from "Point at the sky", or asked for with a press; it never leaves the device. Until then the
 // main place of the device's time zone (data/zones.json), said so on the page, so that the page opens with a sky.
 const STR = {
-  en: { cl: { sky: 'Will it be clear tonight?', thin: 'Thin cloud all night, bright stars may show through', veil: 'Thin cloud from {a} to {b}, bright stars may show through', thinword: 'Thin cloud', clear: 'The sky is clear all night', part: 'Clear from {a} to {b}', mixed: 'Clouds come and go, fewest around {a}', cloudy: 'Cloudy all night', by: 'Forecast: ECMWF', hour: '{t}: {p}% of the sky under clouds' }, title: 'Tonight', other: 'See the sky of another night', otherSay: 'You can choose any date from 1900 to 2050.',
+  en: { widget: 'Add to the home screen', cl: { sky: 'Will it be clear tonight?', thin: 'Thin cloud all night, bright stars may show through', veil: 'Thin cloud from {a} to {b}, bright stars may show through', thinword: 'Thin cloud', clear: 'The sky is clear all night', part: 'Clear from {a} to {b}', mixed: 'Clouds come and go, fewest around {a}', cloudy: 'Cloudy all night', by: 'Forecast: ECMWF', hour: '{t}: {p}% of the sky under clouds' }, title: 'Tonight', other: 'See the sky of another night', otherSay: 'You can choose any date from 1900 to 2050.',
     skyNow: 'The sky now', skyDark: 'The sky once it is dark ({t})', tap: 'Press a star to see its name.', hold: 'The middle of the map is straight overhead, the edge is the horizon.',
     byZone: 'Shown for {c}, going by your time zone.', noLoc: 'Your location could not be read.', sunName: 'Sun',
     ask: 'To say when things rise and set, the page needs to know roughly where you are. Your place stays on this device.', askBtn: 'Use my location',
@@ -180,7 +187,7 @@ const STR = {
     tool: 'Open the whole tool', dirs: 'N,NE,E,SE,S,SW,W,NW', dateLoc: 'en-GB',
     names: { mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', moon: 'Moon' },
     showerNames: { gem: 'Geminids', urs: 'Ursids', qua: 'Quadrantids', lyr: 'Lyrids', eta: 'Eta Aquariids', sda: 'Southern Delta Aquariids', per: 'Perseids', ori: 'Orionids' } },
-  tr: { cl: { sky: 'Bu gece hava açık mı?', thin: 'Bütün gece ince bulut var, parlak yıldızlar seçilebilir', veil: '{a} ile {b} arası ince bulut var, parlak yıldızlar seçilebilir', thinword: 'İnce bulut', clear: 'Gökyüzü bütün gece açık', part: '{a} ile {b} arası açık', mixed: 'Parçalı bulutlu, en açık saat {a}', cloudy: 'Bütün gece bulutlu', by: 'Tahmin: ECMWF', hour: '{t}: gökyüzünün %{p} kadarı bulutlu' }, title: 'Bu gece', other: 'Başka bir gecenin gökyüzüne bak', otherSay: '1900 ile 2050 arasında istediğin tarihi seçebilirsin.',
+  tr: { widget: 'Ana ekrana ekle', cl: { sky: 'Bu gece hava açık mı?', thin: 'Bütün gece ince bulut var, parlak yıldızlar seçilebilir', veil: '{a} ile {b} arası ince bulut var, parlak yıldızlar seçilebilir', thinword: 'İnce bulut', clear: 'Gökyüzü bütün gece açık', part: '{a} ile {b} arası açık', mixed: 'Parçalı bulutlu, en açık saat {a}', cloudy: 'Bütün gece bulutlu', by: 'Tahmin: ECMWF', hour: '{t}: gökyüzünün %{p} kadarı bulutlu' }, title: 'Bu gece', other: 'Başka bir gecenin gökyüzüne bak', otherSay: '1900 ile 2050 arasında istediğin tarihi seçebilirsin.',
     skyNow: 'Şu anki gökyüzü', skyDark: 'Hava kararınca gökyüzü ({t})', tap: 'Adını görmek için bir yıldıza dokun.', hold: 'Haritanın ortası başının tam üstü, kenarı ufuk.',
     byZone: 'Saat dilimine göre {c} için gösteriliyor.', noLoc: 'Konumun alınamadı.', sunName: 'Güneş',
     ask: 'Neyin ne zaman doğup battığını söylemek için kabaca nerede olduğunu bilmek gerekiyor. Konumun bu cihazdan çıkmaz.', askBtn: 'Konumumu kullan',
@@ -198,7 +205,7 @@ const STR = {
     tool: 'Aracın tamamını aç', dirs: 'K,KD,D,GD,G,GB,B,KB', dateLoc: 'tr',
     names: { mercury: 'Merkür', venus: 'Venüs', mars: 'Mars', jupiter: 'Jüpiter', saturn: 'Satürn', moon: 'Ay' },
     showerNames: { gem: 'Geminid', urs: 'Ursid', qua: 'Kuadrantid', lyr: 'Lirid', eta: 'Eta Akuarid', sda: 'Güney Delta Akuarid', per: 'Perseid', ori: 'Orionid' } },
-  de: { cl: { sky: 'Wird es heute Nacht klar?', thin: 'Die ganze Nacht dünne Wolken, helle Sterne können durchscheinen', veil: 'Dünne Wolken von {a} bis {b}, helle Sterne können durchscheinen', thinword: 'Dünne Wolken', clear: 'Die ganze Nacht klar', part: 'Klar von {a} bis {b}', mixed: 'Wechselnd bewölkt, am klarsten gegen {a}', cloudy: 'Die ganze Nacht bewölkt', by: 'Vorhersage: ECMWF', hour: '{t}: {p} % des Himmels bewölkt' }, title: 'Heute Nacht', other: 'Den Himmel einer anderen Nacht sehen', otherSay: 'Jedes Datum von 1900 bis 2050 ist möglich.',
+  de: { widget: 'Zum Startbildschirm', cl: { sky: 'Wird es heute Nacht klar?', thin: 'Die ganze Nacht dünne Wolken, helle Sterne können durchscheinen', veil: 'Dünne Wolken von {a} bis {b}, helle Sterne können durchscheinen', thinword: 'Dünne Wolken', clear: 'Die ganze Nacht klar', part: 'Klar von {a} bis {b}', mixed: 'Wechselnd bewölkt, am klarsten gegen {a}', cloudy: 'Die ganze Nacht bewölkt', by: 'Vorhersage: ECMWF', hour: '{t}: {p} % des Himmels bewölkt' }, title: 'Heute Nacht', other: 'Den Himmel einer anderen Nacht sehen', otherSay: 'Jedes Datum von 1900 bis 2050 ist möglich.',
     skyNow: 'Der Himmel jetzt', skyDark: 'Der Himmel bei Dunkelheit ({t})', tap: 'Auf einen Stern tippen, um seinen Namen zu sehen.', hold: 'Die Mitte der Karte ist genau über Ihnen, der Rand ist der Horizont.',
     byZone: 'Gezeigt für {c}, nach Ihrer Zeitzone.', noLoc: 'Ihr Standort ließ sich nicht bestimmen.', sunName: 'Sonne',
     ask: 'Um zu sagen, wann etwas auf- und untergeht, braucht die Seite Ihren ungefähren Ort. Er bleibt auf diesem Gerät.', askBtn: 'Meinen Standort verwenden',
@@ -216,7 +223,7 @@ const STR = {
     tool: 'Das ganze Werkzeug öffnen', dirs: 'N,NO,O,SO,S,SW,W,NW', dateLoc: 'de',
     names: { mercury: 'Merkur', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', moon: 'Mond' },
     showerNames: { gem: 'Geminiden', urs: 'Ursiden', qua: 'Quadrantiden', lyr: 'Lyriden', eta: 'Eta-Aquariiden', sda: 'Südliche Delta-Aquariiden', per: 'Perseiden', ori: 'Orioniden' } },
-  fr: { cl: { sky: 'Le ciel sera-t-il dégagé cette nuit ?', thin: 'Voile mince toute la nuit, les étoiles brillantes peuvent rester visibles', veil: 'Voile mince de {a} à {b}, les étoiles brillantes peuvent rester visibles', thinword: 'Voile mince', clear: 'Ciel dégagé toute la nuit', part: 'Dégagé de {a} à {b}', mixed: 'Passages nuageux, le plus dégagé vers {a}', cloudy: 'Nuageux toute la nuit', by: 'Prévision : ECMWF', hour: '{t} : {p} % du ciel couvert' }, title: 'Cette nuit', other: 'Voir le ciel d’une autre nuit', otherSay: 'Toutes les dates de 1900 à 2050 sont possibles.',
+  fr: { widget: 'Ajouter à l’écran d’accueil', cl: { sky: 'Le ciel sera-t-il dégagé cette nuit ?', thin: 'Voile mince toute la nuit, les étoiles brillantes peuvent rester visibles', veil: 'Voile mince de {a} à {b}, les étoiles brillantes peuvent rester visibles', thinword: 'Voile mince', clear: 'Ciel dégagé toute la nuit', part: 'Dégagé de {a} à {b}', mixed: 'Passages nuageux, le plus dégagé vers {a}', cloudy: 'Nuageux toute la nuit', by: 'Prévision : ECMWF', hour: '{t} : {p} % du ciel couvert' }, title: 'Cette nuit', other: 'Voir le ciel d’une autre nuit', otherSay: 'Toutes les dates de 1900 à 2050 sont possibles.',
     skyNow: 'Le ciel maintenant', skyDark: 'Le ciel à la nuit tombée ({t})', tap: 'Touchez une étoile pour voir son nom.', hold: 'Le centre de la carte est juste au-dessus de vous, le bord est l’horizon.',
     byZone: 'Affiché pour {c}, d’après votre fuseau horaire.', noLoc: 'Votre position n’a pas pu être lue.', sunName: 'Soleil',
     ask: 'Pour dire quand les astres se lèvent et se couchent, la page doit savoir à peu près où vous êtes. Votre position reste sur cet appareil.', askBtn: 'Utiliser ma position',
@@ -234,7 +241,7 @@ const STR = {
     tool: 'Ouvrir l’outil complet', dirs: 'N,NE,E,SE,S,SO,O,NO', dateLoc: 'fr',
     names: { mercury: 'Mercure', venus: 'Vénus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturne', moon: 'Lune' },
     showerNames: { gem: 'Géminides', urs: 'Ursides', qua: 'Quadrantides', lyr: 'Lyrides', eta: 'Êta Aquarides', sda: 'Delta Aquarides du Sud', per: 'Perséides', ori: 'Orionides' } },
-  pl: { cl: { sky: 'Czy dziś w nocy będzie pogodnie?', thin: 'Cienkie chmury przez całą noc, jasne gwiazdy mogą prześwitywać', veil: 'Cienkie chmury od {a} do {b}, jasne gwiazdy mogą prześwitywać', thinword: 'Cienkie chmury', clear: 'Pogodnie przez całą noc', part: 'Pogodnie od {a} do {b}', mixed: 'Zmienne zachmurzenie, najmniejsze około {a}', cloudy: 'Pochmurno przez całą noc', by: 'Prognoza: ECMWF', hour: '{t}: chmury zakrywają {p}% nieba' }, title: 'Dziś w nocy', other: 'Zobacz niebo innej nocy', otherSay: 'Można wybrać dowolną datę od 1900 do 2050 roku.',
+  pl: { widget: 'Dodaj do ekranu głównego', cl: { sky: 'Czy dziś w nocy będzie pogodnie?', thin: 'Cienkie chmury przez całą noc, jasne gwiazdy mogą prześwitywać', veil: 'Cienkie chmury od {a} do {b}, jasne gwiazdy mogą prześwitywać', thinword: 'Cienkie chmury', clear: 'Pogodnie przez całą noc', part: 'Pogodnie od {a} do {b}', mixed: 'Zmienne zachmurzenie, najmniejsze około {a}', cloudy: 'Pochmurno przez całą noc', by: 'Prognoza: ECMWF', hour: '{t}: chmury zakrywają {p}% nieba' }, title: 'Dziś w nocy', other: 'Zobacz niebo innej nocy', otherSay: 'Można wybrać dowolną datę od 1900 do 2050 roku.',
     skyNow: 'Niebo teraz', skyDark: 'Niebo po zmroku ({t})', tap: 'Dotknij gwiazdy, aby zobaczyć jej nazwę.', hold: 'Środek mapy to punkt dokładnie nad głową, a brzeg to horyzont.',
     byZone: 'Pokazane dla miejsca: {c}, według twojej strefy czasowej.', noLoc: 'Nie udało się odczytać położenia.', sunName: 'Słońce',
     ask: 'Aby podać, kiedy co wschodzi i zachodzi, strona musi znać twoje przybliżone położenie. Zostaje ono na tym urządzeniu.', askBtn: 'Użyj mojej lokalizacji',
@@ -252,7 +259,7 @@ const STR = {
     tool: 'Otwórz całe narzędzie', dirs: 'N,NE,E,SE,S,SW,W,NW', dateLoc: 'pl',
     names: { mercury: 'Merkury', venus: 'Wenus', mars: 'Mars', jupiter: 'Jowisz', saturn: 'Saturn', moon: 'Księżyc' },
     showerNames: { gem: 'Geminidy', urs: 'Ursydy', qua: 'Kwadrantydy', lyr: 'Lirydy', eta: 'Eta Akwarydy', sda: 'Południowe Delta Akwarydy', per: 'Perseidy', ori: 'Orionidy' } },
-  es: { cl: { sky: '¿Estará despejado esta noche?', thin: 'Nubes finas toda la noche, las estrellas brillantes pueden verse', veil: 'Nubes finas de {a} a {b}, las estrellas brillantes pueden verse', thinword: 'Nubes finas', clear: 'Despejado toda la noche', part: 'Despejado de {a} a {b}', mixed: 'Nubes a ratos, menos hacia las {a}', cloudy: 'Nublado toda la noche', by: 'Pronóstico: ECMWF', hour: '{t}: {p} % del cielo con nubes' }, title: 'Esta noche', other: 'Ver el cielo de otra noche', otherSay: 'Puedes elegir cualquier fecha de 1900 a 2050.',
+  es: { widget: 'Añadir a la pantalla de inicio', cl: { sky: '¿Estará despejado esta noche?', thin: 'Nubes finas toda la noche, las estrellas brillantes pueden verse', veil: 'Nubes finas de {a} a {b}, las estrellas brillantes pueden verse', thinword: 'Nubes finas', clear: 'Despejado toda la noche', part: 'Despejado de {a} a {b}', mixed: 'Nubes a ratos, menos hacia las {a}', cloudy: 'Nublado toda la noche', by: 'Pronóstico: ECMWF', hour: '{t}: {p} % del cielo con nubes' }, title: 'Esta noche', other: 'Ver el cielo de otra noche', otherSay: 'Puedes elegir cualquier fecha de 1900 a 2050.',
     skyNow: 'El cielo ahora', skyDark: 'El cielo al anochecer ({t})', tap: 'Toca una estrella para ver su nombre.', hold: 'El centro del mapa está justo encima de ti y el borde es el horizonte.',
     byZone: 'Se muestra para {c}, según tu zona horaria.', noLoc: 'No se pudo leer tu ubicación.', sunName: 'Sol',
     ask: 'Para decir cuándo sale y se pone cada cosa, la página necesita saber más o menos dónde estás. Tu ubicación se queda en este dispositivo.', askBtn: 'Usar mi ubicación',
@@ -280,13 +287,13 @@ const face = id => `<img src="img/planet/${id}.webp" width="68" height="51" alt=
 const PLANETS = ['venus', 'jupiter', 'mars', 'saturn', 'mercury'];          // in the order of how bright they usually are
 
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
-let lang = q.get('lang');
+let lang = q.get('lang') || (document.querySelector('base') && document.documentElement.lang);          // web/tr/ and the others: that language's own address (scripts/build_sky_pages.mjs)
 try { lang = lang || localStorage.getItem('chrono-lang'); } catch { /* private mode */ }
-try { if (q.get('lang') && STR[q.get('lang')]) localStorage.setItem('chrono-lang', q.get('lang')); } catch { /* private mode */ }
+try { if ((q.get('lang') || document.querySelector('base')) && STR[lang]) localStorage.setItem('chrono-lang', lang); } catch { /* private mode */ }
 if (!STR[lang]) lang = (navigator.languages || [navigator.language || 'en']).map(l => l.slice(0, 2).toLowerCase()).find(l => STR[l]) || 'en';
 const T = STR[lang], fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
-document.documentElement.lang = lang; document.title = `${T.title} · ChronosphereX`;
-$('lang').value = lang; $('lang').onchange = e => { location.search = `?lang=${e.target.value}`; };
+if (document.documentElement.lang !== lang) { document.documentElement.lang = lang; document.title = `${T.title} · ChronosphereX`; }
+$('lang').value = lang; $('lang').onchange = e => { location.href = `${new URL(`tonight.html?lang=${e.target.value}`, document.baseURI)}${location.hash}`; };
 for (const [id, k] of [['title', 'title'], ['movebtn', 'change'], ['placesay', 'stays'], ['stationtitle', 'station'], ['askwords', 'ask'], ['askbtn', 'askBtn'], ['noplace', 'noPlace'], ['suntitle', 'sun'], ['moontitle', 'moon'], ['planetstitle', 'planets'], ['showerstitle', 'coming'], ['source', 'source'], ['tool', 'tool']]) $(id).textContent = T[k];
 $('usebtn').lastElementChild.textContent = T.askBtn; $('place').placeholder = T.typeTown; $('place').setAttribute('aria-label', T.typeTown); $('from').textContent = { en: 'Sources', tr: 'Kaynaklar', de: 'Quellen', fr: 'Sources', pl: 'Źródła', es: 'Fuentes' }[lang]; $('source').textContent = T.source.replace(/\. (?=\p{Lu})/gu, '.\n');          // folded: for whoever wants to know, a line for each
 $('tool').href = `./?lang=${lang}`; $('other').href = `that-night.html?lang=${lang}`; $('otherb').textContent = T.other; $('otheri').textContent = T.otherSay; document.querySelector('.logo').href = `./?lang=${lang}`;
@@ -306,6 +313,7 @@ const canPoint = window.matchMedia('(pointer: coarse)').matches && ('ondeviceori
 // opens this page). The app keeps them; this page shows which are set and asks for or drops one with a press.
 // the app's live wallpaper: the Moon as it is, on the phone's home screen (an older app has none)
 if (typeof window.ChronoApp?.wallpaper === 'function') { $('wall').textContent = T.wall; $('wall').hidden = false; $('wall').onclick = () => window.ChronoApp.wallpaper(); }
+if (typeof window.ChronoApp?.widget === 'function') { $('widget').textContent = T.widget; $('widget').hidden = false; $('widget').onclick = () => window.ChronoApp.widget(); }          // the Moon and the night on the phone's home screen
 const app = window.ChronoApp, canRemind = !!app && typeof app.remindAt === 'function';
 let reminded = canRemind ? String(app.events() || '').split(',').filter(Boolean) : [];
 window.__chronoEvent = (id, on, refused) => { reminded = on ? [...new Set([...reminded, id])] : reminded.filter(k => k !== id); $('evno').hidden = !refused; render(); };
@@ -529,6 +537,7 @@ function render() {
   place_ = chosen || here || guess; clock = new Intl.DateTimeFormat(lang, { hour: 'numeric', minute: '2-digit', timeZone: zone() });
   const now = Date.now(); station(now); calendar();
   $('zone').hidden = !place_; $('zonesay').textContent = !place_ ? '' : place_ === chosen ? fill(T.forTown, { c: chosen.name }) : here ? T.forHere : fill(T.byZone, { c: guess.name });
+  if (place_ && typeof app?.placed === 'function') app.placed(place_.lat, place_.lon);          // the widget speaks of the same place
   P = precession(now);
   $('when').textContent = new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long', timeZone: zone() }).format(now);
   // ---- the Moon: its phase needs no place; its rising and setting do

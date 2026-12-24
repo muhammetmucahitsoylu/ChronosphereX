@@ -33,7 +33,7 @@ const ENGLISH = {
     exposure: 'exposure',
     caption: 'The telescope steps across the sky, so the same star lands on a new colour of the filter in each exposure.',
   },
-  sheets: ({ TEAM, figure, team }) => ({
+  sheets: ({ TEAM, figure, team, to }) => ({
   spherex: () => `
     <p class="eyebrow">The mission</p>
     <h1>What is SPHEREx?</h1>
@@ -82,9 +82,10 @@ const ENGLISH = {
       <li><b>Molecule bands.</b> Shaded strips mark where common molecules absorb light. The table reports how deep a dip was measured there.</li>
       <li><b>Checked against its neighbours.</b> Under the light curve, the change of the circled spot between visits is set against ordinary stars in the same images. If they stayed steady and the spot did not, the change is real and not a quirk of the camera. The same is done for its position.</li>
       <li><b>Every star, checked.</b> Under the images, every clear star of the field is tested for motion and for brightness changes, without using any catalogue. The few that stand out are listed and marked with a diamond. A flag is a reason to look, not a finding.</li>
-      <li><b>Passing bodies.</b> Under the images, every exposure is searched for dots that are at one place for a few minutes and gone from there on other days: asteroids, comets, dwarf planets. SPHEREx stops, takes up to four exposures two minutes apart, and two of its six detectors always look at the same sky at the same moment. A real body therefore shows in several independent images at once; a cosmic-ray hit shows in one. Each body found is named by SkyBoT, a service of Paris Observatory that knows where every catalogued body was at that moment, and can be followed from stop to stop, with its own spectrum.</li>
       <li><b>Years.</b> SPHEREx has watched the sky for a year and a half: too short for most stars to move. The Years view adds older telescopes: 2MASS, which looked at each place on one night between 1997 and 2001, WISE in 2010 and, as NEOWISE, every half year from 2014 to 2024. For the five test objects their own exposures are laid on the grid of the SPHEREx images; for any other place, the sky maps of 2MASS and AllWISE are. A catalogued star is found in every picture and its motion measured over the whole span: Barnard's Star 10.42 arcseconds a year, against the catalogue's 10.39. An object that shows only at the longest wavelengths, like WISE 0855, is cold: that is how such worlds are found.</li>
     </ul>
+    <h2>The sky over your place</h2>
+    <p>“Tonight”, “The sky that night” and the phone held up to the sky are worked out on your device: from the place, the date and the hour it finds where the Sun, the Moon, the planets and the stars stand. Only the forecast of the clouds and the orbits of the satellites are fetched. The forecast comes in squares of ten degrees, so your exact place is not sent.</p>
     <h2 id="limits">What it cannot tell you</h2>
     <ul>
       <li>A motion measured here is this page’s own estimate from a handful of images, made for learning and exploring. Where a catalogue gives a value (Gaia, SIMBAD), that value is the reference: the page shows it beside its own figure and says how far its own may be off.</li>
@@ -93,14 +94,22 @@ const ENGLISH = {
       <li>Measurements use a simple fixed circle and are meant for exploring, not for publication. Very bright stars overload the detector; for those, the star's faint outer glow is measured instead and each detector is joined to its neighbour: the overall shape of the spectrum is right, its level and fine detail are approximate.</li>
       <li>A dip at a molecule's wavelength is a hint, not a detection.</li>
       <li>Positions repeat to a few tenths of an arcsecond for ordinary stars, but a star close to overloading the camera can be off by an arcsecond or more in a single visit.</li>
-      <li>The search for passing bodies reaches about magnitude 18. In eight test fields along the plane of the solar system it reported twenty bodies, of magnitude 14 to 18.8, and SkyBoT knew every one of them; in eight fields far from that plane or around stars it reported none. A dot that no catalogue knows may still be a fault in the image: it is a reason to look again.</li>
       <li>Nothing here claims a discovery. Something that looks new is a reason to check it in the other tools linked from every object.</li>
     </ul>`,
 
   about: () => `
     <p class="eyebrow">About</p>
     <h1>Built so that more people can look</h1>
-    <p class="lead">ChronosphereX is built by the team ${TEAM.name}. Our animation of the Galactic Centre, made from SPHEREx data, was NASA’s <a href="https://science.nasa.gov/image-article/apod-2026-november-25-spherex-seeing-through-dust/" target="_blank" rel="noopener">Astronomy Picture of the Day</a> on 25 November 2026. On the site you can look at any point of the sky in SPHEREx’s 102 colours and in 27 years of images, or play Find the dot that moved.</p>
+    <p class="lead">ChronosphereX is built by the team ${TEAM.name}. Our animation of the Galactic Centre, made from SPHEREx data, was NASA’s <a href="https://science.nasa.gov/image-article/apod-2026-november-25-spherex-seeing-through-dust/" target="_blank" rel="noopener">Astronomy Picture of the Day</a> on 25 November 2026.</p>
+    <h2>What is on the site</h2>
+    <ul>
+      <li><b><a href="${to('tonight.html')}">Tonight</a>:</b> the Moon, the planets and the hours to see them, the clouds of the night, passes of the Space Station, the next meteor showers and eclipses, for your place.</li>
+      <li><b><a href="${to('./?point=1')}">The phone held up to the sky</a>:</b> the stars, constellations, planets and satellites in the direction you point it, with the camera’s picture behind them if you like. The hour can be moved on by up to a day.</li>
+      <li><b><a href="${to('that-night.html')}">The sky that night</a>:</b> the sky over any place on any date from 1900 to 2050. It can be saved as a picture, a poster or a short film.</li>
+      <li><b><a href="${to('./')}">The map of the whole sky</a>:</b> any point opens in SPHEREx’s 102 colours and in 27 years of images.</li>
+      <li><b><a href="${to('games.html')}">Games</a>:</b> find the dot that moved, and read what an object is made of from its light.</li>
+    </ul>
+    <p>There is also <a href="https://play.google.com/store/apps/details?id=com.chronospherex.app" target="_blank" rel="noopener">an app for Android</a>. The site and the app are free, in six languages.</p>
     ${team('The team')}
     <h2>Why we built it</h2>
     <p>Pluto was found in 1930 by a person comparing two photographs. People still find new worlds that way. Volunteers have spotted most of the more than 5,000 comets discovered in images from the SOHO spacecraft, and about 3,000 candidate brown dwarfs in images from NASA's WISE telescope. SPHEREx is now photographing hundreds of millions of objects, again and again: more than any group of professionals can inspect.</p>
@@ -120,7 +129,8 @@ const ENGLISH = {
       <li><b>The centre of our galaxy and the heart of the Orion Nebula, close up, and the places Roman has looked at:</b> the Nancy Grace Roman Space Telescope (NASA, STScI), public observations of October 2026; the empty cores of very bright stars are filled in. <span lang="en">This work is based in part on observations made with the NASA Nancy Grace Roman Space Telescope. Roman is supported by NASA’s Science Mission Directorate. The data were obtained from the Mikulski Archive for Space Telescopes at the Space Telescope Science Institute, which is operated by the Association of Universities for Research in Astronomy, Inc., under NASA contract NAS5-26555 for Roman. These observations are associated with programs 1054, 1055, 1059, 1083 and 1089.</span> <b>The pairs of pictures of famous objects:</b> in front this site’s SPHEREx map at 1.35 µm, behind it Roman’s own exposures; the glow of the sky is taken away, the brightness and the colours are set by us, bad pixels and the empty cores of bright stars are filled from their edges, and nothing else is added. The outlines on the map come from the same archive’s list of observations and are renewed every week.</li>
       <li><b>Catalogues:</b> Gaia DR3, DR4 (ESA/Gaia/DPAC; DR4: CC BY-NC 3.0 IGO), CatWISE2020, SIMBAD (CDS, Strasbourg).</li>
       <li><b>Sky atlas component:</b> Aladin Lite (CDS).</li>
-      <li><b>The sky when you hold the phone up:</b> distances of the stars from Hipparcos (ESA; van Leeuwen 2007), lines of the constellations from d3-celestial (Olaf Frohn), pictures of the Moon, the Sun and the planets from NASA, the Space Station’s orbit from CelesTrak. The pictures of the constellations were made for this site with artificial intelligence (Google’s Nano Banana), from our own descriptions.</li>
+      <li><b>The sky when you hold the phone up:</b> distances of the stars from Hipparcos (ESA; van Leeuwen 2007), lines of the constellations from d3-celestial (Olaf Frohn), pictures of the Moon, the Sun and the planets from NASA, the orbits of the Space Station, the Chinese station and the Hubble telescope from CelesTrak. The pictures of the constellations were made for this site with artificial intelligence (Google’s Nano Banana), from our own descriptions.</li>
+      <li><b>The clouds of the night:</b> the open forecast of ECMWF, the European weather centre (CC BY 4.0), fetched again four times a day and adapted for this site.</li>
       <li><b>Encyclopedia cards:</b> Wikipedia, shown with a link to the article.</li>
     </ul>
     <h2>The code</h2>
@@ -137,6 +147,8 @@ let local = null;
 if (lang !== 'en') { try { local = (await import(`./pages/${lang}.js`)).default || null; } catch { local = null; } }
 const team = title => (TEAM.members.length ? `<h2>${title}</h2><ul class="team">${TEAM.members.map(m => `<li><b>${m.name}</b><span>${m.role || ''}</span></li>`).join('')}</ul>` : '');
 const from = local?.sheets ? local : ENGLISH;
-export const SHEETS = from.sheets({ TEAM, figure: figure(from.figure || ENGLISH.figure), team });
+// The address of another page of the site, in the language in use: the two pages of the sky have one of their own for each language (scripts/build_sky_pages.mjs).
+const to = page => { const code = from === ENGLISH ? 'en' : lang; return code === 'en' ? page.replace(/^(\.\/)?/, '/') : /night\.html$/.test(page) ? `/${code}/${page}` : `${page.replace(/^(\.\/)?/, '/')}${page.includes('?') ? '&amp;' : '?'}lang=${code}`; };
+export const SHEETS = from.sheets({ TEAM, figure: figure(from.figure || ENGLISH.figure), team, to });
 /** What the top bar calls the three pages in this language; null when the pages are the English ones. */
 export const NAV = local?.sheets ? local.nav || null : null;

@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<!-- a copy of ../tonight.html, made by scripts/build_sky_pages.mjs: change that one -->
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- inside the Android app: the edges of the glass and the app's bar of places; everywhere: night mode -->
+<script src="js/tabs.js"></script>
+<meta name="theme-color" content="#0a0d13">
+<script src="js/look.js"></script>
+<title>Niebo dziś w nocy: Księżyc, planety, chmury, stacja kosmiczna · ChronosphereX</title>
+<meta name="description" content="Co widać dziś w nocy na niebie z twojego miejsca: faza Księżyca, planety i godziny, chmury, przeloty stacji kosmicznej, najbliższe deszcze meteorów i zaćmienia.">
+<link rel="canonical" href="https://chronospherex.com/pl/tonight.html">
+<link rel="alternate" hreflang="en" href="https://chronospherex.com/tonight.html">
+<link rel="alternate" hreflang="tr" href="https://chronospherex.com/tr/tonight.html">
+<link rel="alternate" hreflang="es" href="https://chronospherex.com/es/tonight.html">
+<link rel="alternate" hreflang="de" href="https://chronospherex.com/de/tonight.html">
+<link rel="alternate" hreflang="fr" href="https://chronospherex.com/fr/tonight.html">
+<link rel="alternate" hreflang="pl" href="https://chronospherex.com/pl/tonight.html">
+<link rel="alternate" hreflang="x-default" href="https://chronospherex.com/tonight.html">
+<meta property="og:title" content="Niebo dziś w nocy: Księżyc, planety, chmury, stacja kosmiczna">
+<meta property="og:description" content="Co widać dziś w nocy na niebie z twojego miejsca: faza Księżyca, planety i godziny, chmury, przeloty stacji kosmicznej, najbliższe deszcze meteorów i zaćmienia.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chronospherex.com/pl/tonight.html">
+<meta property="og:image" content="https://chronospherex.com/share.jpg">
+<meta property="og:site_name" content="ChronosphereX">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/fonts.css">
+<style>
+  :root { --bg: #0a0d13; --surface: #121722; --line: #283246; --ink: #eef2f7; --ink-2: #a8b3c3; --ink-3: #7f8a9c; --ember: #ff7b39; --mint: #5fe0b0; --gold: #f2c14e;
+    --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif; --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); -webkit-text-size-adjust: 100%; }
+  a { color: inherit; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 14px 16px 40px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .logo { font: 26px/1 var(--serif); font-style: italic; text-decoration: none; display: inline-flex; align-items: center; gap: 9px; }
+  select { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; font: 14px var(--sans); }
+  h1 { font: 400 38px/1.08 var(--serif); margin: 22px 0 4px; }
+  .when { color: var(--ink-2); font: 500 13.5px var(--mono); letter-spacing: .03em; margin: 0 0 6px; }
+  /* the sky of the night, before any words */
+  #sky { margin: 10px auto 12px; max-width: 520px; } #map { display: block; width: 100%; aspect-ratio: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  #sky figcaption { text-align: center; margin-top: 6px; } #sky figcaption b { display: block; font: 400 22px/1.2 var(--serif); }
+  #star { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 8px; min-height: 40px; color: var(--ink-2); font-size: 14px; } #star strong { color: var(--ink); font-weight: 600; } #star .btn { min-height: 36px; padding: 6px 14px; }
+  .where { max-width: 520px; margin: 0 auto 18px; } .zone { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 14px; }
+  .placer { display: grid; gap: 10px; margin-top: 12px; } .placer p { margin: 0; color: var(--ink-3); font-size: 13px; } .placebox { position: relative; }
+  .mine { gap: 9px; min-height: 48px; border-radius: 10px; background: var(--surface); font-size: 15px; } .mine svg { color: var(--gold); }
+  #place { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font: 16px var(--sans); } #place::placeholder { color: var(--ink-3); } #place:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  #list { position: absolute; z-index: 5; left: 0; right: 0; top: 54px; background: #1a2130; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: 0 12px 30px #0009; }
+  #list button { display: block; width: 100%; text-align: left; border: 0; border-radius: 0; background: none; padding: 11px 14px; font: 16px/1.25 var(--sans); min-height: 44px; } #list button + button { border-top: 1px solid var(--line); } #list button[aria-selected=true], #list button:hover { background: #26304a; } #list small { color: var(--ink-2); font-size: 14px; }
+  .lead { margin: 0 0 6px; color: var(--ink-2); font-size: 14px; }
+  html.in-app .other { display: none; }          /* the app's bar has it */
+  .other { display: flex; align-items: center; gap: 13px; margin-top: 14px; border: 1px solid #f2c14e55; border-radius: 14px; background: var(--surface); padding: 12px 14px; text-decoration: none; }
+  .other svg { flex: none; } .other b { display: block; font: 400 22px/1.15 var(--serif); } .other i { display: block; font-style: normal; color: var(--ink-2); font-size: 14px; margin-top: 2px; }
+  .other:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  section { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 14px 16px; margin: 12px 0; }
+  h2 { font: 400 26px/1.1 var(--serif); margin: 0 0 8px; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .row:first-of-type { border-top: 0; }
+  .row .what { flex: 1; min-width: 0; }
+  .row b { display: block; font-weight: 600; font-size: 16px; }
+  .row span { display: block; color: var(--ink-2); font-size: 14px; }
+  .row .dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--gold); }
+  .row.off { opacity: .62; }
+  /* the planets: the part of the night they can be seen in, from dusk to dawn */
+  .row .span { display: block; position: relative; height: 6px; margin: 7px 0 2px; border-radius: 3px; background: #26304a; overflow: hidden; } .span u { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--gold); }
+  /* what is coming: a leaf of a calendar, the words, and in the app the reminder under them */
+  .leaf { flex: none; align-self: flex-start; width: 48px; padding: 5px 0 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); text-align: center; } .row .leaf b { font: 400 24px/1 var(--serif); } .row .leaf span { font: 500 11.5px/1.2 var(--mono); margin-top: 2px; }
+  .coming { align-items: flex-start; } .btn.bell { width: 44px; min-height: 44px; padding: 0; background: none; color: var(--ink-2); } .btn.bell[aria-pressed=true] { color: var(--gold); background: #f2c14e1f; } .bell[aria-pressed=true] path:first-child { fill: currentColor; }
+  .sunhead { display: flex; align-items: center; justify-content: space-between; margin: -8px -8px 6px 0; } .sunhead h2 { margin: 0; } .sunhead img { flex: none; display: block; }
+  #calfold summary { display: flex; align-items: center; justify-content: space-between; min-height: 40px; margin: -4px 0; cursor: pointer; list-style: none; } #calfold summary::-webkit-details-marker { display: none; } #calfold summary h2 { margin: 0; }
+  #calfold summary::after { content: ""; width: 9px; height: 9px; margin: 0 6px 4px; border: solid var(--ink-2); border-width: 0 2px 2px 0; transform: rotate(45deg); } #calfold[open] summary::after { transform: translateY(5px) rotate(225deg); }
+  #calfold summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 8px; }
+  .calnav { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 6px; } .calnav b { font: 600 16px var(--sans); } .calnav button { width: 44px; min-height: 44px; padding: 0 0 3px; font-size: 22px; line-height: 1; }
+  .calweek, .caldays { display: grid; grid-template-columns: repeat(7, 1fr); } .calweek span { text-align: center; font-size: 12px; color: var(--ink-3); padding: 4px 0; }
+  .caldays button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 0; padding: 6px 0 7px; border: 1px solid transparent; border-radius: 10px; background: none; font: 500 13px/1 var(--sans); color: var(--ink-2); }
+  .caldays canvas { width: 32px; height: 32px; } .caldays .big { color: var(--gold); font-weight: 700; } .caldays .today { color: var(--ember); font-weight: 700; } .caldays [aria-pressed=true] { background: var(--bg); border-color: var(--ember); }
+  .calsay { margin: 10px 0 2px; min-height: 62px; font-size: 14px; color: var(--ink-2); text-align: center; } .calsay span { display: block; } .calsay b { display: block; color: var(--ink); font-size: 15px; }
+  .planet img { flex: none; display: block; margin-left: -8px; } .planet.off img { filter: saturate(.5) brightness(.55); }
+  .times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .times div { text-align: center; }
+  .times b { display: block; font: 500 clamp(16px, 5.4vw, 22px)/1.2 var(--mono); white-space: nowrap; }
+  .times span { color: var(--ink-2); font-size: 13px; }
+  /* the clouds: an hour a column, the grey as deep as the clouds are, the pale veil as deep as the thin, high ones */
+  .cloudsay { display: block; font: 400 22px/1.2 var(--serif); margin-bottom: 12px; } .cloudbars { display: flex; gap: 3px; } .cloudbars div { flex: 1; min-width: 0; } .cloudbars i { display: block; height: 46px; border-radius: 5px; background: linear-gradient(#8c96aa, #8c96aa) top / 100% var(--c) no-repeat, linear-gradient(#8c96aa80, #8c96aa80) top / 100% var(--h, 0%) no-repeat, radial-gradient(circle at 34% 78%, #fff 0 1px, #0000 1.6px), radial-gradient(circle at 70% 52%, #fff 0 .8px, #0000 1.4px), radial-gradient(circle at 48% 24%, #fff 0 .9px, #0000 1.5px), #1b2b5c; }
+  .cloudbars span { display: block; margin-top: 5px; height: 16px; font: 500 11.5px/16px var(--mono); color: var(--ink-2); white-space: nowrap; }
+  .cloudfoot { display: flex; justify-content: space-between; gap: 12px; margin: 10px 0 0; font-size: 13px; color: var(--ink-2); } .cloudfoot span { display: flex; align-items: center; gap: 7px; } .cloudfoot span i { width: 14px; height: 14px; border-radius: 4px; background: linear-gradient(#8c96aa80, #8c96aa80), #1b2b5c; } .cloudfoot a { color: var(--ink-3); }
+  .moon { display: flex; align-items: center; gap: 16px; }
+  .moon canvas { flex: none; width: 104px; height: 104px; }
+  /* the Moon's two buttons in a row of their own: beside the words they touched them in French and German on a phone */
+  .acts { display: flex; flex-wrap: wrap; column-gap: 8px; } .acts > :not([hidden]) { margin-top: 14px; min-height: 42px; background: none; }
+  .moon .what { flex: 1; min-width: 0; }
+  .moon .what b { display: block; font: 400 24px/1.15 var(--serif); }
+  .moon .what span { display: block; color: var(--ink-2); font-size: 14px; }
+  #moontimes { white-space: pre-line; }
+  #wall { display: inline-flex; align-items: center; gap: 8px; font: 600 14px var(--sans); border-radius: 999px; min-height: 42px; padding: 8px 16px; border: 1px solid var(--ember); background: none; color: var(--ember); cursor: pointer; } #wall::before { content: ""; width: 20px; height: 20px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linejoin='round'%3E%3Crect x='6' y='2.8' width='12' height='18.4' rx='2.4'/%3E%3Cpath d='M14.8 13.6a3.6 3.6 0 1 1-3.4-4.9a3 3 0 0 0 3.4 4.9z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linejoin='round'%3E%3Crect x='6' y='2.8' width='12' height='18.4' rx='2.4'/%3E%3Cpath d='M14.8 13.6a3.6 3.6 0 1 1-3.4-4.9a3 3 0 0 0 3.4 4.9z'/%3E%3C/svg%3E") center / contain no-repeat; } #wall[hidden] { display: none; }
+  button, .btn { font: 600 14px var(--sans); border-radius: 999px; padding: 8px 16px; min-height: 40px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .btn.find { border-color: var(--ember); color: var(--ember); }
+  .btn[aria-pressed=true] { border-color: #f2c14e66; color: var(--gold); }
+  button.go { background: var(--ember); border-color: var(--ember); color: #1b0b02; min-height: 46px; padding: 11px 20px; font-size: 15px; }
+  button:focus-visible, .btn:focus-visible, select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  #ask p { margin: 0 0 12px; color: var(--ink-2); }
+  .fine { color: var(--ink-3); font-size: 13px; margin-top: 20px; }
+  @media (orientation: landscape) and (max-height: 500px) and (min-width: 600px) {
+    .wrap { max-width: 900px; }
+    h1 { font-size: 30px; margin-top: 10px; }
+    #all { columns: 2; column-gap: 16px; }
+    /* a phone on its side: the whole sky on the right, the words beside it */
+    #sky { max-width: none; display: grid; grid-template: auto 1fr / 1fr calc(100vh - 78px); gap: 0 28px; margin-top: -76px; } .where { max-width: none; } #map { grid-area: 1 / 2 / 3 / 3; }
+    #sky figcaption { text-align: left; margin: 0; padding-top: 88px; } #star { justify-content: flex-start; }
+    #all section { break-inside: avoid; margin-top: 0; }
+  }
+  .from { margin: 20px 0 0; font-size: 13px; color: var(--ink-3); } .from summary { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; list-style: none; } .from summary::-webkit-details-marker { display: none; } .from summary::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: translateY(-2px) rotate(45deg); } .from[open] summary::after { transform: translateY(2px) rotate(225deg); } .from .fine { margin: 2px 0 0; white-space: pre-line; }
+</style>
+<!-- visit counts: no cookies, no IP addresses kept (see About). The place never enters the address, so it is never counted. -->
+<script data-goatcounter="https://chronospherex.goatcounter.com/count" async src="/js/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="./"><svg viewBox="4 5 24 21" width="25" height="22" aria-hidden="true"><circle cx="13" cy="17" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="19" cy="14" r="8" fill="#ff7b39"/></svg>ChronosphereX</a>
+    <select id="lang" aria-label="Language"><option value="en">English</option><option value="tr">Türkçe</option><option value="es">Español</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="pl">Polski</option></select>
+  </header>
+  <main>
+    <h1 id="title">Tonight</h1>
+    <p class="when" id="when"></p>
+    <figure id="sky" hidden>
+      <canvas id="map" role="img"></canvas>
+      <figcaption><b id="skysay"></b><span id="star" aria-live="polite"></span></figcaption>
+    </figure>
+    <div class="where" id="where">
+      <p class="zone" id="zone" hidden><span id="zonesay"></span><button type="button" class="btn" id="movebtn" aria-expanded="false" aria-controls="placer"></button></p>
+      <div class="placer" id="placer" hidden>
+        <button type="button" class="mine" id="usebtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg><span></span></button>
+        <div class="placebox"><input id="place" type="search" enterkeyhint="done" role="combobox" aria-expanded="false" aria-controls="list" aria-autocomplete="list" spellcheck="false" autocomplete="off"><div id="list" role="listbox" hidden></div></div>
+        <p id="placesay"></p>
+      </div>
+    </div>
+    <section id="ask" hidden><p id="askwords"></p><button type="button" class="go" id="askbtn"></button><p id="noplace" hidden style="margin:12px 0 0"></p></section>
+    <div id="all">
+      <section id="sun" hidden><div class="sunhead"><h2 id="suntitle"></h2><img src="img/sun.webp" width="84" height="84" alt=""></div><div class="times" id="suntimes"></div></section>
+      <section id="clouds" hidden><h2 id="cloudstitle"></h2><div id="cloudbody" aria-live="polite"></div></section>
+      <section id="moon"><h2 id="moontitle"></h2><div class="moon"><canvas id="moonpic" aria-hidden="true"></canvas><div class="what"><b id="moonphase"></b><span id="moonlit"></span><span id="moontimes"></span></div></div><div class="acts"><a class="btn find" id="moonfind" hidden></a><button type="button" id="wall" hidden></button><button type="button" class="btn find" id="widget" hidden></button></div></section>
+      <section id="mooncal"><details id="calfold"><summary><h2 id="caltitle"></h2></summary><div class="calnav"><button type="button" id="calback">‹</button><b id="calmonth" aria-live="polite"></b><button type="button" id="calnext">›</button></div><div class="calweek" id="calweek" aria-hidden="true"></div><div class="caldays" id="caldays"></div><p class="calsay" id="calsay" role="status"></p></details></section>
+      <section id="planets" hidden><h2 id="planetstitle"></h2><div id="planetrows"></div></section>
+      <section id="stars" hidden><h2 id="starstitle"></h2><div id="starrows"></div></section>
+      <section id="station" hidden><h2 id="stationtitle"></h2><p class="lead" id="stationsay"></p><div id="stationrows"></div><div class="row" id="stationnow" hidden><div class="what"><b></b><span></span></div></div></section>
+      <section id="showers"><h2 id="showerstitle"></h2><div id="showerrows"></div><p class="fine" id="evno" hidden style="color:var(--gold);margin-top:8px"></p></section>
+    </div>
+    <a class="other" id="other"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#111a33" stroke="#7f95c4" stroke-width="1.4"/><path d="M12 19l8-5 7 6 9-3M27 20l-3 10 8 6" fill="none" stroke="#7f95c4" stroke-width="1.1"/><g fill="#fff"><circle cx="12" cy="19" r="1.7"/><circle cx="20" cy="14" r="1.4"/><circle cx="36" cy="17" r="1.5"/><circle cx="24" cy="30" r="1.3"/><circle cx="32" cy="36" r="1.7"/><circle cx="15" cy="32" r=".9"/></g><circle cx="27" cy="20" r="2.4" fill="#f2c14e"/></svg><span><b id="otherb"></b><i id="otheri"></i></span></a>
+    <details class="from"><summary id="from"></summary><p class="fine" id="source"></p></details>
+    <p class="fine"><a id="tool" href="./"></a></p>
+  </main>
+</div>
+<script type="module">
+import { planet, moon } from './js/ephem.js';
+import { place, gmst, precession } from './js/point.js';
+import { use, country, offset, moment, loadCities, match } from './js/places.js';
+import { orbit, over as stationOver, passes } from './js/station.js';
+import { next as nextEclipse } from './js/eclipses.js';
+import { hours as cloudHours, sum as cloudSum, veiled } from './js/clouds.js';
+import { speak, load, at as pressed, scene, draw, turn, vec, moonFace } from './js/nightsky.js';          // the map of the sky, shared with "The sky that night"
+
+// What the sky holds tonight at the visitor's place, worked out on the device from the same orbits that name the
+// planets when the phone is held up to the sky (js/ephem.js: JPL's mean elements, the Astronomical Almanac's Moon).
+// The place: the one kept from "Point at the sky", or asked for with a press; it never leaves the device. Until then the
+// main place of the device's time zone (data/zones.json), said so on the page, so that the page opens with a sky.
+const STR = {
+  en: { widget: 'Add to the home screen', cl: { sky: 'Will it be clear tonight?', thin: 'Thin cloud all night, bright stars may show through', veil: 'Thin cloud from {a} to {b}, bright stars may show through', thinword: 'Thin cloud', clear: 'The sky is clear all night', part: 'Clear from {a} to {b}', mixed: 'Clouds come and go, fewest around {a}', cloudy: 'Cloudy all night', by: 'Forecast: ECMWF', hour: '{t}: {p}% of the sky under clouds' }, title: 'Tonight', other: 'See the sky of another night', otherSay: 'You can choose any date from 1900 to 2050.',
+    skyNow: 'The sky now', skyDark: 'The sky once it is dark ({t})', tap: 'Press a star to see its name.', hold: 'The middle of the map is straight overhead, the edge is the horizon.',
+    byZone: 'Shown for {c}, going by your time zone.', noLoc: 'Your location could not be read.', sunName: 'Sun',
+    ask: 'To say when things rise and set, the page needs to know roughly where you are. Your place stays on this device.', askBtn: 'Use my location',
+    noPlace: 'Without your place the times cannot be worked out. The Moon and the meteor showers are below all the same.',
+    sun: 'The Sun', sunset: 'Sunset', dark: 'Dark sky', sunrise: 'Sunrise', noSet: 'The Sun does not set tonight.',
+    moon: 'The Moon', wall: 'Make it a live wallpaper', lit: '{p}% lit', rises: 'Rises {t}', sets: 'Sets {t}', upNow: 'In the sky now',
+    phases: ['New Moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full Moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'],
+    planets: 'Planets', best: 'Best at {t}: {dir}, {alt}° up', span: 'Visible {a}–{b}', notTonight: 'Not tonight: {why}', nearSun: 'too close to the Sun', down: 'below the horizon all night',
+    stars: 'Bright stars up now', starsAt: 'Bright stars up once it is dark ({t})', up: '{dir}, {alt}° up', find: 'Find', evAsk: 'Remind me that night', evOn: 'Reminder set · Turn off', evTitle: 'The {name} peak tonight', evText: 'Find a dark place, give your eyes twenty minutes to get used to the dark, and watch a wide patch of sky.', evNo: 'The phone did not allow notifications. They can be turned on in its settings, under ChronosphereX.',
+    change: 'Change place', forTown: 'Shown for {c}.', forHere: 'Shown for where you are.', typeTown: 'Type a town', stays: 'Your place stays on this device.', cal: 'Moon calendar', calBack: 'Previous month', calNext: 'Next month', nowThere: 'Right now', farKm: '{far} km away', under: 'Below the horizon', station: 'Space Station', stationSay: 'A bright point that crosses the sky in a few minutes without blinking. Astronauts live aboard.', way: 'from {a} to {b}, up to {alt}° high', mins: 'min', stationNone: 'No pass can be seen here in the coming week.', stationPlace: 'The time depends on where you are. Choose your place first.', stationEv: 'The Space Station passes at {t}',
+    ecSun: 'Solar eclipse', ecMoon: 'Lunar eclipse', ecPart: '{p}% of the Sun is covered at {t}', ecAll: 'The Sun is fully covered for {n} min around {t}', ecRed: '{a}–{b}: the whole Moon is in the Earth’s shadow and looks red', ecShade: '{a}–{b}: part of the Moon is in the Earth’s shadow', ecEyes: 'Never look at the Sun without eclipse glasses.',
+    coming: 'Coming up', pair: '{a} and {b} close together', pairAt: '{t}, {dir}, {alt}° up', apart: 'about {n} Moon widths apart', fullSay: 'Rises around sunset and is up all night', newSay: 'No moonlight: the darkest nights for stars',
+    shower: 'Meteor shower: {n}', sides: 'north,northeast,east,southeast,south,southwest,west,northwest', peak: 'Peak night {date}', rate: 'about {r} meteors an hour under a dark sky', moonThen: 'Moon {p}% lit that night',
+    source: 'Worked out on this device: the planets from JPL’s orbital elements, the Moon from the Astronomical Almanac’s series, good to a minute or two. Pictures of the Moon, the Sun and the planets: NASA. Orbit of the Space Station: CelesTrak. Meteor showers: American Meteor Society. Clouds: open data of ECMWF, the European weather centre (CC BY 4.0), adapted for this page.',
+    tool: 'Open the whole tool', dirs: 'N,NE,E,SE,S,SW,W,NW', dateLoc: 'en-GB',
+    names: { mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', moon: 'Moon' },
+    showerNames: { gem: 'Geminids', urs: 'Ursids', qua: 'Quadrantids', lyr: 'Lyrids', eta: 'Eta Aquariids', sda: 'Southern Delta Aquariids', per: 'Perseids', ori: 'Orionids' } },
+  tr: { widget: 'Ana ekrana ekle', cl: { sky: 'Bu gece hava açık mı?', thin: 'Bütün gece ince bulut var, parlak yıldızlar seçilebilir', veil: '{a} ile {b} arası ince bulut var, parlak yıldızlar seçilebilir', thinword: 'İnce bulut', clear: 'Gökyüzü bütün gece açık', part: '{a} ile {b} arası açık', mixed: 'Parçalı bulutlu, en açık saat {a}', cloudy: 'Bütün gece bulutlu', by: 'Tahmin: ECMWF', hour: '{t}: gökyüzünün %{p} kadarı bulutlu' }, title: 'Bu gece', other: 'Başka bir gecenin gökyüzüne bak', otherSay: '1900 ile 2050 arasında istediğin tarihi seçebilirsin.',
+    skyNow: 'Şu anki gökyüzü', skyDark: 'Hava kararınca gökyüzü ({t})', tap: 'Adını görmek için bir yıldıza dokun.', hold: 'Haritanın ortası başının tam üstü, kenarı ufuk.',
+    byZone: 'Saat dilimine göre {c} için gösteriliyor.', noLoc: 'Konumun alınamadı.', sunName: 'Güneş',
+    ask: 'Neyin ne zaman doğup battığını söylemek için kabaca nerede olduğunu bilmek gerekiyor. Konumun bu cihazdan çıkmaz.', askBtn: 'Konumumu kullan',
+    noPlace: 'Konum olmadan saatler hesaplanamıyor. Ay ve meteor yağmurları yine de aşağıda.',
+    sun: 'Güneş', sunset: 'Gün batımı', dark: 'Hava kararır', sunrise: 'Gün doğumu', noSet: 'Güneş bu gece batmıyor.',
+    moon: 'Ay', wall: 'Canlı duvar kağıdı yap', lit: '%{p} aydınlık', rises: 'Doğuş {t}', sets: 'Batış {t}', upNow: 'Şu an gökte',
+    phases: ['Yeni Ay', 'Büyüyen hilal', 'İlk dördün', 'Büyüyen Ay', 'Dolunay', 'Küçülen Ay', 'Son dördün', 'Küçülen hilal'],
+    planets: 'Gezegenler', best: 'En iyi saat {t}: {dir}, ufkun {alt}° üstü', span: 'Görünür: {a}–{b}', notTonight: 'Bu gece görünmüyor: {why}', nearSun: 'Güneş’e çok yakın', down: 'gece boyunca ufkun altında',
+    stars: 'Şu an gökyüzündeki parlak yıldızlar', starsAt: 'Hava karardıktan sonra ({t}) gökyüzündeki parlak yıldızlar', up: '{dir}, ufkun {alt}° üstü', find: 'Bul', evAsk: 'O gece hatırlat', evOn: 'Hatırlatılacak · Kapat', evTitle: '{name} meteor yağmuru bu gece', evText: 'Karanlık bir yer bul, gözünü yirmi dakika karanlığa alıştır ve göğün geniş bir parçasına bak.', evNo: 'Telefon bildirimlere izin vermedi. Ayarlardan ChronosphereX’in bildirimlerini açabilirsin.',
+    change: 'Yeri değiştir', forTown: '{c} için gösteriliyor.', forHere: 'Bulunduğun yer için gösteriliyor.', typeTown: 'Şehir ya da ilçe yaz', stays: 'Konumun bu cihazdan çıkmaz.', cal: 'Ay takvimi', calBack: 'Önceki ay', calNext: 'Sonraki ay', nowThere: 'Şu an', farKm: '{far} km uzakta', under: 'Ufkun altında', station: 'Uzay İstasyonu', stationSay: 'Yanıp sönmeden birkaç dakikada gökyüzünü geçen parlak bir nokta. İçinde astronotlar yaşıyor.', way: '{a} yönünden {b} yönüne, en yüksek {alt}°', mins: 'dk', stationNone: 'Önümüzdeki bir hafta buradan görülebilecek bir geçiş yok.', stationPlace: 'Geçiş saati bulunduğun yere göre değişir. Önce yerini seç.', stationEv: 'Uzay İstasyonu geçiyor: {t}',
+    ecSun: 'Güneş tutulması', ecMoon: 'Ay tutulması', ecPart: 'Saat {t} civarında Güneş’in %{p} kadarı kapanır', ecAll: 'Saat {t} civarında Güneş {n} dakika tamamen kapanır', ecRed: '{a}–{b}: Ay tamamen Dünya’nın gölgesinde, kızıl görünür', ecShade: '{a}–{b}: Ay’ın bir kısmı Dünya’nın gölgesinde', ecEyes: 'Tutulma gözlüğü olmadan Güneş’e bakma.',
+    coming: 'Yaklaşanlar', pair: '{a} ve {b} yan yana', pairAt: '{t}, {dir}, ufkun {alt}° üstü', apart: 'aralarında yaklaşık {n} Ay boyu var', fullSay: 'Gün batarken doğar, bütün gece gökte kalır', newSay: 'Ay ışığı yok, yıldızlar için en karanlık geceler',
+    shower: '{n} meteor yağmuru', sides: 'kuzey,kuzeydoğu,doğu,güneydoğu,güney,güneybatı,batı,kuzeybatı', peak: 'En iyi gecesi {date}', rate: 'karanlık bir gökyüzünde saatte yaklaşık {r} meteor', moonThen: 'O gece Ay %{p} aydınlık',
+    source: 'Bu cihazda hesaplanır: gezegenler JPL’nin yörünge öğelerinden, Ay Astronomical Almanac’ın serisinden, bir iki dakikalık sapma olabilir. Ay’ın, Güneş’in ve gezegenlerin görüntüleri: NASA. Uzay İstasyonu’nun yörüngesi: CelesTrak. Meteor yağmurları: American Meteor Society. Bulutlar: Avrupa hava merkezi ECMWF’nin açık verisi (CC BY 4.0), bu sayfa için işlendi.',
+    tool: 'Aracın tamamını aç', dirs: 'K,KD,D,GD,G,GB,B,KB', dateLoc: 'tr',
+    names: { mercury: 'Merkür', venus: 'Venüs', mars: 'Mars', jupiter: 'Jüpiter', saturn: 'Satürn', moon: 'Ay' },
+    showerNames: { gem: 'Geminid', urs: 'Ursid', qua: 'Kuadrantid', lyr: 'Lirid', eta: 'Eta Akuarid', sda: 'Güney Delta Akuarid', per: 'Perseid', ori: 'Orionid' } },
+  de: { widget: 'Zum Startbildschirm', cl: { sky: 'Wird es heute Nacht klar?', thin: 'Die ganze Nacht dünne Wolken, helle Sterne können durchscheinen', veil: 'Dünne Wolken von {a} bis {b}, helle Sterne können durchscheinen', thinword: 'Dünne Wolken', clear: 'Die ganze Nacht klar', part: 'Klar von {a} bis {b}', mixed: 'Wechselnd bewölkt, am klarsten gegen {a}', cloudy: 'Die ganze Nacht bewölkt', by: 'Vorhersage: ECMWF', hour: '{t}: {p} % des Himmels bewölkt' }, title: 'Heute Nacht', other: 'Den Himmel einer anderen Nacht sehen', otherSay: 'Jedes Datum von 1900 bis 2050 ist möglich.',
+    skyNow: 'Der Himmel jetzt', skyDark: 'Der Himmel bei Dunkelheit ({t})', tap: 'Auf einen Stern tippen, um seinen Namen zu sehen.', hold: 'Die Mitte der Karte ist genau über Ihnen, der Rand ist der Horizont.',
+    byZone: 'Gezeigt für {c}, nach Ihrer Zeitzone.', noLoc: 'Ihr Standort ließ sich nicht bestimmen.', sunName: 'Sonne',
+    ask: 'Um zu sagen, wann etwas auf- und untergeht, braucht die Seite Ihren ungefähren Ort. Er bleibt auf diesem Gerät.', askBtn: 'Meinen Standort verwenden',
+    noPlace: 'Ohne Ihren Ort lassen sich die Zeiten nicht berechnen. Mond und Meteorströme stehen trotzdem unten.',
+    sun: 'Die Sonne', sunset: 'Untergang', dark: 'Dunkelheit', sunrise: 'Aufgang', noSet: 'Die Sonne geht heute Nacht nicht unter.',
+    moon: 'Der Mond', wall: 'Als Live-Hintergrund', lit: '{p} % beleuchtet', rises: 'Aufgang {t}', sets: 'Untergang {t}', upNow: 'Jetzt am Himmel',
+    phases: ['Neumond', 'Zunehmende Sichel', 'Erstes Viertel', 'Zunehmender Mond', 'Vollmond', 'Abnehmender Mond', 'Letztes Viertel', 'Abnehmende Sichel'],
+    planets: 'Planeten', best: 'Am besten um {t}: {dir}, {alt}° hoch', span: 'Sichtbar {a}–{b}', notTonight: 'Heute Nacht nicht: {why}', nearSun: 'zu nah an der Sonne', down: 'die ganze Nacht unter dem Horizont',
+    stars: 'Helle Sterne am Himmel', starsAt: 'Helle Sterne bei Dunkelheit ({t})', up: '{dir}, {alt}° hoch', find: 'Finden', evAsk: 'An diese Nacht erinnern', evOn: 'Erinnerung aktiv · Aus', evTitle: 'Heute Nacht: {name}', evText: 'Einen dunklen Ort suchen, den Augen zwanzig Minuten geben, sich an die Dunkelheit zu gewöhnen, und ein großes Stück Himmel beobachten.', evNo: 'Das Handy hat Benachrichtigungen nicht erlaubt. In den Einstellungen unter ChronosphereX lassen sie sich einschalten.',
+    change: 'Ort ändern', forTown: 'Gezeigt für {c}.', forHere: 'Gezeigt für Ihren Standort.', typeTown: 'Ort eingeben', stays: 'Ihr Ort bleibt auf diesem Gerät.', cal: 'Mondkalender', calBack: 'Vorheriger Monat', calNext: 'Nächster Monat', nowThere: 'Jetzt gerade', farKm: '{far} km entfernt', under: 'Unter dem Horizont', station: 'Raumstation ISS', stationSay: 'Ein heller Punkt, der in wenigen Minuten über den Himmel zieht, ohne zu blinken. An Bord leben Astronauten.', way: 'von {a} nach {b}, bis {alt}° hoch', mins: 'Min.', stationNone: 'In der kommenden Woche ist hier kein Überflug zu sehen.', stationPlace: 'Die Uhrzeit hängt vom Ort ab. Wählen Sie zuerst Ihren Ort.', stationEv: 'Die Raumstation zieht vorbei: {t}',
+    ecSun: 'Sonnenfinsternis', ecMoon: 'Mondfinsternis', ecPart: 'Gegen {t} sind {p} % der Sonne bedeckt', ecAll: 'Gegen {t} ist die Sonne {n} Min. lang ganz bedeckt', ecRed: '{a}–{b}: Der ganze Mond steht im Erdschatten und wirkt rötlich', ecShade: '{a}–{b}: Ein Teil des Mondes steht im Erdschatten', ecEyes: 'Nie ohne Sonnenfinsternisbrille in die Sonne schauen.',
+    coming: 'Demnächst', pair: '{a} und {b} nah beieinander', pairAt: '{t}, {dir}, {alt}° hoch', apart: 'etwa {n} Mondbreiten auseinander', fullSay: 'Geht bei Sonnenuntergang auf und steht die ganze Nacht am Himmel', newSay: 'Kein Mondlicht, die dunkelsten Nächte für Sterne',
+    shower: 'Sternschnuppen: {n}', sides: 'Norden,Nordosten,Osten,Südosten,Süden,Südwesten,Westen,Nordwesten', peak: 'Maximum: {date}', rate: 'bei dunklem Himmel etwa {r} Sternschnuppen pro Stunde', moonThen: 'Mond in dieser Nacht {p} % beleuchtet',
+    source: 'Auf diesem Gerät berechnet: die Planeten aus den Bahnelementen des JPL, der Mond aus der Reihe des Astronomical Almanac, auf ein, zwei Minuten genau. Bilder von Mond, Sonne und Planeten: NASA. Bahn der Raumstation: CelesTrak. Meteorströme: American Meteor Society. Wolken: offene Daten des europäischen Wetterzentrums EZMW (ECMWF, CC BY 4.0), für diese Seite bearbeitet.',
+    tool: 'Das ganze Werkzeug öffnen', dirs: 'N,NO,O,SO,S,SW,W,NW', dateLoc: 'de',
+    names: { mercury: 'Merkur', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', moon: 'Mond' },
+    showerNames: { gem: 'Geminiden', urs: 'Ursiden', qua: 'Quadrantiden', lyr: 'Lyriden', eta: 'Eta-Aquariiden', sda: 'Südliche Delta-Aquariiden', per: 'Perseiden', ori: 'Orioniden' } },
+  fr: { widget: 'Ajouter à l’écran d’accueil', cl: { sky: 'Le ciel sera-t-il dégagé cette nuit ?', thin: 'Voile mince toute la nuit, les étoiles brillantes peuvent rester visibles', veil: 'Voile mince de {a} à {b}, les étoiles brillantes peuvent rester visibles', thinword: 'Voile mince', clear: 'Ciel dégagé toute la nuit', part: 'Dégagé de {a} à {b}', mixed: 'Passages nuageux, le plus dégagé vers {a}', cloudy: 'Nuageux toute la nuit', by: 'Prévision : ECMWF', hour: '{t} : {p} % du ciel couvert' }, title: 'Cette nuit', other: 'Voir le ciel d’une autre nuit', otherSay: 'Toutes les dates de 1900 à 2050 sont possibles.',
+    skyNow: 'Le ciel maintenant', skyDark: 'Le ciel à la nuit tombée ({t})', tap: 'Touchez une étoile pour voir son nom.', hold: 'Le centre de la carte est juste au-dessus de vous, le bord est l’horizon.',
+    byZone: 'Affiché pour {c}, d’après votre fuseau horaire.', noLoc: 'Votre position n’a pas pu être lue.', sunName: 'Soleil',
+    ask: 'Pour dire quand les astres se lèvent et se couchent, la page doit savoir à peu près où vous êtes. Votre position reste sur cet appareil.', askBtn: 'Utiliser ma position',
+    noPlace: 'Sans votre position, les heures ne peuvent pas être calculées. La Lune et les étoiles filantes sont tout de même ci-dessous.',
+    sun: 'Le Soleil', sunset: 'Coucher', dark: 'Nuit noire', sunrise: 'Lever', noSet: 'Le Soleil ne se couche pas cette nuit.',
+    moon: 'La Lune', wall: 'En faire un fond d’écran animé', lit: 'éclairée à {p} %', rises: 'Lever {t}', sets: 'Coucher {t}', upNow: 'Dans le ciel maintenant',
+    phases: ['Nouvelle Lune', 'Premier croissant', 'Premier quartier', 'Gibbeuse croissante', 'Pleine Lune', 'Gibbeuse décroissante', 'Dernier quartier', 'Dernier croissant'],
+    planets: 'Planètes', best: 'Au mieux à {t} : {dir}, {alt}° de hauteur', span: 'Visible {a}–{b}', notTonight: 'Pas cette nuit : {why}', nearSun: 'trop près du Soleil', down: 'sous l’horizon toute la nuit',
+    stars: 'Étoiles brillantes visibles', starsAt: 'Étoiles brillantes à la nuit tombée ({t})', up: '{dir}, {alt}° de hauteur', find: 'Trouver', evAsk: 'Me le rappeler ce soir-là', evOn: 'Rappel activé · Désactiver', evTitle: 'Cette nuit : les {name}', evText: 'Trouvez un endroit sombre, laissez vingt minutes à vos yeux pour s’habituer à l’obscurité et regardez une large partie du ciel.', evNo: 'Le téléphone n’a pas autorisé les notifications. Vous pouvez les activer dans ses réglages, sous ChronosphereX.',
+    change: 'Changer de lieu', forTown: 'Affiché pour {c}.', forHere: 'Affiché pour votre position.', typeTown: 'Saisir une ville', stays: 'Votre position reste sur cet appareil.', cal: 'Calendrier lunaire', calBack: 'Mois précédent', calNext: 'Mois suivant', nowThere: 'En ce moment', farKm: 'à {far} km', under: 'Sous l’horizon', station: 'Station spatiale', stationSay: 'Un point brillant qui traverse le ciel en quelques minutes sans clignoter. Des astronautes y vivent.', way: '{a} → {b}, jusqu’à {alt}° de hauteur', mins: 'min', stationNone: 'Aucun passage visible ici dans la semaine qui vient.', stationPlace: 'L’heure dépend du lieu. Choisissez d’abord le vôtre.', stationEv: 'La Station spatiale passe à {t}',
+    ecSun: 'Éclipse de Soleil', ecMoon: 'Éclipse de Lune', ecPart: 'Vers {t}, {p} % du Soleil est caché', ecAll: 'Vers {t}, le Soleil est entièrement caché pendant {n} min', ecRed: '{a}–{b} : la Lune est tout entière dans l’ombre de la Terre et paraît rousse', ecShade: '{a}–{b} : une partie de la Lune est dans l’ombre de la Terre', ecEyes: 'Ne regardez jamais le Soleil sans lunettes d’éclipse.',
+    coming: 'Bientôt', pair: '{a} et {b} côte à côte', pairAt: '{t}, {dir}, {alt}° de hauteur', apart: 'écart d’environ {n} fois la largeur de la Lune', fullSay: 'Se lève au coucher du Soleil et reste toute la nuit', newSay: 'Pas de clair de lune, les nuits les plus noires pour les étoiles',
+    shower: 'Étoiles filantes : {n}', sides: 'nord,nord-est,est,sud-est,sud,sud-ouest,ouest,nord-ouest', peak: 'Pic : nuit du {date}', rate: 'environ {r} étoiles filantes par heure sous un ciel noir', moonThen: 'Lune éclairée à {p} % cette nuit-là',
+    source: 'Calculé sur cet appareil : les planètes d’après les éléments orbitaux du JPL, la Lune d’après la série de l’Astronomical Almanac, à une ou deux minutes près. Images de la Lune, du Soleil et des planètes : NASA. Orbite de la Station spatiale : CelesTrak. Étoiles filantes : American Meteor Society. Nuages : données ouvertes du centre météorologique européen, le CEPMMT (ECMWF, CC BY 4.0), adaptées pour cette page.',
+    tool: 'Ouvrir l’outil complet', dirs: 'N,NE,E,SE,S,SO,O,NO', dateLoc: 'fr',
+    names: { mercury: 'Mercure', venus: 'Vénus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturne', moon: 'Lune' },
+    showerNames: { gem: 'Géminides', urs: 'Ursides', qua: 'Quadrantides', lyr: 'Lyrides', eta: 'Êta Aquarides', sda: 'Delta Aquarides du Sud', per: 'Perséides', ori: 'Orionides' } },
+  pl: { widget: 'Dodaj do ekranu głównego', cl: { sky: 'Czy dziś w nocy będzie pogodnie?', thin: 'Cienkie chmury przez całą noc, jasne gwiazdy mogą prześwitywać', veil: 'Cienkie chmury od {a} do {b}, jasne gwiazdy mogą prześwitywać', thinword: 'Cienkie chmury', clear: 'Pogodnie przez całą noc', part: 'Pogodnie od {a} do {b}', mixed: 'Zmienne zachmurzenie, najmniejsze około {a}', cloudy: 'Pochmurno przez całą noc', by: 'Prognoza: ECMWF', hour: '{t}: chmury zakrywają {p}% nieba' }, title: 'Dziś w nocy', other: 'Zobacz niebo innej nocy', otherSay: 'Można wybrać dowolną datę od 1900 do 2050 roku.',
+    skyNow: 'Niebo teraz', skyDark: 'Niebo po zmroku ({t})', tap: 'Dotknij gwiazdy, aby zobaczyć jej nazwę.', hold: 'Środek mapy to punkt dokładnie nad głową, a brzeg to horyzont.',
+    byZone: 'Pokazane dla miejsca: {c}, według twojej strefy czasowej.', noLoc: 'Nie udało się odczytać położenia.', sunName: 'Słońce',
+    ask: 'Aby podać, kiedy co wschodzi i zachodzi, strona musi znać twoje przybliżone położenie. Zostaje ono na tym urządzeniu.', askBtn: 'Użyj mojej lokalizacji',
+    noPlace: 'Bez położenia nie da się obliczyć godzin. Księżyc i roje meteorów są poniżej mimo to.',
+    sun: 'Słońce', sunset: 'Zachód', dark: 'Zmrok', sunrise: 'Wschód', noSet: 'Słońce tej nocy nie zachodzi.',
+    moon: 'Księżyc', wall: 'Ustaw jako żywą tapetę', lit: 'oświetlony w {p}%', rises: 'Wschód {t}', sets: 'Zachód {t}', upNow: 'Teraz na niebie',
+    phases: ['Nów', 'Przybywający sierp', 'Pierwsza kwadra', 'Przybywający, przed pełnią', 'Pełnia', 'Ubywający, po pełni', 'Ostatnia kwadra', 'Ubywający sierp'],
+    planets: 'Planety', best: 'Najlepiej o {t}: {dir}, {alt}° nad horyzontem', span: 'Widoczna {a}–{b}', notTonight: 'Nie tej nocy: {why}', nearSun: 'zbyt blisko Słońca', down: 'całą noc pod horyzontem',
+    stars: 'Jasne gwiazdy na niebie', starsAt: 'Jasne gwiazdy po zmroku ({t})', up: '{dir}, {alt}° nad horyzontem', find: 'Znajdź', evAsk: 'Przypomnij mi tej nocy', evOn: 'Przypomnienie ustawione · Wyłącz', evTitle: 'Dziś w nocy: {name}', evText: 'Znajdź ciemne miejsce, daj oczom dwadzieścia minut na przyzwyczajenie się do ciemności i patrz na duży kawałek nieba.', evNo: 'Telefon nie zezwolił na powiadomienia. Można je włączyć w ustawieniach, w ChronosphereX.',
+    change: 'Zmień miejsce', forTown: 'Pokazane dla miejsca: {c}.', forHere: 'Pokazane dla twojego położenia.', typeTown: 'Wpisz miejscowość', stays: 'Twoje położenie zostaje na tym urządzeniu.', cal: 'Kalendarz Księżyca', calBack: 'Poprzedni miesiąc', calNext: 'Następny miesiąc', nowThere: 'W tej chwili', farKm: '{far} km stąd', under: 'Pod horyzontem', station: 'Stacja kosmiczna', stationSay: 'Jasny punkt, który w kilka minut przelatuje po niebie i nie mruga. Na pokładzie mieszkają astronauci.', way: '{a} → {b}, najwyżej {alt}°', mins: 'min', stationNone: 'W najbliższym tygodniu nie będzie tu widocznego przelotu.', stationPlace: 'Godzina zależy od miejsca. Najpierw je wybierz.', stationEv: 'Przelot stacji kosmicznej: {t}',
+    ecSun: 'Zaćmienie Słońca', ecMoon: 'Zaćmienie Księżyca', ecPart: 'Około {t} zakryte jest {p}% Słońca', ecAll: 'Około {t} Słońce jest całkowicie zakryte przez {n} min', ecRed: '{a}–{b}: cały Księżyc jest w cieniu Ziemi i wygląda na czerwony', ecShade: '{a}–{b}: część Księżyca jest w cieniu Ziemi', ecEyes: 'Nigdy nie patrz na Słońce bez okularów do zaćmień.',
+    coming: 'Wkrótce', pair: '{a} i {b} blisko siebie', pairAt: '{t}, {dir}, {alt}° nad horyzontem', apart: 'odstęp: około {n} szerokości Księżyca', fullSay: 'Wschodzi o zachodzie Słońca i świeci całą noc', newSay: 'Bez światła Księżyca, najciemniejsze noce na gwiazdy',
+    shower: 'Rój meteorów: {n}', sides: 'północ,północny wschód,wschód,południowy wschód,południe,południowy zachód,zachód,północny zachód', peak: 'Maksimum: {date}', rate: 'przy ciemnym niebie około {r} meteorów na godzinę', moonThen: 'Księżyc tej nocy oświetlony w {p}%',
+    source: 'Obliczone na tym urządzeniu: planety z elementów orbit JPL, Księżyc z szeregu Astronomical Almanac, z dokładnością do minuty, dwóch. Zdjęcia Księżyca, Słońca i planet: NASA. Orbita stacji kosmicznej: CelesTrak. Roje meteorów: American Meteor Society. Chmury: otwarte dane europejskiego centrum pogodowego ECMWF (CC BY 4.0), przetworzone na potrzeby tej strony.',
+    tool: 'Otwórz całe narzędzie', dirs: 'N,NE,E,SE,S,SW,W,NW', dateLoc: 'pl',
+    names: { mercury: 'Merkury', venus: 'Wenus', mars: 'Mars', jupiter: 'Jowisz', saturn: 'Saturn', moon: 'Księżyc' },
+    showerNames: { gem: 'Geminidy', urs: 'Ursydy', qua: 'Kwadrantydy', lyr: 'Lirydy', eta: 'Eta Akwarydy', sda: 'Południowe Delta Akwarydy', per: 'Perseidy', ori: 'Orionidy' } },
+  es: { widget: 'Añadir a la pantalla de inicio', cl: { sky: '¿Estará despejado esta noche?', thin: 'Nubes finas toda la noche, las estrellas brillantes pueden verse', veil: 'Nubes finas de {a} a {b}, las estrellas brillantes pueden verse', thinword: 'Nubes finas', clear: 'Despejado toda la noche', part: 'Despejado de {a} a {b}', mixed: 'Nubes a ratos, menos hacia las {a}', cloudy: 'Nublado toda la noche', by: 'Pronóstico: ECMWF', hour: '{t}: {p} % del cielo con nubes' }, title: 'Esta noche', other: 'Ver el cielo de otra noche', otherSay: 'Puedes elegir cualquier fecha de 1900 a 2050.',
+    skyNow: 'El cielo ahora', skyDark: 'El cielo al anochecer ({t})', tap: 'Toca una estrella para ver su nombre.', hold: 'El centro del mapa está justo encima de ti y el borde es el horizonte.',
+    byZone: 'Se muestra para {c}, según tu zona horaria.', noLoc: 'No se pudo leer tu ubicación.', sunName: 'Sol',
+    ask: 'Para decir cuándo sale y se pone cada cosa, la página necesita saber más o menos dónde estás. Tu ubicación se queda en este dispositivo.', askBtn: 'Usar mi ubicación',
+    noPlace: 'Sin tu ubicación no se pueden calcular las horas. La Luna y las lluvias de estrellas están abajo de todos modos.',
+    sun: 'El Sol', sunset: 'Puesta', dark: 'Anochece', sunrise: 'Salida', noSet: 'El Sol no se pone esta noche.',
+    moon: 'La Luna', wall: 'Usar como fondo animado', lit: 'iluminada al {p} %', rises: 'Sale {t}', sets: 'Se pone {t}', upNow: 'En el cielo ahora',
+    phases: ['Luna nueva', 'Luna creciente', 'Cuarto creciente', 'Gibosa creciente', 'Luna llena', 'Gibosa menguante', 'Cuarto menguante', 'Luna menguante'],
+    planets: 'Planetas', best: 'Mejor a las {t}: {dir}, {alt}° de altura', span: 'Visible {a}–{b}', notTonight: 'Esta noche no: {why}', nearSun: 'demasiado cerca del Sol', down: 'bajo el horizonte toda la noche',
+    stars: 'Estrellas brillantes en el cielo', starsAt: 'Estrellas brillantes al anochecer ({t})', up: '{dir}, {alt}° de altura', find: 'Buscar', evAsk: 'Recordármelo esa noche', evOn: 'Recordatorio activado · Quitar', evTitle: 'Esta noche: las {name}', evText: 'Busca un lugar oscuro, deja que tus ojos se acostumbren veinte minutos a la oscuridad y mira una parte amplia del cielo.', evNo: 'El teléfono no permitió las notificaciones. Puedes activarlas en sus ajustes, en ChronosphereX.',
+    change: 'Cambiar lugar', forTown: 'Se muestra para {c}.', forHere: 'Se muestra para tu ubicación.', typeTown: 'Escribe una ciudad', stays: 'Tu ubicación se queda en este dispositivo.', cal: 'Calendario lunar', calBack: 'Mes anterior', calNext: 'Mes siguiente', nowThere: 'Ahora mismo', farKm: 'a {far} km', under: 'Bajo el horizonte', station: 'Estación Espacial', stationSay: 'Un punto brillante que cruza el cielo en pocos minutos sin parpadear. A bordo viven astronautas.', way: 'de {a} a {b}, hasta {alt}° de altura', mins: 'min', stationNone: 'No habrá ningún paso visible aquí en la próxima semana.', stationPlace: 'La hora depende del lugar. Elige primero el tuyo.', stationEv: 'La Estación Espacial pasa a las {t}',
+    ecSun: 'Eclipse de Sol', ecMoon: 'Eclipse de Luna', ecPart: 'Hacia las {t} se cubre el {p} % del Sol', ecAll: 'Hacia las {t} el Sol queda cubierto del todo durante {n} min', ecRed: '{a}–{b}: toda la Luna está en la sombra de la Tierra y se ve rojiza', ecShade: '{a}–{b}: una parte de la Luna está en la sombra de la Tierra', ecEyes: 'No mires nunca al Sol sin gafas para eclipses.',
+    coming: 'Próximamente', pair: '{a} y {b}, muy cerca', pairAt: '{t}, {dir}, {alt}° de altura', apart: 'a unos {n} anchos de Luna', fullSay: 'Sale al ponerse el Sol y está toda la noche en el cielo', newSay: 'Sin luz de la Luna, las noches más oscuras para ver estrellas',
+    shower: 'Lluvia de estrellas: {n}', sides: 'norte,noreste,este,sureste,sur,suroeste,oeste,noroeste', peak: 'Máximo: noche del {date}', rate: 'con cielo oscuro, unas {r} estrellas fugaces por hora', moonThen: 'Luna iluminada al {p} % esa noche',
+    source: 'Calculado en este dispositivo: los planetas con los elementos orbitales del JPL, la Luna con la serie del Astronomical Almanac, con uno o dos minutos de error. Imágenes de la Luna, del Sol y de los planetas: NASA. Órbita de la Estación Espacial: CelesTrak. Lluvias de estrellas: American Meteor Society. Nubes: datos abiertos del centro meteorológico europeo ECMWF (CC BY 4.0), adaptados para esta página.',
+    tool: 'Abrir la herramienta completa', dirs: 'N,NE,E,SE,S,SO,O,NO', dateLoc: 'es',
+    names: { mercury: 'Mercurio', venus: 'Venus', mars: 'Marte', jupiter: 'Júpiter', saturn: 'Saturno', moon: 'Luna' },
+    showerNames: { gem: 'Gemínidas', urs: 'Úrsidas', qua: 'Cuadrántidas', lyr: 'Líridas', eta: 'Eta Acuáridas', sda: 'Delta Acuáridas del Sur', per: 'Perseidas', ori: 'Oriónidas' } },
+};
+// The best night of each meteor shower (the evening's date) and the hourly rate under a dark sky where the American
+// Meteor Society gives one (amsmeteors.org/calendar and /meteor-showers/major-meteor-showers, read 25 November 2026).
+// To be carried on from that calendar once the last of these has passed.
+const SHOWERS = [['gem', 2026, 12, 13, '60–70'], ['urs', 2026, 12, 21, '5–10'], ['qua', 2027, 1, 3, '25'], ['lyr', 2027, 4, 21, ''],
+  ['eta', 2027, 5, 5, '10–30'], ['sda', 2027, 7, 30, ''], ['per', 2027, 8, 12, '30–50'], ['ori', 2027, 10, 21, '10–20']];
+const face = id => `<img src="img/planet/${id}.webp" width="68" height="51" alt="" loading="lazy">`;          // NASA's picture of a planet (scripts/planets_build.py)
+const PLANETS = ['venus', 'jupiter', 'mars', 'saturn', 'mercury'];          // in the order of how bright they usually are
+
+const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
+let lang = q.get('lang') || (document.querySelector('base') && document.documentElement.lang);          // web/tr/ and the others: that language's own address (scripts/build_sky_pages.mjs)
+try { lang = lang || localStorage.getItem('chrono-lang'); } catch { /* private mode */ }
+try { if ((q.get('lang') || document.querySelector('base')) && STR[lang]) localStorage.setItem('chrono-lang', lang); } catch { /* private mode */ }
+if (!STR[lang]) lang = (navigator.languages || [navigator.language || 'en']).map(l => l.slice(0, 2).toLowerCase()).find(l => STR[l]) || 'en';
+const T = STR[lang], fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+if (document.documentElement.lang !== lang) { document.documentElement.lang = lang; document.title = `${T.title} · ChronosphereX`; }
+$('lang').value = lang; $('lang').onchange = e => { location.href = `${new URL(`tonight.html?lang=${e.target.value}`, document.baseURI)}${location.hash}`; };
+for (const [id, k] of [['title', 'title'], ['movebtn', 'change'], ['placesay', 'stays'], ['stationtitle', 'station'], ['askwords', 'ask'], ['askbtn', 'askBtn'], ['noplace', 'noPlace'], ['suntitle', 'sun'], ['moontitle', 'moon'], ['planetstitle', 'planets'], ['showerstitle', 'coming'], ['source', 'source'], ['tool', 'tool']]) $(id).textContent = T[k];
+$('usebtn').lastElementChild.textContent = T.askBtn; $('place').placeholder = T.typeTown; $('place').setAttribute('aria-label', T.typeTown); $('from').textContent = { en: 'Sources', tr: 'Kaynaklar', de: 'Quellen', fr: 'Sources', pl: 'Źródła', es: 'Fuentes' }[lang]; $('source').textContent = T.source.replace(/\. (?=\p{Lu})/gu, '.\n');          // folded: for whoever wants to know, a line for each
+$('tool').href = `./?lang=${lang}`; $('other').href = `that-night.html?lang=${lang}`; $('otherb').textContent = T.other; $('otheri').textContent = T.otherSay; document.querySelector('.logo').href = `./?lang=${lang}`;
+
+const RAD = Math.PI / 180, MIN = 60000, HOUR = 3600000;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// every time on the page is told by the clock kept at the place it is shown for: the device's own, or that of a town chosen from the list
+let clock = null, here = null, chosen = null, guess = null, place_ = null, waiting = true;          // here: the visitor's own place; chosen: a town picked from the list; guess: the time zone's place; place_: the one of them the page is worked out for; waiting: the time zone's place is still being looked up
+const zone = () => (place_ && place_ === chosen ? chosen.zone : undefined), hm = t => clock.format(new Date(t));          // 17:26, or 5:26 PM where the language counts hours so
+const wall = ms => new Date(ms + (zone() ? offset(ms, zone()) : -new Date(ms).getTimezoneOffset() * MIN));          // that clock's date and time, to be read with the getUTC functions
+const when = (y, m, d, h = 0) => (zone() ? moment(y, m, d, `${h}:00`, zone()) : +new Date(y, m - 1, d, h));          // and back
+const first = t => t.charAt(0).toLocaleUpperCase(lang) + t.slice(1);          // a line begins with a capital
+const dirOf = az => T.sides.split(',')[Math.round(az / 45) % 8];
+// a phone that can be held up to the sky (the same test as js/point.js): then each thing has a button that finds it there
+const canPoint = window.matchMedia('(pointer: coarse)').matches && ('ondeviceorientationabsolute' in window || typeof window.DeviceOrientationEvent?.requestPermission === 'function');
+// In the Android app: a reminder on the evening a meteor shower is best, at 21:00 (the app's own notification, which
+// opens this page). The app keeps them; this page shows which are set and asks for or drops one with a press.
+// the app's live wallpaper: the Moon as it is, on the phone's home screen (an older app has none)
+if (typeof window.ChronoApp?.wallpaper === 'function') { $('wall').textContent = T.wall; $('wall').hidden = false; $('wall').onclick = () => window.ChronoApp.wallpaper(); }
+if (typeof window.ChronoApp?.widget === 'function') { $('widget').textContent = T.widget; $('widget').hidden = false; $('widget').onclick = () => window.ChronoApp.widget(); }          // the Moon and the night on the phone's home screen
+const app = window.ChronoApp, canRemind = !!app && typeof app.remindAt === 'function';
+let reminded = canRemind ? String(app.events() || '').split(',').filter(Boolean) : [];
+window.__chronoEvent = (id, on, refused) => { reminded = on ? [...new Set([...reminded, id])] : reminded.filter(k => k !== id); $('evno').hidden = !refused; render(); };
+const findLink = name => canPoint ? `<a class="btn find" href="./?point=1&find=${encodeURIComponent(name)}&lang=${lang}">${esc(T.find)}</a>` : '';
+
+/** Height above the horizon and compass bearing of a place in the sky (J2000 degrees) at a moment, from a place on Earth.
+ *  The place is first carried to the equator of the date (the Earth's axis has turned 0.36 degrees since 2000: a minute and a half). */
+let P = precession(Date.now());
+function altAz(ra0, dec0, ms, lat, lon) {
+  const x0 = Math.cos(dec0 * RAD) * Math.cos(ra0 * RAD), y0 = Math.cos(dec0 * RAD) * Math.sin(ra0 * RAD), z0 = Math.sin(dec0 * RAD);
+  const x = P[0] * x0 + P[1] * y0 + P[2] * z0, y = P[3] * x0 + P[4] * y0 + P[5] * z0, z = P[6] * x0 + P[7] * y0 + P[8] * z0;
+  const ra = Math.atan2(y, x) / RAD, dec = Math.asin(Math.max(-1, Math.min(1, z))) / RAD;
+  const h = (gmst(ms) + lon - ra) * RAD, d = dec * RAD, f = lat * RAD;
+  const alt = Math.asin(Math.sin(d) * Math.sin(f) + Math.cos(d) * Math.cos(f) * Math.cos(h));
+  const az = Math.atan2(-Math.cos(d) * Math.sin(h), Math.sin(d) * Math.cos(f) - Math.cos(d) * Math.sin(f) * Math.cos(h));
+  return { alt: alt / RAD, az: (az / RAD + 360) % 360 };
+}
+/** When a height (degrees, a function of time) passes `level` between two moments: [{ t, up }], to a second or so. */
+function crossings(height, from, to, level, step = 6 * MIN) {
+  const out = []; let a0 = height(from) - level;
+  for (let t = from + step; t <= to; t += step) {
+    const a = height(t) - level;
+    if ((a0 < 0) !== (a < 0)) {
+      let lo = t - step, hi = t;
+      for (let i = 0; i < 14; i++) { const mid = (lo + hi) / 2; if ((height(mid) - level < 0) === (a0 < 0)) lo = mid; else hi = mid; }
+      out.push({ t: (lo + hi) / 2, up: a > 0 });
+    }
+    a0 = a;
+  }
+  return out;
+}
+/**
+ * The Moon as it stands in the sky at a moment: NASA's picture of its near side, turned as it is seen from the place, and
+ * lit from where the Sun is. Without a place it is seen from the north, the pole of the sky upwards. The Moon's north is
+ * taken towards the pole of the Earth's orbit; its own axis keeps within 1.5 degrees of it.
+ */
+let photo = null;
+{ const i = new Image(); i.onload = () => { photo = i; render(); }; i.src = 'img/moon.webp'; }
+function drawMoon(ms, at) {
+  const flat = (a, b) => [Math.cos(a) * Math.sin(b), Math.cos(a) * Math.cos(b), Math.sin(a)], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  // height and bearing (radians): on the horizon of the place, or on the sky's own equator, where what is to the right has less right ascension
+  const spot = (ra, dec) => { if (!at) return [dec * RAD, -ra * RAD]; const h = altAz(ra, dec, ms, at.lat, at.lon); return [h.alt * RAD, h.az * RAD]; };
+  const m = moon(ms, at?.lat ?? null, at?.lon ?? null), s = planet('sun', ms), [alt, az] = spot(m.ra, m.dec);
+  const eye = flat(alt, az), right = [Math.cos(az), -Math.sin(az), 0], up = [-Math.sin(alt) * Math.sin(az), -Math.sin(alt) * Math.cos(az), Math.cos(alt)];
+  const sun = flat(...spot(s.ra, s.dec)), pole = flat(...spot(270, 66.56)), L = [dot(sun, right), dot(sun, up), -dot(sun, eye)];          // to the right, upwards, towards the eye
+  const c = $('moonpic'), n = c.width = c.height = Math.round(104 * Math.min(3, Math.max(1, devicePixelRatio || 1))), x = c.getContext('2d', { willReadFrequently: true }), R = n / 2 - 1;
+  x.translate(n / 2, n / 2); x.rotate(Math.atan2(dot(pole, right), dot(pole, up))); x.imageSmoothingQuality = 'high';
+  if (photo) x.drawImage(photo, -R, -R, 2 * R, 2 * R); else { x.fillStyle = '#d8d0c0'; x.beginPath(); x.arc(0, 0, R, 0, 2 * Math.PI); x.fill(); }
+  const d = x.getImageData(0, 0, n, n), b = d.data;
+  for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k += 4) {
+    if (!b[k + 3]) continue;
+    const u = (i + 0.5 - n / 2) / R, v = (n / 2 - j - 0.5) / R, z = Math.sqrt(Math.max(0, 1 - u * u - v * v)), h = Math.max(0, u * L[0] + v * L[1] + z * L[2] + 0.01);
+    // the ground of the Moon scatters light back: a full Moon is as bright at its edge as in its middle
+    const lit = Math.min(1, 0.65 * 2 * h / (h + z + 0.02) + 0.35 * 1.1 * h) ** 0.7;
+for (const [i_, sky] of [[0, 17], [1, 22], [2, 32]]) b[k + i_] = b[k + i_] * (0.09 + 0.91 * lit) + sky * (1 - lit);          // the night side: the card's own dark, and a little of the Earth's light on it
+  }
+  x.putImageData(d, 0, 0);
+}
+// ---- the Moon calendar: a month, each day with the Moon as it is at nine in the evening there
+const cal = { y: 0, m: 0, d: 0, key: '' };
+function calendar() {
+  if (!$('calfold').open || !place_) return;
+  const w = wall(Date.now()), today = ymd(w); if (!cal.y) Object.assign(cal, { y: w.getUTCFullYear(), m: w.getUTCMonth() + 1, d: w.getUTCDate() });
+  const { lat, lon } = place_, south = lat < 0, sunday = lang === 'en' ? 0 : 1, names = new Intl.DateTimeFormat(T.dateLoc, { weekday: 'short', timeZone: 'UTC' });
+  const upper = t => t.charAt(0).toLocaleUpperCase(lang) + t.slice(1), first = new Date(Date.UTC(cal.y, cal.m - 1, 1)), n = new Date(Date.UTC(cal.y, cal.m, 0)).getUTCDate(); cal.d = Math.min(cal.d, n);
+  $('calmonth').textContent = upper(new Intl.DateTimeFormat(T.dateLoc, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(first));
+  const key = [cal.y, cal.m, lat, lon, today, !!photo].join(); if (key !== cal.key) {
+    cal.key = key; $('calweek').innerHTML = Array.from({ length: 7 }, (_, i) => `<span>${esc(names.format(new Date(Date.UTC(2023, 0, 1 + sunday + i))))}</span>`).join('');          // 1 January 2023 was a Sunday
+    const big = phasesAhead(when(cal.y, cal.m, 1), n).map(p => [wall(p.t).getUTCMonth() + 1, wall(p.t).getUTCDate()]).filter(p => p[0] === cal.m).map(p => p[1]);
+    $('caldays').innerHTML = Array.from({ length: n }, (_, i) => `<button type="button" data-day="${i + 1}" class="${ymd(new Date(Date.UTC(cal.y, cal.m - 1, i + 1))) === today ? 'today' : big.includes(i + 1) ? 'big' : ''}"${i ? '' : ` style="grid-column-start:${(first.getUTCDay() - sunday + 7) % 7 + 1}"`}><span>${i + 1}</span><canvas aria-hidden="true"></canvas></button>`).join('');
+    const k = Math.min(3, Math.max(1, devicePixelRatio || 1));
+    for (const b of $('caldays').children) {
+      const t = when(cal.y, cal.m, +b.dataset.day, 21), lit = moon(t).lit, grows = moon(t + 6 * HOUR).lit > lit, c = b.querySelector('canvas'); c.width = c.height = 32 * k;
+      moonFace(c.getContext('2d'), [16 * k, 16 * k], 15 * k, grows !== south ? 0 : Math.PI, south ? Math.PI / 2 : -Math.PI / 2, lit, { K: k, glow: false });          // seen from the south it stands on its head
+    }
+  }
+  for (const b of $('caldays').children) b.setAttribute('aria-pressed', String(+b.dataset.day === cal.d));
+  const t = when(cal.y, cal.m, cal.d, 21), o = moon(t), from = when(cal.y, cal.m, cal.d), high = t => { const q = moon(t, lat, lon); return altAz(q.ra, q.dec, t, lat, lon).alt; }, ev = crossings(high, from, from + 24 * HOUR, -0.833, 10 * MIN);
+  const lines = [[phaseName(o.lit, moon(t + 6 * HOUR).lit > o.lit), fill(T.lit, { p: Math.round(o.lit * 100) })], ev.map(e => fill(e.up ? T.rises : T.sets, { t: hm(e.t) }))];
+  $('calsay').innerHTML = `<b>${esc(upper(new Intl.DateTimeFormat(T.dateLoc, { day: 'numeric', month: 'long', weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(cal.y, cal.m - 1, cal.d)))))}</b>${lines.map(l => `<span>${esc(l.join(' · '))}</span>`).join('')}`;
+}
+const calGo = by => { const d = new Date(Date.UTC(cal.y, cal.m - 1 + by, 1)); Object.assign(cal, { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1 }); calendar(); };
+$('calback').onclick = () => calGo(-1); $('calnext').onclick = () => calGo(1); $('calfold').ontoggle = calendar;
+$('caldays').onclick = e => { const b = e.target.closest('button'); if (b) { cal.d = +b.dataset.day; calendar(); } };
+$('caltitle').textContent = T.cal; $('calback').ariaLabel = T.calBack; $('calnext').ariaLabel = T.calNext;
+const phaseName = (lit, growing) => T.phases[lit < 0.03 ? 0 : lit > 0.97 ? 4 : lit < 0.42 ? (growing ? 1 : 7) : lit <= 0.58 ? (growing ? 2 : 6) : (growing ? 3 : 5)];
+
+let sky = null;
+fetch('data/sky.json').then(r => r.json()).then(d => { sky = d; render(); }).catch(() => null);
+try { const k = JSON.parse(localStorage.getItem('chrono-town')); if (k && Number.isFinite(k.lat) && Number.isFinite(k.lon) && k.name && k.zone) { offset(Date.now(), k.zone); chosen = k; } } catch { /* private mode, or a zone nobody knows */ }
+try { const k = JSON.parse(localStorage.getItem('chrono-place')); if (k && Number.isFinite(k.lat) && Number.isFinite(k.lon)) here = k; } catch { /* private mode */ }
+
+// ---- the map of the sky over the place, now or once it is dark
+let night = null, aimed = null;
+speak(lang, { sun: T.sunName, names: T.names, dirs: T.dirs.split(',').filter((_, i) => i % 2 === 0).join() });
+function paint() {
+  const c = $('map'), w = c.clientWidth; if (!night || !w) return;
+  const dpr = Math.min(3, devicePixelRatio || 1), px = Math.round(w * dpr); if (c.width !== px) c.width = c.height = px;
+  const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, w); draw(x, w / 2, w / 2, w / 2 - 21, Math.max(1, Math.min(1.25, w / 420)), night, { mark: aimed?.v });
+}
+function tell() {          // what was pressed, or how to
+  if (!aimed) { $('star').textContent = T.tap; return; }
+  const [e, n, u] = turn(night.M, aimed.v), alt = Math.asin(Math.max(-1, Math.min(1, u))) / RAD;
+  if (alt <= 0) { aimed = null; return tell(); }
+  $('star').innerHTML = `<strong>${esc(aimed.name || aimed.con)}</strong> ${esc(fill(T.up, { dir: dirOf((Math.atan2(e, n) / RAD + 360) % 360), alt: Math.round(alt) }))} ${aimed.name && aimed.id !== 'sun' ? findLink(aimed.name) : ''}`;
+}
+$('map').onclick = e => { const b = $('map').getBoundingClientRect(), R = b.width / 2 - 21, X = e.clientX - b.left - b.width / 2, Y = e.clientY - b.top - b.width / 2; if (!night || Math.hypot(X, Y) > R + 8) return; aimed = pressed(night, X, Y, R); tell(); paint(); };
+window.addEventListener('resize', paint); document.fonts?.ready.then(paint); load(part => { paint(part); if (part === 'moon') { cal.key = ''; calendar(); } });
+function over(at, now) {          // the sky at a moment over the place
+  night = scene(at, place_.lat, place_.lon); if (aimed?.id) { const o = aimed.id === 'moon' ? night.moon : aimed.id === 'sun' ? night.sun : night.planets.find(p => p.id === aimed.id); aimed.v = vec(o.ra, o.dec); }
+  $('sky').hidden = false; $('skysay').textContent = at === now ? T.skyNow : fill(T.skyDark, { t: hm(at) }); $('map').setAttribute('aria-label', `${$('skysay').textContent}. ${T.hold}`);
+  tell(); paint();
+}
+
+// ---- what is coming: the meteor showers, the full and the new Moon, the evenings on which the Moon stands beside a planet or two planets meet
+const apartOf = (a, b) => Math.acos(Math.max(-1, Math.min(1, Math.sin(a.dec * RAD) * Math.sin(b.dec * RAD) + Math.cos(a.dec * RAD) * Math.cos(b.dec * RAD) * Math.cos((a.ra - b.ra) * RAD)))) / RAD;
+/** The meetings of the next `days` nights that can be seen from a place, each on its closest night, at its best hour: [{ a, b, t, d, alt, az }]. */
+function meetings(from, days, { lat, lon }) {
+  const found = [], bright = ['venus', 'jupiter', 'mars', 'saturn'], pairs = [...bright.map(p => ['moon', p, 5.5]), ...bright.flatMap((a, i) => bright.slice(i + 1).map(b => [a, b, 2]))];
+  const w = wall(from), nights = Array.from({ length: days }, (_, n) => when(w.getUTCFullYear(), w.getUTCMonth() + 1, w.getUTCDate() + n - (w.getUTCHours() < 12 ? 1 : 0), 12));
+  for (const [a, b, near] of pairs) {
+    let run = null; const end = () => { if (run) found.push(run); run = null; };
+    for (const n of nights) {
+      const mid = n + 12 * HOUR, get = (id, t) => (id === 'moon' ? moon(t, lat, lon) : planet(id, t));
+      if (apartOf(get(a, mid), get(b, mid)) > near + 5) { end(); continue; }
+      let best = null;
+      for (let t = n; t < n + 24 * HOUR; t += 20 * MIN) {
+        if (t < from) continue; const s = planet('sun', t); if (altAz(s.ra, s.dec, t, lat, lon).alt > -7) continue;
+        const p = get(a, t), o = get(b, t), at = altAz(p.ra, p.dec, t, lat, lon), alt = Math.min(at.alt, altAz(o.ra, o.dec, t, lat, lon).alt); if (alt < 10) continue;
+        const late = wall(t).getUTCHours(), rank = Math.min(alt, 35) + (late >= 12 && late < 23 ? 40 : 0);          // an evening hour, if there is one, before the small hours
+        if (!best || rank > best.rank) best = { a, b, t, alt: at.alt, az: at.az, d: apartOf(p, o), rank };
+      }
+      if (!best || best.d > near) { end(); continue; }
+      if (run && best.d >= run.d) continue; run = best;
+    }
+    end();
+  }
+  return found;
+}
+/** The moments of full (180) and new (0) Moon in the next `days`, to the hour: where the Moon has gone that far round from the Sun. */
+function phasesAhead(from, days) {
+  const round = t => { const m = moon(t), s = planet('sun', t), e = o => { const a = o.ra * RAD, d = o.dec * RAD, k = 23.4393 * RAD; return Math.atan2(Math.sin(a) * Math.cos(k) + Math.tan(d) * Math.sin(k), Math.cos(a)) / RAD; }; return ((e(m) - e(s)) % 360 + 360) % 360; }, out = [];
+  for (let t = from, was = round(t); t < from + days * 24 * HOUR; t += 2 * HOUR) { const is = round(t + 2 * HOUR); if (was < 180 && is >= 180) out.push({ full: true, t: t + 2 * HOUR * (180 - was) / (is - was) }); if (is < was - 180) out.push({ full: false, t: t + 2 * HOUR * (360 - was) / (is + 360 - was) }); was = is; }
+  return out;
+}
+const BELL = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z"/><path d="M10 21.2h4"/></svg>';
+let known = { key: '' };
+const ymd = d => `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}`;
+/** A line with a leaf of a calendar: { ev, day, at, name, words, title, text }; in the app a bell that keeps a reminder for the moment `at`. */
+function leaf(o, now) {
+  const on = reminded.includes(o.ev), a = new Date(o.at), z = n => String(n).padStart(2, '0'), local = `${a.getFullYear()}-${z(a.getMonth() + 1)}-${z(a.getDate())}T${z(a.getHours())}:${z(a.getMinutes())}`;          // the phone's own clock keeps the reminder
+  const remind = canRemind && o.at > now ? `<button type="button" class="btn bell" data-ev="${o.ev}" data-when="${local}" aria-pressed="${on}" aria-label="${esc(on ? T.evOn : T.evAsk)}">${BELL}</button>` : '';
+  return `<div class="row coming"><div class="leaf"><b>${o.day.getUTCDate()}</b><span>${esc(new Intl.DateTimeFormat(T.dateLoc, { month: 'short', timeZone: 'UTC' }).format(o.day).replace('.', ''))}</span></div><div class="what"><b>${esc(o.name)}</b>${o.words.map(w => `<span>${esc(first(w))}</span>`).join('')}</div>${remind}</div>`;
+}
+function coming(now) {
+  const key = [Math.floor(now / HOUR), place_?.lat, place_?.lon].join(), dm = new Intl.DateTimeFormat(T.dateLoc, { day: 'numeric', month: 'long', timeZone: 'UTC' }), day = ms => { const w = wall(ms); w.setUTCHours(0, 0, 0, 0); return w; };          // day: a date without a time
+  if (known.key !== key) {          // worked out once an hour
+    const all = SHOWERS.filter(([, y, mo, d]) => when(y, mo, d + 1, 9) > now).slice(0, 2).map(([id, y, mo, d, rate]) => {
+      const lit = moon(when(y, mo, d, 23)).lit;
+      return { ev: `${id}-${y}`, day: new Date(Date.UTC(y, mo - 1, d)), at: when(y, mo, d, 21), name: fill(T.shower, { n: T.showerNames[id] }), title: fill(T.evTitle, { name: T.showerNames[id] }), text: T.evText,
+        words: [fill(T.peak, { date: `${d}–${dm.format(Date.UTC(y, mo - 1, d + 1))}` }), rate ? fill(T.rate, { r: rate }) : '', fill(T.moonThen, { p: Math.round(lit * 100) })].filter(Boolean) };
+    });
+    for (const { full, t } of phasesAhead(now, 45)) {          // a night is called by its evening
+      const d = day(t - 12 * HOUR), at = when(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), 20); if (at + 10 * HOUR < now) continue;
+      all.push({ ev: `${full ? 'full' : 'new'}-${ymd(d)}`, day: d, at, name: T.phases[full ? 4 : 0], words: [full ? T.fullSay : T.newSay] });
+    }
+    if (place_) for (const m of meetings(now, 45, place_)) {
+      const d = day(m.t), n = Math.round(m.d / 0.52);
+      all.push({ ev: `${m.a}-${m.b}-${ymd(d)}`, day: d, at: m.t - 15 * MIN, name: fill(T.pair, { a: T.names[m.a], b: T.names[m.b] }),
+        words: [fill(T.pairAt, { t: hm(m.t), dir: dirOf(m.az), alt: Math.round(m.alt) }), n > 1 ? fill(T.apart, { n }) : ''].filter(Boolean) });
+    }
+    known = { key, all: all.sort((a, b) => a.at - b.at).slice(0, 6) };
+  }
+  // the next eclipse seen from the place, however far ahead
+  if (place_ && dim.key !== key) { const mine = dim = { key, o: dim.at === place_ ? dim.o : null, at: place_ }; nextEclipse(now, place_.lat, place_.lon).then(e => { if (mine !== dim) return; dim.o = e && eclipse(e); rows(); }).catch(() => null); }
+  rows();
+}
+let dim = { key: '' };
+const rows = () => { const all = [...known.all, ...(dim.o ? [dim.o] : [])]; $('showerrows').innerHTML = all.map(o => leaf(o, Date.now())).join(''); $('showers').hidden = !all.length; };
+function eclipse({ sun, from, to, top, part, all }) {
+  const day = wall(from), min = all && Math.max(1, Math.round((all[1] - all[0]) / MIN)), name = sun ? T.ecSun : T.ecMoon; return { ev: `eclipse-${ymd(day)}`, day, at: from - 30 * MIN, name, words: [new Intl.DateTimeFormat(T.dateLoc, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(day),
+    sun ? (all ? fill(T.ecAll, { t: hm(top), n: min }) : fill(T.ecPart, { t: hm(top), p: Math.min(99, Math.round(part * 100)) })) : all ? fill(T.ecRed, { a: hm(all[0]), b: hm(all[1]) }) : fill(T.ecShade, { a: hm(from), b: hm(to) }), ...(sun ? [T.ecEyes] : [])] };
+}
+// ---- the Space Station's passes over the place, once a place is chosen: they are minutes apart from town to town
+let flight = null, seenFor = '', asked = false;
+function station(now) {
+  const own = here || chosen; $('stationsay').textContent = T.stationSay;
+  if (!own) {
+    if (!place_) return; $('station').hidden = false; $('stationnow').hidden = true;
+    if (!$('stationrows').querySelector('#stationask')) { $('stationrows').innerHTML = `<div class="row"><div class="what"><span>${esc(T.stationPlace)}</span></div><button type="button" class="btn find" id="stationask">${esc(T.change)}</button></div>`; $('stationask').onclick = () => { opened(true); $('where').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }; }
+    return;
+  }
+  if (!flight) { if (!asked) { asked = true; orbit().then(o => { if (o) { flight = { o }; render(); } else { asked = false; $('station').hidden = true; } }); } return; }
+  const key = [Math.floor(now / HOUR), own.lat, own.lon].join();
+  if (seenFor !== key) {
+    seenFor = key;
+    flight.all = passes(flight.o, now, 7, own.lat, own.lon).slice(0, 4).map(p => { const day = wall(p.from); return { ev: `iss-${ymd(day)}-${day.getUTCHours()}`, day, at: p.from - 10 * MIN, to: p.to, title: fill(T.stationEv, { t: hm(p.from) }),
+      name: `${hm(p.from)} · ${Math.max(1, Math.round((p.to - p.from) / MIN))} ${T.mins}`, words: [first(dirOf(p.az0) === dirOf(p.az1) ? fill(T.up, { dir: dirOf(p.az0), alt: Math.round(p.alt) }) : fill(T.way, { a: dirOf(p.az0), b: dirOf(p.az1), alt: Math.round(p.alt) }))] }; });
+  }
+  const rows = flight.all.filter(o => o.to > now); $('station').hidden = false;
+  $('stationrows').innerHTML = rows.length ? rows.map(o => leaf(o, now)).join('') : `<div class="row"><div class="what"><span>${esc(T.stationNone)}</span></div></div>`;
+  const row = $('stationnow'); row.hidden = false; row.querySelector('b').textContent = T.nowThere; if (canPoint && !row.querySelector('a')) row.insertAdjacentHTML('beforeend', findLink('ISS'));
+  flight.look = stationOver(flight.o, own.lat, own.lon); stationNow();
+}
+/** Where the Station is at this second; it goes on while the page is looked at. */
+function stationNow() {
+  if (!flight?.look || document.hidden || $('stationnow').hidden) return;
+  const l = flight.look(Date.now()); $('stationnow').querySelector('span').textContent = `${l.alt > 0 ? first(fill(T.up, { dir: dirOf(l.az), alt: Math.round(l.alt) })) : T.under} · ${fill(T.farKm, { far: Math.round(l.far).toLocaleString(T.dateLoc) })}`;
+}
+
+// ---- the clouds of the night, from the site's own copy of the forecast; without one that reaches to the morning the section stays away
+let cloudRun = 0;
+async function clouds(from, to) {
+  const C = T.cl, box = $('cloudbody'), run = ++cloudRun, { lat, lon } = place_, past = +new Intl.DateTimeFormat('en', { minute: 'numeric', timeZone: zone() }).format(from) - new Date(from).getUTCMinutes();
+  let list; try { list = await cloudHours(lat, lon, from, to, past); } catch { list = []; } if (run !== cloudRun) return;
+  const s = cloudSum(list); $('clouds').hidden = !s; if (!s) return;
+  const hr = t => new Intl.DateTimeFormat(lang, { hour: 'numeric', timeZone: zone() }).format(t).replace(/\s?(Uhr|h)$/, ''), step = Math.ceil(list.length / (hr(list[0].t).length > 2 ? 5 : 8)); $('cloudstitle').textContent = C.sky;
+  box.innerHTML = `<b class="cloudsay">${esc(fill(C[s.kind], { a: hm(s.from || from), b: hm(s.to || to) }))}</b><div class="cloudbars">${list.map((o, i) => `<div role="img" aria-label="${esc(fill(C.hour, { t: hm(o.t), p: Math.round(o.cloud) }) + (veiled(o) ? `, ${C.thinword.toLocaleLowerCase(lang)}` : ''))}"><i style="--c:${Math.round(o.cloud)}%;--h:${Math.round(o.thin)}%"></i><span>${i % step || (step > 2 && i > list.length - 2) ? '' : esc(hr(o.t))}</span></div>`).join('')}</div><p class="cloudfoot"><a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank" rel="noopener">${esc(C.by)}</a>${list.some(veiled) ? `<span><i></i>${esc(C.thinword)}</span>` : ''}</p>`;
+}
+function render() {
+  place_ = chosen || here || guess; clock = new Intl.DateTimeFormat(lang, { hour: 'numeric', minute: '2-digit', timeZone: zone() });
+  const now = Date.now(); station(now); calendar();
+  $('zone').hidden = !place_; $('zonesay').textContent = !place_ ? '' : place_ === chosen ? fill(T.forTown, { c: chosen.name }) : here ? T.forHere : fill(T.byZone, { c: guess.name });
+  if (place_ && typeof app?.placed === 'function') app.placed(place_.lat, place_.lon);          // the widget speaks of the same place
+  P = precession(now);
+  $('when').textContent = new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long', timeZone: zone() }).format(now);
+  // ---- the Moon: its phase needs no place; its rising and setting do
+  const m = moon(now, place_?.lat ?? null, place_?.lon ?? null), growing = moon(now + 12 * HOUR).lit > m.lit;
+  $('moonphase').textContent = phaseName(m.lit, growing);
+  $('moonlit').textContent = fill(T.lit, { p: Math.round(m.lit * 100) });
+  coming(now);
+  if (!place_) { drawMoon(now, null); $('ask').hidden = waiting; $('sun').hidden = $('planets').hidden = $('stars').hidden = true; $('moontimes').textContent = ''; $('moonfind').hidden = true; return; }
+  $('ask').hidden = true;
+  const { lat, lon } = place_;
+  const sunH = t => { const s = planet('sun', t); return altAz(s.ra, s.dec, t, lat, lon).alt; };
+  const from = now - 16 * HOUR, to = now + 34 * HOUR;
+  const sets = crossings(sunH, from, to, -0.833), civil = crossings(sunH, from, to, -6), naut = crossings(sunH, from, to, -12);
+  // Tonight: the night going on now (the Sun down and not yet climbing towards the morning), or else the next one.
+  // In the morning's twilight the night is over: tonight is the coming one.
+  const h0 = sunH(now), climbing = sunH(now + 10 * MIN) > h0;
+  const inNight = h0 < -6 || (h0 < -0.833 && !climbing), darkNow = inNight && h0 < -6;
+  const nightStart = inNight ? [...sets].reverse().find(e => !e.up && e.t <= now) : sets.find(e => !e.up && e.t > now);
+  const after = nightStart ? nightStart.t : now;
+  const rise = sets.find(e => e.up && e.t > Math.max(after, now));
+  const dusk = darkNow ? { t: now } : civil.find(e => !e.up && e.t > after - 1), dawn = civil.find(e => e.up && e.t > Math.max(after, now));
+  const darkSky = naut.find(e => !e.up && e.t > after - 1);
+  $('sun').hidden = false;
+  $('suntimes').innerHTML = nightStart || rise
+    ? [[T.sunset, nightStart], [T.dark, darkSky], [T.sunrise, rise]].map(([w, e]) => `<div><b>${e ? hm(e.t) : '—'}</b><span>${esc(w)}</span></div>`).join('')
+    : `<div style="grid-column:1/-1"><span>${esc(T.noSet)}</span></div>`;
+  // ---- the Moon's rising and setting, the next of each
+  const moonH = t => { const o = moon(t, lat, lon); return altAz(o.ra, o.dec, t, lat, lon).alt; };
+  const mEvents = crossings(moonH, now, now + 30 * HOUR, -0.833, 10 * MIN);
+  const mRise = mEvents.find(e => e.up), mSet = mEvents.find(e => !e.up), upNow = moonH(now) > 0;
+  drawMoon(upNow || !mRise ? now : mRise.t, place_);          // as it stands now, or as it will come up
+  // each part on a line of its own, kept whole ("Se pone 9:57", "Untergang 9:57", "Rises 5:50 PM"): the column is narrow,
+  // and parts joined by dots broke apart, leaving a dot alone on a line in German
+  $('moontimes').textContent = [upNow ? T.upNow : '', mRise ? fill(T.rises, { t: hm(mRise.t) }) : '', mSet ? fill(T.sets, { t: hm(mSet.t) }) : ''].filter(Boolean).map(s => s.replace(/ /g, ' ')).join('\n');
+  $('moonfind').outerHTML = findLink(T.names.moon).replace('class="btn find"', 'class="btn find" id="moonfind"') || '<a id="moonfind" hidden></a>';
+  // ---- the planets: seen while the Sun is 6 degrees or more below the horizon, and the planet 5 degrees or more above it
+  const win = dusk && dawn && dawn.t > dusk.t ? { from: dusk.t, to: dawn.t } : null;
+  const eve = darkNow ? [...civil].reverse().find(e => !e.up && e.t <= now)?.t ?? now : dusk?.t, along = t => 100 * (t - eve) / (dawn.t - eve);          // the whole night, for the bars
+  if (win) clouds(darkNow ? now : dusk.t, dawn.t); else { cloudRun++; $('clouds').hidden = true; }
+  $('planets').hidden = !win;
+  if (win) {
+    const rows = PLANETS.map(id => {
+      let best = null, first = null, last = null;
+      for (let t = win.from, last_ = false; !last_; t = Math.min(t + 10 * MIN, win.to)) {          // every ten minutes, and the night's very end (a planet rising before dawn is best then)
+        last_ = t >= win.to;
+        const p = planet(id, t), a = altAz(p.ra, p.dec, t, lat, lon);
+        if (a.alt > 5) { first ??= t; last = t; if (!best || a.alt > best.alt) best = { t, ...a }; }
+      }
+      const name = T.names[id];
+      if (!best) {
+        const p = planet(id, win.from), s = planet('sun', win.from);
+        const apart = Math.acos(Math.sin(p.dec * RAD) * Math.sin(s.dec * RAD) + Math.cos(p.dec * RAD) * Math.cos(s.dec * RAD) * Math.cos((p.ra - s.ra) * RAD)) / RAD;
+        return { up: false, html: `<div class="row planet off">${face(id)}<div class="what"><b>${esc(name)}</b><span>${esc(fill(T.notTonight, { why: apart < 25 ? T.nearSun : T.down }))}</span></div></div>` };
+      }
+      const words = [fill(T.best, { t: hm(best.t), dir: dirOf(best.az), alt: Math.round(best.alt) }), fill(T.span, { a: hm(first), b: hm(last) })];
+      return { up: true, html: `<div class="row planet">${face(id)}<div class="what"><b>${esc(name)}</b>${words.map(w => `<span>${esc(w)}</span>`).join('')}<i class="span" aria-hidden="true"><u style="left:${along(first).toFixed(1)}%;right:${(100 - along(last)).toFixed(1)}%"></u></i></div>${findLink(name)}</div>` };
+    });
+    $('planetrows').innerHTML = [...rows.filter(r => r.up), ...rows.filter(r => !r.up)].map(r => r.html).join('');
+  }
+  // ---- the brightest named stars above 15 degrees: now if it is dark, otherwise half an hour into the dark
+  const at = darkNow && h0 < -12 ? now : darkSky ? Math.max(darkSky.t + 30 * MIN, now) : null;
+  // the map: the same moment; where it never gets dark, the Sun's lowest point of the coming day
+  let low = at; if (!low) { low = now; for (let t = now; t < now + 24 * HOUR; t += 10 * MIN) if (sunH(t) < sunH(low)) low = t; }
+  over(low, now);
+  if (sky) {
+    $('stars').hidden = !at;
+    if (at) {
+      $('starstitle').textContent = at === now ? T.stars : fill(T.starsAt, { t: hm(at) });
+      const list = sky.stars.map(([name, ra, dec, v]) => ({ name, v, ...altAz(ra, dec, at, lat, lon) })).filter(s => s.alt > 15).sort((a, b) => a.v - b.v).slice(0, 8);
+      $('starrows').innerHTML = list.map(s => `<div class="row"><i class="dot" style="background:var(--ink)"></i><div class="what"><b>${esc(s.name)}</b><span>${esc(fill(T.up, { dir: dirOf(s.az), alt: Math.round(s.alt) }))}</span></div>${findLink(s.name)}</div>`).join('');
+    }
+  }
+}
+render();
+$('evno').textContent = T.evNo;
+$('all').addEventListener('click', e => {
+  const b = e.target.closest('button[data-ev]');
+  if (!b || !canRemind) return;
+  if (b.getAttribute('aria-pressed') === 'true') app.remindAt(b.dataset.ev, '', '', '');
+  else { const o = [...known.all, dim.o, ...(flight?.all || [])].find(k => k?.ev === b.dataset.ev); app.remindAt(o.ev, b.dataset.when, o.title || o.name, o.text || o.words.join(' · ')); }
+});
+// ---- where: the visitor's own place, or a town typed
+const opened = on => { $('placer').hidden = !on; $('movebtn').setAttribute('aria-expanded', String(on)); $('placesay').textContent = T.stays; };
+$('movebtn').onclick = () => opened($('placer').hidden);
+$('askbtn').onclick = $('usebtn').onclick = async e => {
+  const b = e.currentTarget; b.disabled = true; const p = await place().catch(() => null); b.disabled = false;
+  if (!p) { if (place_) $('placesay').textContent = T.noLoc; else $('noplace').hidden = false; return; }
+  here = p; chosen = null; try { localStorage.removeItem('chrono-town'); } catch { /* private mode */ }
+  opened(false); aimed = null; render();
+};
+use(lang);
+let found = [], on = -1;
+const shut = () => { $('list').hidden = true; $('place').setAttribute('aria-expanded', 'false'); on = -1; };
+const take = c => {
+  chosen = { name: c[0], lat: c[2], lon: c[3], zone: c[4] }; try { localStorage.setItem('chrono-town', JSON.stringify(chosen)); } catch { /* private mode */ }
+  $('place').value = ''; shut(); $('place').blur(); opened(false); aimed = null; render();
+};
+$('place').onfocus = () => loadCities().catch(() => null);
+$('place').oninput = () => loadCities().then(() => {
+  found = match($('place').value); on = -1; if (!found.length) return shut();
+  $('list').innerHTML = found.map((c, i) => `<button type="button" role="option" tabindex="-1" data-i="${i}">${esc(c[0])} <small>${esc(country(c[1]))}</small></button>`).join(''); $('list').hidden = false; $('place').setAttribute('aria-expanded', 'true');
+}).catch(() => null);
+$('place').onkeydown = e => {
+  if ($('list').hidden) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); on = e.key === 'ArrowDown' ? (on + 1) % found.length : on <= 0 ? found.length - 1 : on - 1; [...$('list').children].forEach((b, i) => b.setAttribute('aria-selected', i === on)); }
+  else if (e.key === 'Enter') { e.preventDefault(); take(found[Math.max(0, on)]); }
+  else if (e.key === 'Escape') shut();
+};
+$('list').onpointerdown = e => e.preventDefault();          // the box keeps the keyboard until a town is taken
+$('list').onclick = e => { const b = e.target.closest('button'); if (b) take(found[+b.dataset.i]); };
+$('place').onblur = () => setTimeout(shut, 150);
+// without a place of the visitor's own: the main place of the time zone the device is set to
+if (here || chosen) waiting = false; else fetch('data/zones.json').then(r => r.json()).then(({ zones: z }) => {
+  let o = z[Intl.DateTimeFormat().resolvedOptions().timeZone]; if (typeof o === 'string') o = z[o];
+  if (o) guess = { lat: o[0], lon: o[1], name: o[3]?.[lang] || o[2] };
+}).catch(() => null).finally(() => { waiting = false; render(); });
+// a visitor who has let the site know the place before is not made to press again
+if (!here && !chosen) navigator.permissions?.query({ name: 'geolocation' }).then(k => (k.state === 'granted' ? place() : null)).then(p => { if (p && !chosen) { here = p; render(); } }).catch(() => null);
+if (here) place().then(p => { if (p && (p.lat !== here.lat || p.lon !== here.lon)) { here = p; render(); } }).catch(() => null);          // the kept place, looked up again behind the scenes
+setInterval(stationNow, 1000); setInterval(render, 5 * MIN);          // the times move on, and the night with them
+</script>
+</body>
+</html>

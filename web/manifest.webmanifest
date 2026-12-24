@@ -1,7 +1,7 @@
 {
   "name": "ChronosphereX",
   "short_name": "ChronosphereX",
-  "description": "Fly over the whole sky as NASA's SPHEREx sees it, pick any point, and watch that spot change over time.",
+  "description": "The sky tonight over your place, the sky of any date, and a map of the whole sky where any point opens in real images of NASA's SPHEREx.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

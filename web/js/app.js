@@ -17,6 +17,7 @@ import * as Names from './names.js';
 import * as Lookout from './lookout.js';
 import * as Depth from './depth.js';
 import * as Camera from './camera.js';
+import * as Steer from './steer.js';
 import * as Topics from './topics.js';
 import { declination } from './magnet.js';
 
@@ -2330,7 +2331,7 @@ function closePanel() {
   document.title = HOME_TITLE;
 }
 /** The page's own title, in the language in use. */
-const HOME_TITLE = Lang.lang === 'en' ? document.title : `ChronosphereX — ${T('hero.title').replace(/\.$/, '')}`;
+const HOME_TITLE = Lang.lang === 'en' ? document.title : `ChronosphereX · ${T('hero.map')}`;
 
 /** Find out what the selected spot is, then look for an encyclopedia card. */
 /** Where the catalogued star of this field stands today, [ra, dec], or null: a star pressed on the map is not exactly in the middle of its field. */
@@ -4775,15 +4776,22 @@ const NAME_MAX = 172, nameLong = name => 18 + 7.6 * name.length > NAME_MAX, name
  *  fits on neither side (a narrow screen), on the side where less of it is lost. */
 const nameFlips = (x, name, W) => { const w = nameWide(name); return Math.max(0, x + w - (W - 6)) > Math.max(0, 6 - (x - w)); };
 const PICTURED = ['mercury', 'venus', 'mars', 'jupiter', 'saturn'];          // the bar shows their pictures
+const DESK = !Point.able() && Steer.able();          // no compass, but a mouse: the same sky, turned by hand (js/steer.js)
+/** The place for the sky on a computer, without asking for it: the one chosen on "Tonight" (or allowed there), else the main place of the time zone. */
+async function deskPlace() {
+  const kept = key => { try { const k = JSON.parse(localStorage.getItem(key)); return k && Number.isFinite(k.lat) && Number.isFinite(k.lon) ? k : null; } catch { return null; } };
+  const own = kept('chrono-town') || kept('chrono-place'); if (own) return own;
+  try { const { zones: z } = await (await fetch('data/zones.json')).json(); let o = z[Intl.DateTimeFormat().resolvedOptions().timeZone]; if (typeof o === 'string') o = z[o]; return o ? { lat: o[0], lon: o[1], name: o[3]?.[Lang.lang] || o[2] } : null; } catch { return null; }
+}
 let pointPress = null;          // what a press on the held-up sky means there (x, y on the map), true if it meant something
 async function pointStart() {
   if (pointOn()) return;
   for (let i = 0; i < 75 && !Sky.isReady(); i++) await nap(200);          // pressed while the map is still starting (the app's bar is there at once): it waits for the map
   if (pointOn() || !Sky.isReady()) return;
   closeMenu();
-  await Point.allow();          // where the browser asks first, it asks now; whether the compass really answers shows below, when it is listened to
-  const [here] = await Promise.all([Point.place(), Names.load().catch(() => null)]);          // without the lists the map follows the phone all the same, unnamed
-  if (!here) { note(T('point.place'), 14000); return; }
+  if (!DESK) await Point.allow();          // where the browser asks first, it asks now; whether the compass really answers shows below, when it is listened to
+  const [here] = await Promise.all([DESK ? deskPlace() : Point.place(), Names.load().catch(() => null)]);          // without the lists the map follows the phone all the same, unnamed
+  if (!here) { note(T(DESK ? 'desk.place' : 'point.place'), 14000); return; }
   if (pointOn()) return;          // pressed twice while the phone asked
   if (tourIdx >= 0) tourEnd();
   if ($('app').dataset.panel === 'open') closePanel();
@@ -4791,7 +4799,7 @@ async function pointStart() {
   document.body.classList.remove('pointwait');
   document.body.classList.add('pointing');
   for (const id of ['pointbtn', 'pointbtn2']) $(id).setAttribute('aria-pressed', 'true');
-  note(pointSaid = T('point.on'), 8000);
+  note(pointSaid = DESK ? T(here.name ? 'desk.on' : 'desk.here', { place: here.name }) : T('point.on'), DESK ? 14000 : 8000);
   const dirs = T('point.sides').split(','), layer = $('skynames'), ring = $('aimring');
   const when = new Date(), east = declination(here.lat, here.lon, when.getFullYear() + when.getMonth() / 12);          // the compass needle's error here
   const outlook = Lookout.make(here, Sky.screenOf, Lang.lang, dirs), crafts = [['iss', 'ISS', -4], ['css', 'Tiangong', 0], ['hst', 'HST', 0]].map(([id, also, rank]) => ({ id, name: T(`sky.${id}`), kind: 'body', craft: true, rank, also, ra: 0, dec: 0, v: null, far: 0, seen: false }));
@@ -4800,7 +4808,9 @@ async function pointStart() {
   let shift = 0, sunSaid = false; const clock = () => Date.now() + shift;
   let all = list(), listedAt = performance.now();
   let aimed = null, there = 0, raf = 0, chosenAt = 0, saidAt = 0, shown = [], said = '';          // there: 0 the map has not set out, 1 on its way, 2 following
-  const quit = Point.watch((back, top) => { aimed = { back, top }; }, () => { pointEnd(); note(T('point.nosensor'), 9000); }, east);
+  const moonUp = DESK && (list().find(t => t.id === 'moon') || null), first = moonUp?.v ? Steer.stands(moonUp.v, here.lat, here.lon, clock()) : null;          // a computer looks at the Moon first, or south where it is down
+  const hand = DESK ? Steer.steer($('map').parentNode, $('map'), { alt: first?.alt > 5 ? Math.min(60, first.alt) : 14, az: first?.alt > 5 ? first.az : here.lat < 0 ? 0 : 180, tell: (back, top) => { aimed = { back, top }; }, fov: () => Sky.fov(), zoom: f => Sky.zoomBy(f), press: (x, y) => pointPress?.(x, y), end: () => pointEnd() }) : null;
+  const quit = hand ? hand.stop : Point.watch((back, top) => { aimed = { back, top }; }, () => { pointEnd(); note(T('point.nosensor'), 9000); }, east);
   // the horizon, the stars, the figures, the Moon and the planets: on a sheet of their own under the names, drawn again every frame (js/lookout.js)
   const sketch = document.createElement('canvas'); sketch.className = 'figures'; sketch.setAttribute('aria-hidden', 'true'); layer.parentNode.insertBefore(sketch, layer);
   let clear = [], logo = null, conOn = '';          // where buttons and words lie over the map (walls), and the map maker's mark, kept clear of the ground
@@ -4849,6 +4859,7 @@ async function pointStart() {
     }
     all = all.filter(t => t.kind !== 'con'); if (thing.kind === 'con') all.push(thing);
     dropFound(); found = thing; chosenAt = 0;
+    if (hand) { const at = Steer.stands(found.v || vecOf(found.ra, found.dec), here.lat, here.lon, clock()); note(''); hand.go(at.alt, at.az); return; }          // a computer turns there by itself
     note(pointSaid = T('find.turn', { name: found.name }), 9000);
   };
   $('findstop').onclick = () => { dropFound(); note(''); };
@@ -4858,7 +4869,7 @@ async function pointStart() {
   $('suggest').innerHTML = [...new Set([...all.filter(t => t.kind !== 'target').map(t => t.name), ...Names.constellations(Lang.lang)])].map(n => `<option value="${esc(n)}">`).join('');
   $('q').setAttribute('list', 'suggest'); Finder.hide();
   if (findLater) { const w = findLater; findLater = ''; pointFind(w); }
-  else if (!findHinted) { findHinted = true; setTimeout(() => { if (pointOn() && !found && $('mapnote').textContent === T('point.on')) note(pointSaid = T('find.hint'), 9000); }, 8500); }          // takes the place of the first words only, never of what a press just said
+  else if (!findHinted && !DESK) { findHinted = true; setTimeout(() => { if (pointOn() && !found && $('mapnote').textContent === T('point.on')) note(pointSaid = T('find.hint'), 9000); }, 8500); }          // takes the place of the first words only, never of what a press just said
   const caps1 = t => t.charAt(0).toLocaleUpperCase(Lang.lang) + t.slice(1);
   const issSay = c => T(c.seen && !shift && c.id !== 'hst' ? 'sky.issseen' : 'sky.issfar', { far: (Math.round(c.far / 10) * 10).toLocaleString(Lang.locale) });
   // what is worth knowing of the Sun, the Moon or a planet: when it next rises or sets, and how far it is
@@ -4896,7 +4907,7 @@ $('hourat').textContent = hour.ariaValueText = hourSay(m ? to : Date.now());
     camShut = shut; $('camview').hidden = false; outlook.bare = true; document.body.classList.add('camera'); $('cambtn').setAttribute('aria-pressed', 'true'); note(pointSaid = T('point.camon'), 8000);
     const wide = Camera.width($('camview'), layer.clientWidth, layer.clientHeight); Sky.zoomBy(wide / Sky.fov());
   };
-  $('cambtn').hidden = !Camera.able(); $('cambtn').onclick = () => camera(!camShut);
+  $('cambtn').hidden = DESK || !Camera.able(); $('cambtn').onclick = () => camera(!camShut);
   layer.onclick = e => {
     const thing = shown.find(s => s.el === e.target)?.thing;
     if (!thing) return;
@@ -4967,7 +4978,7 @@ $('hourat').textContent = hour.ariaValueText = hourSay(m ? to : Date.now());
     if (!aimed || depthView) return;          // a constellation in depth lies over all of this
     const sky = Point.sight(aimed.back, aimed.top, here.lat, here.lon, clock());
     S.busyUntil = performance.now() + 4000;          // the tiles the map asks for go first
-    if (there === 0) { there = 1; Sky.flyTo(sky.ra, sky.dec, 60).then(() => { there = 2; }); return; }
+    if (there === 0) { there = 1; Sky.flyTo(sky.ra, sky.dec, DESK ? 85 : 60).then(() => { there = 2; }); return; }
     if (there !== 2) return;
     Sky.look(sky.ra, sky.dec, TURN_SIGN * sky.turn);
     paint(sky);
@@ -4998,7 +5009,7 @@ $('hourat').textContent = hour.ariaValueText = hourSay(m ? to : Date.now());
         if (hold && hold === found && !foundHeld) { foundHeld = true; navigator.vibrate?.([20, 70, 20]); note(pointSaid = T('find.there', { name: found.name }), 6000); if (found.kind === 'con') { all = all.filter(t => t !== found); dropFound(); pointHeld = null; chosenAt = 0; } }          // a constellation lights up by itself
       }
       saidAt = now;
-      const where = T(sky.alt >= 0 ? 'point.up' : 'point.down', { dir: caps1(dirs[Math.round(sky.az / 45) % 8]), alt: Math.abs(Math.round(sky.alt)) });
+      const where = T(Math.abs(sky.alt) < 0.5 ? 'point.level' : sky.alt > 0 ? 'point.up' : 'point.down', { dir: caps1(dirs[Math.round(sky.az / 45) % 8]), alt: Math.abs(Math.round(sky.alt)) });
       if (picked && now > pickedTill) picked = null;
       const at = picked ? { ra: Math.atan2(picked.v[1], picked.v[0]) / rad, dec: Math.asin(picked.v[2]) / rad } : hold || sky; conOn = picked ? picked.key : Names.latin((at.ra + 360) % 360, at.dec);
       const con = Names.constellation((at.ra + 360) % 360, at.dec, Lang.lang), star = !picked && hold && hold.kind !== 'con';          // star: a single thing is in the ring, no constellation
@@ -5066,13 +5077,14 @@ $('layer').addEventListener('change', seeSync);
 $('nightlink').onclick = () => { closeMenu(); nightFlip(); };
 nightSync();
 if (Point.able()) { document.body.classList.add('canpoint'); $('pointbtn').hidden = $('pointbtn2').hidden = false; }
+else if (DESK) { document.body.classList.add('deskpoint'); $('pointbtn').hidden = $('pointbtn2').hidden = false; $('pointbtn2').dataset.t = $('pointbtn').dataset.tLabel = 'desk.btn'; $('pointbtn2').textContent = T('desk.btn'); $('pointbtn').setAttribute('aria-label', T('desk.btn')); $('desksky').onclick = e => { e.preventDefault(); closeMenu(); pointStart(); }; }
 // A finger that drags the map takes it over from the compass; two fingers that zoom it do not.
 { const down = new Map();
   $('map').addEventListener('pointerdown', e => { down.set(e.pointerId, [e.clientX, e.clientY]); }, { capture: true, passive: true });
   for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { down.delete(e.pointerId); }, { capture: true, passive: true });
   $('map').addEventListener('pointermove', e => {
     const p = down.get(e.pointerId);
-    if (pointOn() && p && down.size === 1 && Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 16) pointEnd();
+    if (pointOn() && !DESK && p && down.size === 1 && Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 16) pointEnd();
   }, { capture: true, passive: true }); }
 
 // ------------------------------------------------------------ the magnifier: a finger held on the map
@@ -5259,6 +5271,12 @@ $('homelink').onclick = e => { e.preventDefault(); homeShow(); };
 $('homeclose').onclick = () => { document.documentElement.classList.remove('homeoffer'); try { localStorage.setItem('chrono-homecard', 'closed'); } catch { /* private mode */ } };
 document.addEventListener('pointerdown', e => { if (!$('homepanel').hidden && !e.target.closest('#homepanel, #homego')) homeShut(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') homeShut(); });
+$('appguidelink').onclick = e => { e.preventDefault(); closeMenu(); window.__chronoAppGuide?.(); };
+// a computer: the window about the Android app, from the opening's card, its button and the menu
+const appShow = async e => { e?.preventDefault(); closeMenu?.(); try { (await import('./appshow.js')).open(Lang.lang); } catch { window.open(document.querySelector('.navapp').href, '_blank', 'noopener'); } };
+$('appsee').onclick = $('appbtn').onclick = appShow;
+document.querySelector('.navapp').addEventListener('click', e => { if (Steer.able() && innerWidth > 900 && !e.ctrlKey && !e.metaKey) appShow(e); });
+$('appstripx').onclick = () => { document.documentElement.classList.remove('appdesk'); try { localStorage.setItem('chrono-appstrip', 'closed'); } catch { /* private mode */ } };
 // the Android app's card on a phone's opening: closed once, it stays away (its line in the menu remains)
 $('appclose').onclick = () => { document.documentElement.classList.remove('appoffer'); try { localStorage.setItem('chrono-appcard', 'closed'); } catch { /* private mode */ } };
 /** Sky-map tiles the guided tour shows: the wide views, the colour sweep and each of the five stops. */
@@ -5560,7 +5578,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lookpa
   }
   if (q.get('sso')) return openBody(q.get('sso'), +q.get('at') || null, { det, mode, size: +q.get('fov') || 0 }).then(known => { if (!known) note(T('note.notFound', { name: q.get('sso') }), 8000); });
   if (q.has('tour')) rguide.start();
-  if (q.has('point') && Point.able()) {          // from the app's bar of places, a shortcut or "Tonight": straight to the sky above, looking for something if asked (the words leave the address, so a reload does not start it again)
+  if (q.has('point') && (Point.able() || DESK)) {          // from the app's bar of places, a shortcut or "Tonight": straight to the sky above, looking for something if asked (the words leave the address, so a reload does not start it again)
     const what = q.get('find');
     q.delete('point'); q.delete('find'); history.replaceState(history.state, '', `${location.pathname}${q.size ? `?${q}` : ''}${location.hash}`);
     // An iPhone or an iPad sends a page its compass only once a press has allowed it: there the page waits for "Point

@@ -6,7 +6,7 @@ export default {
     exposure: 'pose',
     caption: 'Le télescope avance pas à pas sur le ciel : la même étoile tombe donc sur une nouvelle couleur du filtre à chaque pose.',
   },
-  sheets: ({ TEAM, figure, team }) => ({
+  sheets: ({ TEAM, figure, team, to }) => ({
     spherex: () => `
     <p class="eyebrow">La mission</p>
     <h1>Qu’est-ce que SPHEREx ?</h1>
@@ -55,9 +55,10 @@ export default {
       <li><b>Bandes moléculaires.</b> Des bandes ombrées marquent les endroits où les molécules courantes absorbent la lumière. Le tableau indique la profondeur du creux mesuré à cet endroit.</li>
       <li><b>Comparé à ses voisines.</b> Sous la courbe de luminosité, le changement du point entouré entre les observations est comparé à celui des étoiles ordinaires des mêmes images. Si elles sont restées stables et pas le point, le changement est réel et non un caprice de la caméra. On fait de même pour sa position.</li>
       <li><b>Chaque étoile, vérifiée.</b> Sous les images, chaque étoile nette du champ est testée en mouvement et en variation de luminosité, sans utiliser aucun catalogue. Les quelques-unes qui ressortent sont listées et marquées d’un losange. Un signalement est une raison de regarder, pas un résultat.</li>
-      <li><b>Corps de passage.</b> Sous les images, chaque pose est examinée à la recherche de points qui restent quelques minutes au même endroit et n’y sont plus les autres jours : astéroïdes, comètes, planètes naines. À chaque pointage, SPHEREx s’arrête et prend jusqu’à quatre poses à deux minutes d’intervalle, et deux de ses six détecteurs regardent toujours la même région du ciel au même instant. Un corps réel apparaît donc sur plusieurs images indépendantes à la fois ; l’impact d’un rayon cosmique, sur une seule. Chaque corps trouvé est nommé par SkyBoT, un service de l’Observatoire de Paris qui sait où se trouvait chaque corps catalogué à cet instant, et peut être suivi de pointage en pointage, avec son propre spectre.</li>
       <li><b>Années.</b> SPHEREx n’observe le ciel que depuis un an et demi : trop peu pour que la plupart des étoiles bougent. La vue Années ajoute des télescopes plus anciens : 2MASS, qui a observé chaque lieu une nuit entre 1997 et 2001, WISE en 2010 puis, sous le nom de NEOWISE, tous les six mois de 2014 à 2024. Pour les cinq objets de test, leurs propres poses sont posées sur la grille des images de SPHEREx ; ailleurs, ce sont les cartes du ciel de 2MASS et d’AllWISE. Une étoile du catalogue est retrouvée sur chaque image et son mouvement mesuré sur toute la période : l’étoile de Barnard, 10,42 secondes d’arc par an, contre 10,39 dans le catalogue. Un objet qui n’apparaît qu’aux plus grandes longueurs d’onde, comme WISE 0855, est froid : c’est ainsi que l’on trouve de tels mondes.</li>
     </ul>
+    <h2>Le ciel au-dessus de chez vous</h2>
+    <p>« Cette nuit », « Le ciel de cette nuit-là » et le téléphone levé vers le ciel sont calculés sur votre appareil : le lieu, la date et l’heure donnent la place du Soleil, de la Lune, des planètes et des étoiles. Seules la prévision des nuages et les orbites des satellites sont téléchargées. La prévision vient par carrés de dix degrés : votre lieu exact n’est donc pas envoyé.</p>
     <h2 id="limits">Ce qu’il ne peut pas vous dire</h2>
     <ul>
       <li>Un mouvement mesuré ici est l’estimation de cette page, tirée de quelques images, pour apprendre et explorer. Quand un catalogue (Gaia, SIMBAD) donne une valeur, c’est elle qui fait référence : la page l’affiche à côté de son propre chiffre et dit de combien celui-ci peut s’en écarter.</li>
@@ -66,14 +67,22 @@ export default {
       <li>Les mesures utilisent un simple cercle fixe et servent à explorer, pas à publier. Les étoiles très brillantes saturent le détecteur ; pour elles, on mesure à la place la faible lueur extérieure de l’étoile et chaque détecteur est raccordé à son voisin : la forme générale du spectre est juste, son niveau et le détail fin sont approximatifs.</li>
       <li>Un creux à la longueur d’onde d’une molécule est un indice, pas une détection.</li>
       <li>Les positions se répètent à quelques dixièmes de seconde d’arc pour les étoiles ordinaires, mais une étoile proche de la saturation de la caméra peut s’écarter d’une seconde d’arc ou plus lors d’une seule observation.</li>
-      <li>La recherche de corps de passage atteint environ la magnitude 18. Dans huit champs d’essai le long du plan du système solaire, elle a signalé vingt corps, de magnitude 14 à 18,8, et SkyBoT les connaissait tous ; dans huit champs éloignés de ce plan ou autour d’étoiles, elle n’en a signalé aucun. Un point qu’aucun catalogue ne connaît peut malgré tout être un défaut de l’image : c’est une raison de regarder à nouveau.</li>
       <li>Rien ici ne prétend à une découverte. Quelque chose qui paraît nouveau est une raison de le vérifier dans les autres outils proposés pour chaque objet.</li>
     </ul>`,
 
     about: () => `
     <p class="eyebrow">À propos</p>
     <h1>Fait pour que davantage de gens puissent regarder</h1>
-    <p class="lead">ChronosphereX est développé par l’équipe ${TEAM.name}. Notre animation du centre galactique, réalisée à partir des données de SPHEREx, a été publiée le 25 novembre 2026 comme <a href="https://science.nasa.gov/image-article/apod-2026-november-25-spherex-seeing-through-dust/" target="_blank" rel="noopener">Astronomy Picture of the Day</a> (APOD) de la NASA. Sur le site, vous pouvez regarder n’importe quel point du ciel dans les 102 couleurs de SPHEREx et sur 27 ans d’images, ou jouer à « Trouvez le point qui a bougé ».</p>
+    <p class="lead">ChronosphereX est développé par l’équipe ${TEAM.name}. Notre animation du centre galactique, réalisée à partir des données de SPHEREx, a été publiée le 25 novembre 2026 comme <a href="https://science.nasa.gov/image-article/apod-2026-november-25-spherex-seeing-through-dust/" target="_blank" rel="noopener">Astronomy Picture of the Day</a> (APOD) de la NASA.</p>
+    <h2>Ce que l’on trouve sur le site</h2>
+    <ul>
+      <li><b><a href="${to('tonight.html')}">Cette nuit</a>:</b> la Lune, les planètes et leurs heures, les nuages de la nuit, les passages de la Station spatiale, les prochaines étoiles filantes et éclipses, pour votre lieu.</li>
+      <li><b><a href="${to('./?point=1')}">Le téléphone levé vers le ciel</a>:</b> les étoiles, constellations, planètes et satellites dans la direction visée, avec l’image de la caméra derrière si vous le souhaitez. L’heure peut être avancée d’un jour au plus.</li>
+      <li><b><a href="${to('that-night.html')}">Le ciel de cette nuit-là</a>:</b> le ciel au-dessus de tout lieu, à toute date de 1900 à 2050. Il s’enregistre en image, en affiche ou en court film.</li>
+      <li><b><a href="${to('./')}">La carte du ciel entier</a>:</b> chaque point s’ouvre dans les 102 couleurs de SPHEREx et dans 27 ans d’images.</li>
+      <li><b><a href="${to('games.html')}">Jeux</a>:</b> trouver le point qui a bougé, et lire dans sa lumière de quoi un objet est fait.</li>
+    </ul>
+    <p>Il existe aussi <a href="https://play.google.com/store/apps/details?id=com.chronospherex.app" target="_blank" rel="noopener">une application pour Android</a>. Le site et l’application sont gratuits, en six langues.</p>
     ${team('L’équipe')}
     <h2>Pourquoi nous l’avons fait</h2>
     <p>Pluton a été trouvée en 1930 par une personne qui comparait deux photographies. On trouve encore de nouveaux mondes de cette façon. Des bénévoles ont repéré la plupart des plus de 5 000 comètes découvertes dans les images de la sonde SOHO, et environ 3 000 candidates naines brunes dans les images du télescope WISE de la NASA. SPHEREx photographie maintenant des centaines de millions d’objets, encore et encore : plus que n’importe quel groupe de professionnels ne peut en inspecter.</p>
@@ -93,7 +102,8 @@ export default {
       <li><b>Le centre de notre galaxie et le cœur de la nébuleuse d’Orion, de près, et les endroits observés par Roman :</b> télescope spatial Nancy Grace Roman (NASA, STScI), observations publiques d’octobre 2026 ; les cœurs vides des étoiles très brillantes sont comblés. <span lang="en">This work is based in part on observations made with the NASA Nancy Grace Roman Space Telescope. Roman is supported by NASA’s Science Mission Directorate. The data were obtained from the Mikulski Archive for Space Telescopes at the Space Telescope Science Institute, which is operated by the Association of Universities for Research in Astronomy, Inc., under NASA contract NAS5-26555 for Roman. These observations are associated with programs 1054, 1055, 1059, 1083 and 1089.</span> <b>Les paires d’images d’objets célèbres :</b> devant, la carte SPHEREx de ce site à 1,35 µm, derrière, les poses de Roman ; la lueur du ciel est retirée, la luminosité et les couleurs sont réglées par nous, les pixels défectueux et les cœurs vides des étoiles brillantes sont comblés à partir de leurs bords, et rien d’autre n’est ajouté. Les contours sur la carte viennent de la liste d’observations des mêmes archives et sont renouvelés chaque semaine.</li>
       <li><b>Catalogues :</b> Gaia DR3, DR4 (ESA/Gaia/DPAC; DR4: CC BY-NC 3.0 IGO), CatWISE2020, SIMBAD (CDS, Strasbourg).</li>
       <li><b>Composant d’atlas du ciel :</b> Aladin Lite (CDS).</li>
-      <li><b>Le ciel quand vous levez le téléphone :</b> distances des étoiles d’après Hipparcos (ESA ; van Leeuwen 2007), lignes des constellations de d3-celestial (Olaf Frohn), images de la Lune, du Soleil et des planètes de la NASA, orbite de la Station spatiale de CelesTrak. Les images des constellations ont été faites pour ce site avec l’intelligence artificielle (Nano Banana de Google), d’après nos propres descriptions.</li>
+      <li><b>Le ciel quand vous levez le téléphone :</b> distances des étoiles d’après Hipparcos (ESA ; van Leeuwen 2007), lignes des constellations de d3-celestial (Olaf Frohn), images de la Lune, du Soleil et des planètes de la NASA, orbites de la Station spatiale, de la station chinoise et du télescope Hubble de CelesTrak. Les images des constellations ont été faites pour ce site avec l’intelligence artificielle (Nano Banana de Google), d’après nos propres descriptions.</li>
+      <li><b>Les nuages de la nuit :</b> la prévision ouverte du centre météorologique européen ECMWF (CC BY 4.0), reprise quatre fois par jour et adaptée pour ce site.</li>
       <li><b>Fiches d’encyclopédie :</b> Wikipédia, affichées avec un lien vers l’article.</li>
     </ul>
     <h2>Le code</h2>

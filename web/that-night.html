@@ -7,11 +7,18 @@
 <script src="js/tabs.js"></script>
 <meta name="theme-color" content="#0a0d13">
 <script src="js/look.js"></script>
-<title>The sky that night · ChronosphereX</title>
-<meta name="description" content="A map of the sky over any place at any time from 1900 to 2050, with 5,000 stars, the Milky Way, the Moon and the planets. It can be shared as a picture or printed as a poster. Free, worked out on your device.">
+<title>The sky that night: a star map of any date and place · ChronosphereX</title>
+<meta name="description" content="The sky as it stood over a place on a date you choose, from 1900 to 2050: the night you were born, the day you met. Stars, planets, the Moon and the Milky Way, free to save as a picture or a poster.">
 <link rel="canonical" href="https://chronospherex.com/that-night.html">
-<meta property="og:title" content="The sky that night · ChronosphereX">
-<meta property="og:description" content="A map of the sky over any place at any time from 1900 to 2050. Free, to share or print.">
+<link rel="alternate" hreflang="en" href="https://chronospherex.com/that-night.html">
+<link rel="alternate" hreflang="tr" href="https://chronospherex.com/tr/that-night.html">
+<link rel="alternate" hreflang="es" href="https://chronospherex.com/es/that-night.html">
+<link rel="alternate" hreflang="de" href="https://chronospherex.com/de/that-night.html">
+<link rel="alternate" hreflang="fr" href="https://chronospherex.com/fr/that-night.html">
+<link rel="alternate" hreflang="pl" href="https://chronospherex.com/pl/that-night.html">
+<link rel="alternate" hreflang="x-default" href="https://chronospherex.com/that-night.html">
+<meta property="og:title" content="The sky that night: a star map of any date and place">
+<meta property="og:description" content="The sky as it stood over a place on a date you choose, from 1900 to 2050: the night you were born, the day you met. Stars, planets, the Moon and the Milky Way, free to save as a picture or a poster.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chronospherex.com/that-night.html">
 <meta property="og:image" content="https://chronospherex.com/img/night/en.jpg">
@@ -294,14 +301,14 @@ const IDEAS = {
 const FIRST = 1900, LAST = 2050;
 
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
-let lang = q.get('lang');
+let lang = q.get('lang') || (document.querySelector('base') && document.documentElement.lang);          // web/tr/ and the others: that language's own address (scripts/build_sky_pages.mjs)
 try { lang = lang || localStorage.getItem('chrono-lang'); } catch { /* private mode */ }
-try { if (q.get('lang') && STR[q.get('lang')]) localStorage.setItem('chrono-lang', q.get('lang')); } catch { /* private mode */ }
+try { if ((q.get('lang') || document.querySelector('base')) && STR[lang]) localStorage.setItem('chrono-lang', lang); } catch { /* private mode */ }
 if (!STR[lang]) lang = (navigator.languages || [navigator.language || 'en']).map(l => l.slice(0, 2).toLowerCase()).find(l => STR[l]) || 'en';
 const T = STR[lang], fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-document.documentElement.lang = lang; document.title = `${T.title} · ChronosphereX`;
-$('lang').value = lang; $('lang').onchange = e => { location.search = `?lang=${e.target.value}`; };
+if (document.documentElement.lang !== lang) { document.documentElement.lang = lang; document.title = `${T.title} · ChronosphereX`; }
+$('lang').value = lang; $('lang').onchange = e => { location.href = `${new URL(`that-night.html?lang=${e.target.value}`, document.baseURI)}${location.hash}`; };
 for (const [id, k] of [['title', 'title'], ['lede', 'lede'], ['ldate', 'date'], ['ltime', 'time'], ['lplace', 'place'], ['hour', 'hour'], ['mine1', 'mine'], ['globe1', 'onMap'], ['turn', 'turn'], ['here', 'here'], ['called', 'called'], ['leave', 'cancel'], ['sees', 'sees'], ['lown', 'own'], ['show', 'show'], ['private', 'priv'], ['poster', 'posterBtn'], ['video', 'video'], ['copy', 'copy'], ['second', 'second'], ['drop', 'drop'], ['cancel', 'cancel'], ['pickwords', 'pick'], ['note', 'note'], ['source', 'source'], ['tool', 'tool']]) $(id).textContent = T[k];
 $('from').textContent = { en: 'Sources', tr: 'Kaynaklar', de: 'Quellen', fr: 'Sources', pl: 'Źródła', es: 'Fuentes' }[lang]; $('source').textContent = T.source.replace(/\. (?=\p{Lu})/gu, '.\n');          // folded: for whoever wants to know, a line for each
 $('place').placeholder = T.type; $('own').placeholder = T.ownEg; $('lsay').textContent = T.say; $('note1').placeholder = T.sayEg;
@@ -416,7 +423,7 @@ const KEYS = ['d', 't', 'la', 'lo', 'z', 'c', 'p', 'n', 'm'];
 function link() {
   const h = new URLSearchParams();
   [shown, pair].forEach((it, i) => { if (it) [`${it.y}-${String(it.m).padStart(2, '0')}-${String(it.d).padStart(2, '0')}`, it.time, it.at[2], it.at[3], it.at[4], it.at[1], it.at[0], it.own, it.say].forEach((v, k) => { if (v !== '') h.set(KEYS[k] + (i ? '2' : ''), v); }); });
-  return `${new URL(lang === 'en' ? 'that-night.html' : `${lang}/that-night.html`, location.href).href.split(/[?#]/)[0]}#${h}`;          // each language has an address of its own, so that the preview speaks it
+  return `${new URL(lang === 'en' ? 'that-night.html' : `${lang}/that-night.html`, document.baseURI).href.split(/[?#]/)[0]}#${h}`;          // each language has an address of its own, so that the preview speaks it
 }
 function read(n) {
   const h = new URLSearchParams(location.hash.slice(1)), [d, t, la, lo, z, c, p, own, say] = KEYS.map(k => h.get(k + n) || ''), D = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d);

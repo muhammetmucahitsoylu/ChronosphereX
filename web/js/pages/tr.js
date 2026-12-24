@@ -6,7 +6,7 @@ export default {
     exposure: 'poz',
     caption: 'Teleskop gökyüzünde adım adım ilerler; böylece aynı yıldız her pozda filtrenin başka bir rengine düşer.',
   },
-  sheets: ({ TEAM, figure, team }) => ({
+  sheets: ({ TEAM, figure, team, to }) => ({
     spherex: () => `
     <p class="eyebrow">Görev</p>
     <h1>SPHEREx nedir?</h1>
@@ -55,9 +55,10 @@ export default {
       <li><b>Molekül bantları.</b> Gölgeli şeritler yaygın moleküllerin ışığı soğurduğu yerleri gösterir. Tablo, orada ne kadar soğurma ölçüldüğünü bildirir.</li>
       <li><b>Komşularıyla karşılaştırma.</b> Parlaklık eğrisinin altında, halka içindeki noktanın gözlemler arasındaki değişimi aynı görüntülerdeki sıradan yıldızlarla karşılaştırılır. Onlar sabit kalmış, nokta kalmamışsa değişim gerçektir, kameranın bir kusuru değildir. Aynısı konumu için de yapılır.</li>
       <li><b>Her yıldız kontrol edilir.</b> Görüntülerin altında, alandaki her net yıldız hiçbir katalog kullanılmadan hareket ve parlaklık değişimi açısından sınanır. Öne çıkan birkaçı listelenir ve bir baklava işaretiyle gösterilir. İşaret, bakmak için bir nedendir, bir bulgu değil.</li>
-      <li><b>Alandan geçen cisimler.</b> Görüntülerin altında her poz, birkaç dakika boyunca aynı yerde görünüp başka günlerde orada olmayan noktalar için taranır: asteroitler, kuyruklu yıldızlar, cüce gezegenler. Her çekimde SPHEREx durur ve iki dakika arayla en çok dört poz alır; altı dedektöründen ikisi de her an gökyüzünün aynı yerine bakar. Bu yüzden gerçek bir cisim aynı anda birkaç bağımsız görüntüde görünür; bir kozmik ışın çarpması ise yalnızca birinde. Bulunan her cismin adını, kataloglanmış her cismin o anda nerede olduğunu bilen SkyBoT (Paris Gözlemevi’nin bir hizmeti) verir; cisim çekimden çekime izlenebilir ve kendi spektrumu çıkarılır.</li>
       <li><b>Yıllar.</b> SPHEREx gökyüzünü ancak bir buçuk yıldır izliyor: çoğu yıldızın yer değiştirmesine yetmeyecek kadar kısa. Yıllar görünümü daha eski teleskopları ekler: her yere 1997 ile 2001 arasında bir gece bakan 2MASS, 2010’da WISE ve NEOWISE adıyla 2014’ten 2024’e altı ayda bir. Beş test nesnesinde bu teleskopların kendi pozları SPHEREx görüntüleriyle aynı çerçevede hizalanır; başka her yerde 2MASS ve AllWISE gökyüzü haritaları. Katalogdaki bir yıldız her resimde bulunur ve hareketi bütün süre boyunca ölçülür: Barnard Yıldızı için yılda 10,42 yay saniyesi, katalogda 10,39. Yalnızca en uzun dalga boylarında görünen bir cisim, WISE 0855 gibi, soğuktur: bu tür dünyalar böyle bulunur.</li>
     </ul>
+    <h2>Bulunduğunuz yerin gökyüzü</h2>
+    <p>“Bu gece”, “O gece gökyüzü” ve “Göğe tut” cihazınızda hesaplanır: yerden, tarihten ve saatten Güneş’in, Ay’ın, gezegenlerin ve yıldızların nerede durduğu bulunur. Yalnızca bulut tahmini ve uyduların yörüngeleri indirilir. Tahmin on derecelik kareler halinde gelir, yani tam yeriniz gönderilmez.</p>
     <h2 id="limits">Size söyleyemeyecekleri</h2>
     <ul>
       <li>Burada ölçülen hareket, bu sayfanın birkaç görüntüden yaptığı kendi tahminidir. Öğrenmek ve keşfetmek içindir. Bir katalog (Gaia, SIMBAD) değer veriyorsa esas alınacak olan odur. Sayfa katalog değerini kendi sayısının yanında gösterir ve kendi sayısının ne kadar şaşabileceğini söyler.</li>
@@ -66,14 +67,22 @@ export default {
       <li>Ölçümler basit, sabit bir daire kullanır; keşfetmek içindir, bilimsel yayın için değil. Çok parlak yıldızlar dedektörü doyurur; onlarda bunun yerine yıldızın sönük dış ışıması ölçülür ve her dedektör komşusuna eklenir: spektrumun genel biçimi doğrudur, düzeyi ve ince ayrıntısı yaklaşıktır.</li>
       <li>Bir molekülün dalga boyundaki soğurma izi bir ipucudur, kesin bir tespit değil.</li>
       <li>Sıradan yıldızlarda konumlar yay saniyesinin onda birkaçı kadar bir doğrulukla yinelenir; ama kamerayı doyurmaya yakın bir yıldız tek bir gözlemde bir yay saniyesi ya da daha fazla sapabilir.</li>
-      <li>Alandan geçen cisim araması yaklaşık 18. kadire kadar iner. Güneş Sistemi düzlemi boyunca sekiz deneme alanında, 14 ile 18,8 kadir arasında yirmi cisim bildirdi ve SkyBoT bunların hepsini tanıyordu; o düzlemden uzaktaki ya da yıldızların çevresindeki sekiz alanda hiçbir şey bildirmedi. Hiçbir kataloğun tanımadığı bir nokta yine de görüntüdeki bir kusur olabilir: yeniden bakmak için bir nedendir.</li>
       <li>Buradaki hiçbir şey bir keşif iddiası değildir. Yeni görünen bir şey, onu her cisimden bağlantısı verilen öteki araçlarda kontrol etmek için bir nedendir.</li>
     </ul>`,
 
     about: () => `
     <p class="eyebrow">Hakkında</p>
     <h1>Daha çok insan bakabilsin diye yapıldı</h1>
-    <p class="lead">ChronosphereX’i ${TEAM.name} takımı geliştiriyor. SPHEREx verisinden hazırladığımız galaksi merkezi animasyonu 25 Kasım 2026’da NASA’nın <a href="https://science.nasa.gov/image-article/apod-2026-november-25-spherex-seeing-through-dust/" target="_blank" rel="noopener">Günün Astronomi Fotoğrafı</a> (APOD) sayfasında yayımlandı. Sitede gökyüzünün herhangi bir noktasını SPHEREx’in 102 renginde ve 27 yılın görüntülerinde inceleyebilir ya da hareket eden noktayı bulma oyununu oynayabilirsiniz.</p>
+    <p class="lead">ChronosphereX’i ${TEAM.name} takımı geliştiriyor. SPHEREx verisinden hazırladığımız galaksi merkezi animasyonu 25 Kasım 2026’da NASA’nın <a href="https://science.nasa.gov/image-article/apod-2026-november-25-spherex-seeing-through-dust/" target="_blank" rel="noopener">Günün Astronomi Fotoğrafı</a> (APOD) sayfasında yayımlandı.</p>
+    <h2>Sitede neler var</h2>
+    <ul>
+      <li><b><a href="${to('tonight.html')}">Bu gece</a>:</b> bulunduğunuz yer için Ay, gezegenler ve görünecekleri saatler, gecenin bulutları, Uzay İstasyonu’nun geçişleri, sıradaki göktaşı yağmurları ve tutulmalar.</li>
+      <li><b><a href="${to('./?point=1')}">Göğe tut</a>:</b> telefonu tuttuğunuz yöndeki yıldızlar, takımyıldızlar, gezegenler ve uydular. İsterseniz arkalarında kameranın görüntüsü olur. Saat bir gün ileriye kadar alınabilir.</li>
+      <li><b><a href="${to('that-night.html')}">O gece gökyüzü</a>:</b> 1900’den 2050’ye istediğiniz tarihte, istediğiniz yerin gökyüzü. Resim, poster ya da kısa video olarak kaydedilebilir.</li>
+      <li><b><a href="${to('./')}">Bütün gökyüzünün haritası</a>:</b> her nokta SPHEREx’in 102 renginde ve 27 yılın görüntülerinde açılır.</li>
+      <li><b><a href="${to('games.html')}">Oyunlar</a>:</b> hareket eden noktayı bulmak ve bir cismin neden yapıldığını ışığından okumak.</li>
+    </ul>
+    <p><a href="https://play.google.com/store/apps/details?id=com.chronospherex.app" target="_blank" rel="noopener">Android uygulaması</a> da var. Site ve uygulama ücretsizdir, altı dilde çalışır.</p>
     ${team('Ekip')}
     <h2>Neden yaptık</h2>
     <p>Plüton 1930’da iki fotoğrafı karşılaştıran bir insan tarafından bulundu. İnsanlar hala yeni dünyaları bu yolla buluyor. SOHO uzay aracının görüntülerinde keşfedilen 5.000’den fazla kuyruklu yıldızın çoğunu ve NASA’nın WISE teleskobunun görüntülerindeki yaklaşık 3.000 kahverengi cüce adayını gönüllüler fark etti. SPHEREx şimdi yüz milyonlarca cismi tekrar tekrar fotoğraflıyor. Bu, herhangi bir uzman grubunun inceleyebileceğinden çok daha fazlası.</p>
@@ -93,7 +102,8 @@ export default {
       <li><b>Galaksimizin merkezi ve Orion Bulutsusu’nun kalbi, yakından; Roman’ın baktığı yerler:</b> Nancy Grace Roman Uzay Teleskobu (NASA, STScI), Ekim 2026’nın herkese açık gözlemleri; çok parlak yıldızların boş kalan ortası dolduruldu. <span lang="en">This work is based in part on observations made with the NASA Nancy Grace Roman Space Telescope. Roman is supported by NASA’s Science Mission Directorate. The data were obtained from the Mikulski Archive for Space Telescopes at the Space Telescope Science Institute, which is operated by the Association of Universities for Research in Astronomy, Inc., under NASA contract NAS5-26555 for Roman. These observations are associated with programs 1054, 1055, 1059, 1083 and 1089.</span> <b>Ünlü gök cisimlerinin çift görüntüleri:</b> önde bu sitenin 1,35 µm’deki SPHEREx haritası, arkada Roman’ın kendi pozları; göğün parıltısı çıkarıldı, parlaklığı ve renkleri biz ayarladık, bozuk pikseller ve parlak yıldızların boş kalan ortası kenarlarından dolduruldu, başka hiçbir şey eklenmedi. Haritadaki sınırlar aynı arşivin gözlem listesinden alınır ve her hafta yenilenir.</li>
       <li><b>Kataloglar:</b> Gaia DR3, DR4 (ESA/Gaia/DPAC; DR4: CC BY-NC 3.0 IGO), CatWISE2020, SIMBAD (CDS, Strazburg).</li>
       <li><b>Gökyüzü atlası bileşeni:</b> Aladin Lite (CDS).</li>
-      <li><b>Telefonu göğe tutunca görünenler:</b> yıldızların uzaklıkları Hipparcos’tan (ESA; van Leeuwen 2007), takımyıldız çizgileri d3-celestial’dan (Olaf Frohn), Ay’ın, Güneş’in ve gezegenlerin görüntüleri NASA’dan, Uzay İstasyonu’nun yörüngesi CelesTrak’tan. Takımyıldızların resimleri bu site için, kendi tariflerimizle, yapay zekayla (Google’ın Nano Banana modeli) yapıldı.</li>
+      <li><b>Telefonu göğe tutunca görünenler:</b> yıldızların uzaklıkları Hipparcos’tan (ESA; van Leeuwen 2007), takımyıldız çizgileri d3-celestial’dan (Olaf Frohn), Ay’ın, Güneş’in ve gezegenlerin görüntüleri NASA’dan, Uzay İstasyonu’nun, Çin istasyonunun ve Hubble teleskobunun yörüngeleri CelesTrak’tan. Takımyıldızların resimleri bu site için, kendi tariflerimizle, yapay zekayla (Google’ın Nano Banana modeli) yapıldı.</li>
+      <li><b>Gecenin bulutları:</b> Avrupa’nın hava tahmin merkezi ECMWF’nin açık verisi (CC BY 4.0); günde dört kez yeniden alınır ve bu site için işlenir.</li>
       <li><b>Ansiklopedi kartları:</b> Vikipedi; maddeye bağlantıyla birlikte gösterilir.</li>
     </ul>
     <h2>Kod</h2>

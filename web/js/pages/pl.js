@@ -6,7 +6,7 @@ export default {
     exposure: 'ekspozycja',
     caption: 'Teleskop przesuwa się krok po kroku po niebie, więc ta sama gwiazda w każdej ekspozycji trafia na nowy kolor filtra.',
   },
-  sheets: ({ TEAM, figure, team }) => ({
+  sheets: ({ TEAM, figure, team, to }) => ({
     spherex: () => `
     <p class="eyebrow">Misja</p>
     <h1>Czym jest SPHEREx?</h1>
@@ -55,9 +55,10 @@ export default {
       <li><b>Pasma cząsteczek.</b> Zacieniowane paski pokazują, gdzie pospolite cząsteczki pochłaniają światło. Tabela podaje, jak głęboki spadek tam zmierzono.</li>
       <li><b>Porównanie z sąsiadami.</b> Pod krzywą jasności zmiana zakreślonego miejsca między obserwacjami jest zestawiana ze zwykłymi gwiazdami na tych samych obrazach. Jeśli one pozostały stałe, a miejsce nie, zmiana jest prawdziwa, a nie jest kaprysem kamery. To samo robi się dla jego położenia.</li>
       <li><b>Każda gwiazda sprawdzona.</b> Pod obrazami każda wyraźna gwiazda w polu jest badana pod kątem ruchu i zmian jasności, bez użycia jakiegokolwiek katalogu. Te nieliczne, które się wyróżniają, są wypisane i oznaczone rombem. Oznaczenie to powód, by spojrzeć, a nie wynik.</li>
-      <li><b>Ciała przechodzące przez pole.</b> Pod obrazami każda ekspozycja jest przeszukiwana pod kątem punktów, które przez kilka minut są w jednym miejscu, a w inne dni ich tam nie ma: planetoid, komet, planet karłowatych. SPHEREx zatrzymuje się, wykonuje do czterech ekspozycji w odstępie dwóch minut, a dwa z jego sześciu detektorów zawsze patrzą w tej samej chwili na ten sam fragment nieba. Prawdziwe ciało widać więc naraz na kilku niezależnych obrazach; trafienie promienia kosmicznego tylko na jednym. Każde znalezione ciało nazywa SkyBoT, serwis Obserwatorium Paryskiego, który wie, gdzie w danej chwili było każde skatalogowane ciało; można je śledzić od ujęcia do ujęcia, z jego własnym widmem.</li>
       <li><b>Lata.</b> SPHEREx obserwuje niebo dopiero od półtora roku: za krótko, by większość gwiazd się przesunęła. Widok Lata dodaje starsze teleskopy: 2MASS, który sfotografował każde miejsce jednej nocy między 1997 a 2001 rokiem, WISE w 2010 i, jako NEOWISE, co pół roku od 2014 do 2024. Dla pięciu obiektów testowych ich własne ekspozycje są nakładane na siatkę obrazów SPHEREx, dla każdego innego miejsca mapy nieba 2MASS i AllWISE. Gwiazda z katalogu jest odnajdywana na każdym obrazie, a jej ruch mierzony w całym okresie: Gwiazda Barnarda 10,42 sekundy kątowej na rok, w katalogu 10,39. Obiekt widoczny tylko w najdłuższych falach, jak WISE 0855, jest zimny: tak znajduje się takie światy.</li>
     </ul>
+    <h2>Niebo nad twoim miejscem</h2>
+    <p>„Dziś w nocy”, „Niebo tamtej nocy” i telefon uniesiony ku niebu są obliczane na twoim urządzeniu: z miejsca, daty i godziny wynika, gdzie są Słońce, Księżyc, planety i gwiazdy. Pobierane są tylko prognoza chmur i orbity satelitów. Prognoza przychodzi w kwadratach po dziesięć stopni, więc twoje dokładne miejsce nie jest wysyłane.</p>
     <h2 id="limits">Czego ci nie powie</h2>
     <ul>
       <li>Ruch zmierzony tutaj to własne oszacowanie tej strony z kilku obrazów, przeznaczone do nauki i odkrywania. Jeśli katalog (Gaia, SIMBAD) podaje wartość, to ona jest wartością odniesienia: strona pokazuje ją obok własnej liczby i podaje, o ile własna może się mylić.</li>
@@ -66,14 +67,22 @@ export default {
       <li>Pomiary używają prostego, stałego koła i służą do poznawania, a nie do publikacji. Bardzo jasne gwiazdy nasycają detektor; dla nich mierzy się zamiast tego słabą zewnętrzną poświatę gwiazdy, a każdy detektor dołącza się do sąsiedniego: ogólny kształt widma jest poprawny, jego poziom i drobne szczegóły są przybliżone.</li>
       <li>Spadek na długości fali cząsteczki to wskazówka, a nie wykrycie.</li>
       <li>Położenia zwykłych gwiazd powtarzają się z dokładnością do kilku dziesiątych sekundy łuku, ale gwiazda bliska nasycenia kamery może w pojedynczej obserwacji odbiegać o sekundę łuku lub więcej.</li>
-      <li>Wyszukiwanie przechodzących ciał sięga do około 18. wielkości gwiazdowej. W ośmiu polach testowych wzdłuż płaszczyzny Układu Słonecznego wskazało dwadzieścia ciał o jasności od 14 do 18,8 wielkości gwiazdowej i SkyBoT znał każde z nich; w ośmiu polach daleko od tej płaszczyzny albo wokół gwiazd nie wskazało żadnego. Punkt, którego nie zna żaden katalog, wciąż może być wadą obrazu: to powód, by spojrzeć jeszcze raz.</li>
       <li>Nic tutaj nie jest twierdzeniem o odkryciu. Coś, co wygląda na nowe, to powód, by sprawdzić to w innych narzędziach, do których prowadzą odnośniki przy każdym obiekcie.</li>
     </ul>`,
 
     about: () => `
     <p class="eyebrow">O projekcie</p>
     <h1>Zrobione po to, by mogło patrzeć więcej osób</h1>
-    <p class="lead">ChronosphereX tworzy i rozwija zespół ${TEAM.name}. Nasza animacja centrum Galaktyki, przygotowana z danych SPHEREx, ukazała się 25 listopada 2026 roku jako <a href="https://science.nasa.gov/image-article/apod-2026-november-25-spherex-seeing-through-dust/" target="_blank" rel="noopener">Astronomy Picture of the Day</a> (APOD) NASA. Na stronie możesz obejrzeć dowolny punkt nieba w 102 barwach SPHEREx i na zdjęciach z 27 lat albo zagrać w „Znajdź punkt, który się przesunął”.</p>
+    <p class="lead">ChronosphereX tworzy i rozwija zespół ${TEAM.name}. Nasza animacja centrum Galaktyki, przygotowana z danych SPHEREx, ukazała się 25 listopada 2026 roku jako <a href="https://science.nasa.gov/image-article/apod-2026-november-25-spherex-seeing-through-dust/" target="_blank" rel="noopener">Astronomy Picture of the Day</a> (APOD) NASA.</p>
+    <h2>Co jest na stronie</h2>
+    <ul>
+      <li><b><a href="${to('tonight.html')}">Dziś w nocy</a>:</b> Księżyc, planety i godziny, o których je widać, chmury tej nocy, przeloty stacji kosmicznej, najbliższe deszcze meteorów i zaćmienia dla twojego miejsca.</li>
+      <li><b><a href="${to('./?point=1')}">Telefon uniesiony ku niebu</a>:</b> gwiazdy, gwiazdozbiory, planety i satelity w kierunku, w którym go trzymasz, a jeśli chcesz, z obrazem z aparatu w tle. Godzinę można przesunąć do przodu o najwyżej dobę.</li>
+      <li><b><a href="${to('that-night.html')}">Niebo tamtej nocy</a>:</b> niebo nad dowolnym miejscem w dowolnym dniu od 1900 do 2050 roku. Można je zapisać jako obraz, plakat lub krótki film.</li>
+      <li><b><a href="${to('./')}">Mapa całego nieba</a>:</b> każdy punkt otwiera się w 102 kolorach SPHEREx i na zdjęciach z 27 lat.</li>
+      <li><b><a href="${to('games.html')}">Gry</a>:</b> znajdowanie punktu, który się przesunął, i odczytywanie ze światła, z czego składa się obiekt.</li>
+    </ul>
+    <p>Jest też <a href="https://play.google.com/store/apps/details?id=com.chronospherex.app" target="_blank" rel="noopener">aplikacja na Androida</a>. Strona i aplikacja są bezpłatne, w sześciu językach.</p>
     ${team('Zespół')}
     <h2>Dlaczego to zbudowaliśmy</h2>
     <p>Plutona odnalazł w 1930 roku człowiek porównujący dwie fotografie. Ludzie wciąż znajdują w ten sposób nowe światy. Wolontariusze wypatrzyli większość z ponad 5000 komet odkrytych na zdjęciach z sondy SOHO oraz około 3000 kandydatów na brązowe karły na zdjęciach z teleskopu WISE należącego do NASA. SPHEREx fotografuje teraz setki milionów obiektów, raz za razem: więcej, niż jakakolwiek grupa zawodowców zdoła przejrzeć.</p>
@@ -93,7 +102,8 @@ export default {
       <li><b>Centrum naszej galaktyki i serce Mgławicy Oriona z bliska oraz miejsca, które obserwował Roman:</b> Kosmiczny Teleskop Nancy Grace Roman (NASA, STScI), publiczne obserwacje z października 2026; puste środki bardzo jasnych gwiazd wypełniono. <span lang="en">This work is based in part on observations made with the NASA Nancy Grace Roman Space Telescope. Roman is supported by NASA’s Science Mission Directorate. The data were obtained from the Mikulski Archive for Space Telescopes at the Space Telescope Science Institute, which is operated by the Association of Universities for Research in Astronomy, Inc., under NASA contract NAS5-26555 for Roman. These observations are associated with programs 1054, 1055, 1059, 1083 and 1089.</span> <b>Pary zdjęć słynnych obiektów:</b> z przodu mapa SPHEREx z tej strony przy 1,35 µm, za nią ekspozycje Romana; poświatę nieba odjęto, jasność i kolory ustawiliśmy sami, wadliwe piksele i puste środki jasnych gwiazd wypełniono od ich krawędzi, niczego więcej nie dodano. Zarysy na mapie pochodzą z listy obserwacji tego samego archiwum i są odnawiane co tydzień.</li>
       <li><b>Katalogi:</b> Gaia DR3, DR4 (ESA/Gaia/DPAC; DR4: CC BY-NC 3.0 IGO), CatWISE2020, SIMBAD (CDS, Strasburg).</li>
       <li><b>Komponent atlasu nieba:</b> Aladin Lite (CDS).</li>
-      <li><b>Niebo po uniesieniu telefonu:</b> odległości gwiazd z satelity Hipparcos (ESA; van Leeuwen 2007), linie gwiazdozbiorów z d3-celestial (Olaf Frohn), zdjęcia Księżyca, Słońca i planet z NASA, orbita stacji kosmicznej z CelesTrak. Obrazy gwiazdozbiorów powstały dla tej strony z pomocą sztucznej inteligencji (Nano Banana firmy Google), według naszych własnych opisów.</li>
+      <li><b>Niebo po uniesieniu telefonu:</b> odległości gwiazd z satelity Hipparcos (ESA; van Leeuwen 2007), linie gwiazdozbiorów z d3-celestial (Olaf Frohn), zdjęcia Księżyca, Słońca i planet z NASA, orbity stacji kosmicznej, stacji chińskiej i teleskopu Hubble’a z CelesTrak. Obrazy gwiazdozbiorów powstały dla tej strony z pomocą sztucznej inteligencji (Nano Banana firmy Google), według naszych własnych opisów.</li>
+      <li><b>Chmury tej nocy:</b> otwarta prognoza europejskiego centrum pogody ECMWF (CC BY 4.0), pobierana cztery razy dziennie i opracowana dla tej strony.</li>
       <li><b>Karty encyklopedyczne:</b> Wikipedia, pokazywane z odnośnikiem do artykułu.</li>
     </ul>
     <h2>Kod</h2>

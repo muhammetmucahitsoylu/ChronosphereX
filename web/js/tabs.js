@@ -5,7 +5,7 @@
 // tonight's sky, the phone held up to it, the sky of a date of one's own, today's puzzle. (The star of a year had that
 // fourth place until 24 Dec 2026; it is a part of "The sky that night" and a line of the menu on the site.)
 (function () {
-  var A = window.ChronoApp, h = document.documentElement;
+  var A = window.ChronoApp, h = document.documentElement, self = document.currentScript && document.currentScript.src;
   // Night mode: red light leaves eyes used to the dark as they are (white light undoes twenty minutes of getting used
   // to it). A red glass over the whole page, which lets only the red of each colour through.
   var NIGHT = 'chrono-night';
@@ -78,7 +78,7 @@
       'html.in-app #pointbtn2,html.in-app #starlink,html.in-app .pointbtn{display:none!important}' +
       // and the menu does not say again what the bar says: tonight's sky, the sky of a date (the star of a year is a part of that page) and the games
       ON + ' #navgroup{display:none!important}' +
-      'html.in-app body.canpoint:not(.touring) .app[data-panel=closed] .zoom{top:104px}html.in-app body.pointing .nightbtn{top:56px}html.in-app body.pointing .seebtn{top:104px}html.in-app body.pointing .hourbtn{top:152px}html.in-app body.pointing .cambtn{top:200px}' +
+      'html.in-app body.canpoint:not(.touring) .app[data-panel=closed] .zoom{top:104px}html.in-app body.pointing .nightbtn{top:56px}html.in-app body.pointing .hourbtn{top:104px}html.in-app body.pointing .cambtn{top:152px}html.in-app body.pointing .seebtn{top:200px}html.in-app body.pointing .cambtn[hidden]~.seebtn{top:152px}' +
       'html.in-app .wrap{padding-top:calc(18px + var(--sat,0px))}' +
     '}' +
     // from one place to the next the new page fades in over the old one and the bar stays where it is (an engine
@@ -111,6 +111,7 @@
   var seat = function () {
     if (!document.body) return false;
     document.body.appendChild(bar); mark();
+    if (self) window.addEventListener('load', function () { window.__chronoPage = { name: page, lang: lang }; var s = document.createElement('script'); s.src = self.replace(/tabs\.js.*$/, 'appguide.js'); document.body.appendChild(s); });          // the first opening's guide
     new MutationObserver(mark).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     return true;
   };

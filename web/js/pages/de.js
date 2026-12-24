@@ -6,7 +6,7 @@ export default {
     exposure: 'Aufnahme',
     caption: 'Das Teleskop rückt schrittweise über den Himmel, sodass derselbe Stern in jeder Aufnahme auf eine neue Farbe des Filters fällt.',
   },
-  sheets: ({ TEAM, figure, team }) => ({
+  sheets: ({ TEAM, figure, team, to }) => ({
     spherex: () => `
     <p class="eyebrow">Die Mission</p>
     <h1>Was ist SPHEREx?</h1>
@@ -55,9 +55,10 @@ export default {
       <li><b>Molekülbänder.</b> Schattierte Streifen zeigen, wo häufige Moleküle Licht absorbieren. Die Tabelle gibt an, wie tief die dort gemessene Senke ist.</li>
       <li><b>Mit den Nachbarn verglichen.</b> Unter der Helligkeitskurve wird die Änderung der eingekreisten Stelle zwischen den Beobachtungen gewöhnlichen Sternen in denselben Bildern gegenübergestellt. Blieben sie konstant und die Stelle nicht, ist die Änderung echt und keine Eigenheit der Kamera. Dasselbe geschieht für ihre Position.</li>
       <li><b>Jeder Stern, geprüft.</b> Unter den Bildern wird jeder klare Stern des Feldes auf Bewegung und auf Helligkeitsänderungen getestet, ohne irgendeinen Katalog zu benutzen. Die wenigen, die auffallen, werden aufgelistet und mit einer Raute markiert. Eine Markierung ist ein Grund hinzusehen, kein Befund.</li>
-      <li><b>Durchziehende Körper.</b> Unter den Bildern wird jede Aufnahme nach Punkten durchsucht, die ein paar Minuten lang an einer Stelle stehen und dort an anderen Tagen fehlen: Asteroiden, Kometen, Zwergplaneten. SPHEREx hält an, macht bis zu vier Aufnahmen im Abstand von zwei Minuten, und zwei seiner sechs Detektoren blicken stets im selben Moment auf dieselbe Himmelsstelle. Ein echter Körper zeigt sich deshalb in mehreren unabhängigen Bildern zugleich, der Treffer eines kosmischen Strahls nur in einem. Jeden gefundenen Körper benennt SkyBoT, ein Dienst des Pariser Observatoriums, der weiß, wo jeder katalogisierte Körper in diesem Moment stand; man kann ihm von Serie zu Serie folgen, mit eigenem Spektrum.</li>
       <li><b>Jahre.</b> SPHEREx beobachtet den Himmel erst seit anderthalb Jahren: zu kurz, als dass sich die meisten Sterne bewegen. Die Ansicht „Jahre“ nimmt ältere Teleskope hinzu: 2MASS, das jeden Ort in einer Nacht zwischen 1997 und 2001 aufnahm, WISE 2010 und, als NEOWISE, jedes halbe Jahr von 2014 bis 2024. Bei den fünf Testobjekten werden ihre eigenen Aufnahmen auf das Raster der SPHEREx-Bilder gelegt, an jedem anderen Ort die Himmelskarten von 2MASS und AllWISE. Ein Stern aus dem Katalog wird in jedem Bild gefunden und seine Bewegung über die ganze Spanne gemessen: Barnards Stern 10,42 Bogensekunden im Jahr, im Katalog 10,39. Ein Objekt, das nur bei den längsten Wellenlängen erscheint, wie WISE 0855, ist kalt: So werden solche Welten gefunden.</li>
     </ul>
+    <h2>Der Himmel über Ihrem Ort</h2>
+    <p>„Heute Nacht“, „Der Himmel jener Nacht“ und das zum Himmel gehaltene Telefon werden auf Ihrem Gerät berechnet: Aus Ort, Datum und Uhrzeit ergibt sich, wo Sonne, Mond, Planeten und Sterne stehen. Geladen werden nur die Wolkenvorhersage und die Bahnen der Satelliten. Die Vorhersage kommt in Quadraten von zehn Grad, Ihr genauer Ort wird also nicht gesendet.</p>
     <h2 id="limits">Was es Ihnen nicht sagen kann</h2>
     <ul>
       <li>Eine hier gemessene Bewegung ist die eigene Schätzung dieser Seite aus wenigen Bildern, zum Lernen und Entdecken gedacht. Wo ein Katalog (Gaia, SIMBAD) einen Wert angibt, ist dieser maßgeblich: Die Seite zeigt ihn neben ihrer eigenen Zahl und sagt, wie weit die eigene danebenliegen kann.</li>
@@ -66,14 +67,22 @@ export default {
       <li>Die Messungen verwenden einen einfachen festen Kreis und sind zum Erkunden gedacht, nicht zur Veröffentlichung. Sehr helle Sterne übersteuern den Detektor; bei ihnen wird stattdessen das schwache äußere Leuchten des Sterns gemessen und jeder Detektor an seinen Nachbarn angeschlossen: Die Gesamtform des Spektrums stimmt, sein Niveau und die feinen Einzelheiten sind Näherungen.</li>
       <li>Eine Senke bei der Wellenlänge eines Moleküls ist ein Hinweis, kein Nachweis.</li>
       <li>Positionen wiederholen sich bei gewöhnlichen Sternen auf wenige Zehntel Bogensekunden, aber ein Stern nahe der Übersteuerung der Kamera kann in einer einzelnen Beobachtung um eine Bogensekunde oder mehr abweichen.</li>
-      <li>Die Suche nach durchziehenden Körpern reicht bis etwa zur 18. Magnitude. In acht Testfeldern entlang der Ebene des Sonnensystems meldete sie zwanzig Körper der Magnituden 14 bis 18,8, und SkyBoT kannte jeden davon; in acht Feldern fern dieser Ebene oder rund um Sterne meldete sie keinen. Ein Punkt, den kein Katalog kennt, kann trotzdem ein Bildfehler sein: Er ist ein Grund, noch einmal hinzusehen.</li>
       <li>Nichts hier erhebt den Anspruch einer Entdeckung. Etwas, das neu aussieht, ist ein Grund, es in den anderen Werkzeugen zu prüfen, die bei jedem Objekt verlinkt sind.</li>
     </ul>`,
 
     about: () => `
     <p class="eyebrow">Über uns</p>
     <h1>Gemacht, damit mehr Menschen hinsehen können</h1>
-    <p class="lead">ChronosphereX wird vom Team ${TEAM.name} entwickelt. Unsere Animation des galaktischen Zentrums aus SPHEREx-Daten erschien am 25. November 2026 als <a href="https://science.nasa.gov/image-article/apod-2026-november-25-spherex-seeing-through-dust/" target="_blank" rel="noopener">Astronomy Picture of the Day</a> (APOD) der NASA. Auf der Seite können Sie jeden Punkt des Himmels in den 102 Farben von SPHEREx und in Bildern aus 27 Jahren ansehen oder „Finde den Punkt, der sich bewegt hat“ spielen.</p>
+    <p class="lead">ChronosphereX wird vom Team ${TEAM.name} entwickelt. Unsere Animation des galaktischen Zentrums aus SPHEREx-Daten erschien am 25. November 2026 als <a href="https://science.nasa.gov/image-article/apod-2026-november-25-spherex-seeing-through-dust/" target="_blank" rel="noopener">Astronomy Picture of the Day</a> (APOD) der NASA.</p>
+    <h2>Was es auf der Seite gibt</h2>
+    <ul>
+      <li><b><a href="${to('tonight.html')}">Heute Nacht</a>:</b> der Mond, die Planeten und ihre Uhrzeiten, die Wolken der Nacht, Überflüge der Raumstation, die nächsten Sternschnuppennächte und Finsternisse, für Ihren Ort.</li>
+      <li><b><a href="${to('./?point=1')}">Das Telefon zum Himmel halten</a>:</b> die Sterne, Sternbilder, Planeten und Satelliten in der Richtung, in die Sie es halten, auf Wunsch mit dem Kamerabild dahinter. Die Uhrzeit lässt sich um bis zu einen Tag vorstellen.</li>
+      <li><b><a href="${to('that-night.html')}">Der Himmel jener Nacht</a>:</b> der Himmel über jedem Ort an jedem Datum von 1900 bis 2050. Er lässt sich als Bild, Poster oder kurzer Film speichern.</li>
+      <li><b><a href="${to('./')}">Die Karte des ganzen Himmels</a>:</b> jeder Punkt öffnet sich in den 102 Farben von SPHEREx und in Bildern aus 27 Jahren.</li>
+      <li><b><a href="${to('games.html')}">Spiele</a>:</b> den Punkt finden, der sich bewegt hat, und am Licht ablesen, woraus ein Objekt besteht.</li>
+    </ul>
+    <p>Es gibt auch <a href="https://play.google.com/store/apps/details?id=com.chronospherex.app" target="_blank" rel="noopener">eine App für Android</a>. Seite und App sind kostenlos, in sechs Sprachen.</p>
     ${team('Das Team')}
     <h2>Warum wir es gebaut haben</h2>
     <p>Pluto wurde 1930 von einem Menschen gefunden, der zwei Fotografien verglich. Noch heute werden neue Welten auf diese Weise gefunden. Freiwillige haben die meisten der mehr als 5000 Kometen entdeckt, die in Bildern der Raumsonde SOHO gefunden wurden, und rund 3000 Kandidaten für Braune Zwerge in Bildern des NASA-Teleskops WISE. SPHEREx fotografiert nun Hunderte Millionen Objekte, immer wieder: mehr, als irgendeine Gruppe von Fachleuten durchsehen kann.</p>
@@ -93,7 +102,8 @@ export default {
       <li><b>Das Zentrum unserer Galaxie und das Herz des Orionnebels, ganz nah, und die Orte, die Roman beobachtet hat:</b> Nancy Grace Roman Space Telescope (NASA, STScI), öffentliche Beobachtungen vom Oktober 2026; die leeren Kerne sehr heller Sterne sind aufgefüllt. <span lang="en">This work is based in part on observations made with the NASA Nancy Grace Roman Space Telescope. Roman is supported by NASA’s Science Mission Directorate. The data were obtained from the Mikulski Archive for Space Telescopes at the Space Telescope Science Institute, which is operated by the Association of Universities for Research in Astronomy, Inc., under NASA contract NAS5-26555 for Roman. These observations are associated with programs 1054, 1055, 1059, 1083 and 1089.</span> <b>Die Bildpaare berühmter Objekte:</b> vorn die SPHEREx-Karte dieser Seite bei 1,35 µm, dahinter Romans eigene Aufnahmen; das Leuchten des Himmels ist abgezogen, Helligkeit und Farben haben wir eingestellt, fehlerhafte Pixel und die leeren Kerne heller Sterne sind von ihren Rändern her aufgefüllt, sonst ist nichts hinzugefügt. Die Umrisse auf der Karte stammen aus der Beobachtungsliste desselben Archivs und werden jede Woche erneuert.</li>
       <li><b>Kataloge:</b> Gaia DR3, DR4 (ESA/Gaia/DPAC; DR4: CC BY-NC 3.0 IGO), CatWISE2020, SIMBAD (CDS, Straßburg).</li>
       <li><b>Himmelsatlas-Komponente:</b> Aladin Lite (CDS).</li>
-      <li><b>Der Himmel, wenn Sie das Telefon hochhalten:</b> Entfernungen der Sterne von Hipparcos (ESA; van Leeuwen 2007), Linien der Sternbilder von d3-celestial (Olaf Frohn), Bilder von Mond, Sonne und Planeten von der NASA, Bahn der Raumstation von CelesTrak. Die Bilder der Sternbilder wurden für diese Website mit künstlicher Intelligenz (Nano Banana von Google) nach unseren eigenen Beschreibungen erstellt.</li>
+      <li><b>Der Himmel, wenn Sie das Telefon hochhalten:</b> Entfernungen der Sterne von Hipparcos (ESA; van Leeuwen 2007), Linien der Sternbilder von d3-celestial (Olaf Frohn), Bilder von Mond, Sonne und Planeten von der NASA, Bahnen der Raumstation, der chinesischen Station und des Hubble-Teleskops von CelesTrak. Die Bilder der Sternbilder wurden für diese Website mit künstlicher Intelligenz (Nano Banana von Google) nach unseren eigenen Beschreibungen erstellt.</li>
+      <li><b>Die Wolken der Nacht:</b> die offene Vorhersage des europäischen Wetterzentrums ECMWF (CC BY 4.0), viermal am Tag neu geholt und für diese Seite bearbeitet.</li>
       <li><b>Lexikonkarten:</b> Wikipedia, mit einem Link zum Artikel gezeigt.</li>
     </ul>
     <h2>Der Code</h2>

@@ -31,13 +31,14 @@
     return;
   }
   h.classList.add('appline');
+  try { if (!/Android/.test(u) && !localStorage.getItem('chrono-appstrip')) h.classList.add('appdesk'); } catch (e) { /* private mode */ }
   try { if (/Android/.test(u) && !localStorage.getItem('chrono-appcard')) h.classList.add('appoffer'); } catch (e) { /* private mode: no way to remember that it was closed, so it is not shown */ }
 })();
 </script>
-<title>ChronosphereX — the sky is not still · NASA SPHEREx sky explorer</title>
-<meta name="description" content="Fly over the whole sky as NASA's SPHEREx sees it, pick any point, and watch that spot change over time. See what moves, what flickers, and what it is made of.">
-<meta property="og:title" content="ChronosphereX — the sky is not still">
-<meta property="og:description" content="Pick any point of the sky and watch it change over a quarter of a century, in real images from 2MASS, NASA's WISE and NASA's SPHEREx. Free, in the browser, in six languages.">
+<title>ChronosphereX · Sky map, tonight’s sky and NASA SPHEREx images</title>
+<meta name="description" content="What is in the sky tonight over your place, the sky on the night you were born, and a map of the whole sky where any point opens in 27 years of real images, among them those of NASA’s SPHEREx. Free, in six languages.">
+<meta property="og:title" content="ChronosphereX · Sky map and tonight’s sky">
+<meta property="og:description" content="What is in the sky tonight over your place, the sky on the night you were born, and a map of the whole sky where any point opens in 27 years of real images, among them those of NASA’s SPHEREx. Free, in six languages.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chronospherex.com/">
 <meta property="og:image" content="https://chronospherex.com/share.jpg">
@@ -46,8 +47,8 @@
 <meta property="og:image:alt" content="Barnard's Star in a 2MASS image of May 2000 and a SPHEREx image of August 2026: in 26 years it has walked 4.6 arcminutes north across the same patch of sky.">
 <meta property="og:site_name" content="ChronosphereX">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ChronosphereX — the sky is not still">
-<meta name="twitter:description" content="Pick any point of the sky and watch it change over a quarter of a century, in real images from 2MASS, NASA's WISE and NASA's SPHEREx. Free, in the browser, in six languages.">
+<meta name="twitter:title" content="ChronosphereX · Sky map and tonight’s sky">
+<meta name="twitter:description" content="What is in the sky tonight over your place, the sky on the night you were born, and a map of the whole sky where any point opens in 27 years of real images, among them those of NASA’s SPHEREx. Free, in six languages.">
 <meta name="twitter:image" content="https://chronospherex.com/share.jpg">
 <link rel="canonical" href="https://chronospherex.com/">
 <link rel="manifest" href="manifest.webmanifest">
@@ -56,7 +57,7 @@
 {"@context":"https://schema.org","@type":"WebSite","name":"ChronosphereX","alternateName":["Chronosphere X","chronospherex.com"],"url":"https://chronospherex.com/"}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"ChronosphereX","alternateName":"chronospherex.com","url":"https://chronospherex.com/","description":"Fly over the whole sky as NASA's SPHEREx sees it, pick any point, and watch that spot change over time. See what moves, what flickers, and what it is made of.","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and WebGL 2","inLanguage":["en","tr","es","de","fr","pl"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://chronospherex.com/about.html","image":"https://chronospherex.com/preview.png","author":{"@type":"Organization","name":"The Bright Nobles"},"sameAs":["https://www.instagram.com/chronospherex_official/","https://www.linkedin.com/company/chronospherex/","https://github.com/muhammetmucahitsoylu/chronosphere"]}
+{"@context":"https://schema.org","@type":"WebApplication","name":"ChronosphereX","alternateName":"chronospherex.com","url":"https://chronospherex.com/","description":"What is in the sky tonight over your place, the sky on the night you were born, and a map of the whole sky where any point opens in 27 years of real images, among them those of NASA’s SPHEREx. Free, in six languages.","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and WebGL 2","inLanguage":["en","tr","es","de","fr","pl"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://chronospherex.com/about.html","image":"https://chronospherex.com/preview.png","author":{"@type":"Organization","name":"The Bright Nobles"},"sameAs":["https://www.instagram.com/chronospherex_official/","https://www.linkedin.com/company/chronospherex/","https://github.com/muhammetmucahitsoylu/chronosphere"]}
 </script>
 <script>
 // A language picked earlier, or carried by the address, is known before the page's code arrives:
@@ -111,6 +112,8 @@ try { var L = new URLSearchParams(location.search).get('lang') || localStorage.g
       <!-- links to the pages as plain pages (a search engine, a new tab); a plain click opens the same words over the map -->
       <!-- phones have no bar for the tour's button: there it is the first line of the menu -->
       <a class="ic ic-book-ember navtour" id="tourlink" href="./" data-t="nav.tour">Guided tour</a>
+      <!-- inside the Android app: the guide shown on its first opening, once more (js/appguide.js) -->
+      <a class="ic ic-book navtour navappguide" id="appguidelink" href="./" data-t="nav.appguide">App guide</a>
       <a class="ic ic-image-gold navgame navstudio" href="studio.html" data-t="hero.studio">Make a picture</a>
       <!-- desks: the studio and What is SPHEREx? in the bar; the rest open from the menu button, in one panel (.navmore) -->
       <a class="ic ic-image navpage" href="studio.html" data-t="nav.studio">Picture studio</a>
@@ -120,6 +123,7 @@ try { var L = new URLSearchParams(location.search).get('lang') || localStorage.g
         <details class="navgroup" id="navgroup" name="menugroup"><summary class="ic ic-activities"><span data-t="nav.activities">Activities</span></summary>
           <a class="ic ic-daily-gold navgame" href="games.html" data-t="hero.play">Play a game</a>
           <a class="ic ic-star-gold navgame navstar" href="star.html" data-t="hero.star">The star of your year</a>
+          <a class="ic ic-point navgame navdesk" id="desksky" href="?point=1" data-t="desk.btn">The sky above me</a>
           <a class="ic ic-tonight-gold navgame navtonight" href="tonight.html" data-t="nav.tonight">Tonight’s sky</a>
           <a class="ic ic-night-gold navgame navthatnight" href="that-night.html" data-t="nav.thatnight">The sky that night</a>
         </details>
@@ -175,14 +179,14 @@ try { var L = new URLSearchParams(location.search).get('lang') || localStorage.g
       <button type="button" class="mapui pointbtn" id="pointbtn" hidden aria-pressed="false" aria-label="Point at the sky" data-t-label="point.btn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.8 8.2l-2.3 5.3-5.3 2.3 2.3-5.3z" fill="currentColor"/></svg></button>
       <!-- while the phone is held up to the sky: night mode, the page in red light (js/tabs.js) -->
       <button type="button" class="mapui nightbtn" id="nightbtn" aria-pressed="false" aria-label="Night mode" data-t-label="night.btn"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M19.6 14.6A8 8 0 0 1 9.4 4.4a8 8 0 1 0 10.2 10.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
-      <!-- while the phone is held up: one press between what the eye sees (visible light) and what SPHEREx sees (infrared) -->
-      <button type="button" class="mapui seebtn" id="seebtn" aria-pressed="false" aria-label="Visible light or infrared" data-t-label="see.btn"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M2.5 12s3.5-6.4 9.5-6.4 9.5 6.4 9.5 6.4-3.5 6.4-9.5 6.4S2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
 
       <!-- while the phone is held up: the sky at another hour of the coming day -->
       <button type="button" class="mapui hourbtn" id="hourbtn" aria-pressed="false" aria-label="Another hour" data-t-label="point.hour"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M20.4 12a8.4 8.4 0 1 1-2.5-6M20.6 3v4.2h-4.2M12 7.4V12l3.1 2.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
       <!-- while the phone is held up: the camera's picture behind the sky (js/camera.js) -->
       <button type="button" class="mapui hourbtn cambtn" id="cambtn" hidden aria-pressed="false" aria-label="Camera" data-t-label="point.cam"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M3.5 8.2a1.7 1.7 0 0 1 1.7-1.7h2.4l1.5-2.2h5.8l1.5 2.2h2.4a1.7 1.7 0 0 1 1.7 1.7v9a1.7 1.7 0 0 1-1.7 1.7H5.2a1.7 1.7 0 0 1-1.7-1.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12.6" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <!-- while the phone is held up: one press between what the eye sees (visible light) and what SPHEREx sees (infrared) -->
+      <button type="button" class="mapui seebtn" id="seebtn" aria-pressed="false" aria-label="Visible light or infrared" data-t-label="see.btn"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M2.5 12s3.5-6.4 9.5-6.4 9.5 6.4 9.5 6.4-3.5 6.4-9.5 6.4S2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
 
       <div class="hero" id="welcome">
         <p class="eyebrow" data-t="hero.eyebrow">NASA SPHEREx · 102 infrared colours · the whole sky, twice a year</p>
@@ -197,6 +201,10 @@ try { var L = new URLSearchParams(location.search).get('lang') || localStorage.g
         <div class="herobtns">
           <button type="button" class="ic ic-sky-dark cta" id="hidewelcome"><span class="notphone" data-t="hero.explore">Explore the sky</span><span class="forphone" data-t="way.map">Open the map</span></button>
           <button type="button" class="ic ic-point ghost" id="pointbtn2" hidden data-t="point.btn">Point at the sky</button>
+          <!-- a desk: the two pages of the sky, which a phone has as cards above -->
+          <a class="ic ic-tonight-gold ghost notphone" href="tonight.html" data-t="way.tonight">Tonight</a>
+          <a class="ic ic-night-gold ghost notphone" href="that-night.html" data-t="nav.thatnight">The sky that night</a>
+          <button type="button" class="ic ic-phone ghost notphone" id="appbtn" data-t="nav.app">Android app</button>
           <!-- phones: pick a year, meet the star whose light of tonight set out then (star.html) -->
           <a class="ic ic-star ghost" id="starlink" href="star.html" data-t="hero.star">The star of your year</a>
           <!-- the picture studio has a card of its own (below); this button stands in only where no card can show: a narrow desk, a phone on its side (style.css) -->
@@ -206,6 +214,8 @@ try { var L = new URLSearchParams(location.search).get('lang') || localStorage.g
         <!-- what the title says, shown: the tool's own "Passing body" view of Pluto at 17 stops of the telescope, saved from the viewer's canvas; a press opens Pluto -->
         <!-- the two cards; on a phone they share one row, each with a few words (style.css) -->
         <div class="shots">
+        <!-- a computer: the Android app, in a window of its own (js/appshow.js); where the map is too low for it a button among the words stands in -->
+        <div class="appstrip" id="appstrip"><button type="button" class="appmain" id="appsee"><img src="icon-192.png" width="52" height="52" alt=""><span><b data-t="nav.app">Android app</b><span data-t="app.desk">Point your phone at the sky and see which star you are looking at.</span></span><span class="duo" aria-hidden="true"><img src="img/app/mini-camera.webp" width="108" height="150" alt="" loading="lazy"><img src="img/app/mini-wall.webp" width="108" height="150" alt="" loading="lazy"></span></button><button type="button" class="appx" id="appstripx" aria-label="Close" data-t-label="set.close">×</button></div>
         <button type="button" class="heroshot" id="heroshot">
           <picture><source media="(prefers-reduced-motion: reduce)" srcset="hero-barnard.jpg"><img src="hero-barnard.webp" width="320" height="320" alt="" decoding="async"></picture>
           <span class="shotcap"><b data-t="hero.shot.title">This star moved this far in 26 years.</b> <span data-t="hero.shot.text">Barnard’s Star, the fastest in our sky. The pictures are real: three telescopes, 2000 to 2026.</span> <span class="shotgo" data-t="hero.shot.go">Watch it move</span><span class="shotshort" data-t="hero.shot.short">26 years of one star</span></span>
