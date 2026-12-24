@@ -46,9 +46,9 @@
   var page = /\/(that-night|star)\.html$/.test(path) ? 'thatnight' : /\/(play|fingerprint|games)\.html$/.test(path) ? 'daily' : /\/tonight\.html$/.test(path) ? 'tonight' : /\/studio\.html$/.test(path) ? 'studio' : 'sky';          // the picture studio is none of the bar's places: from it every place is a link
   var lang = q.get('lang');
   try { lang = lang || localStorage.getItem('chrono-lang'); } catch (e) { /* private mode */ }
-  var WORDS = {          // the sky, tonight, the phone held up, the sky of a date, today's puzzle (the game's objects are brown dwarfs: never "star")
-    en: ['Map', 'Tonight', 'Point', 'That night', 'Puzzle'], tr: ['Harita', 'Bu gece', 'Göğe tut', 'O gece', 'Bulmaca'], de: ['Karte', 'Heute Nacht', 'Ausrichten', 'Jene Nacht', 'Rätsel'],
-    fr: ['Carte', 'Cette nuit', 'Viser', 'Autre nuit', 'Défi'], pl: ['Mapa', 'Dziś w nocy', 'Wskaż', 'Tamta noc', 'Zagadka'], es: ['Mapa', 'Esta noche', 'Apuntar', 'Otra noche', 'Reto'],
+  var WORDS = {          // the sky, tonight, the phone held up, the sky of a date, the games (their objects are brown dwarfs: never "star")
+    en: ['Map', 'Tonight', 'Point', 'That night', 'Games'], tr: ['Harita', 'Bu gece', 'Göğe tut', 'O gece', 'Oyunlar'], de: ['Karte', 'Heute Nacht', 'Ausrichten', 'Jene Nacht', 'Spiele'],
+    fr: ['Carte', 'Cette nuit', 'Viser', 'Autre nuit', 'Jeux'], pl: ['Mapa', 'Dziś w nocy', 'Wskaż', 'Tamta noc', 'Gry'], es: ['Mapa', 'Esta noche', 'Apuntar', 'Otra noche', 'Juegos'],
   };
   if (!WORDS[lang]) lang = ((navigator.languages || [navigator.language || 'en']).map(function (l) { return l.slice(0, 2).toLowerCase(); }).filter(function (l) { return WORDS[l]; })[0] || '');
   var W = WORDS[lang] || WORDS.en, to = lang ? 'lang=' + lang : '';

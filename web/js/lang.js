@@ -21,7 +21,7 @@ const TEXT = {
     'search.label': 'Object name or coordinates',
     'search.placeholder': 'Search the sky: a name, a topic, or coordinates',
     'search.go': 'Go',
-    'nav.tour': 'Guided tour', 'nav.appguide': 'App guide',
+    'nav.tour': 'Tour of the map', 'nav.appguide': 'How the app works',
     'nav.language': 'Language',
     'nav.privacy': 'Privacy', 'nav.app': 'Android app', 'app.title': 'The ChronosphereX app', 'home.title': 'Add to Home Screen', 'home.go': 'Opens like an app', 'home.s1': 'Press Share', 'home.s1b': 'Not there? Press ••• first.', 'home.s2': 'Pick Add to Home Screen', 'home.s2b': 'It is further down the list.', 'home.s3': 'Press Add', 'home.s3b': 'Done: its icon is on your Home Screen.', 'app.go': 'Free on Google Play', 'app.desk': 'Point your phone at the sky and see which star you are looking at.',
 
@@ -64,7 +64,7 @@ const TEXT = {
     'nav.thatnight': 'The sky that night', 'nav.learn': 'Learn',
     'hero.start': 'Or start with',
 
-    'tour.count': 'Guided tour · {i} of {n}',
+    'tour.count': 'Tour of the map · {i} of {n}',
     'tour.back': 'Back',
     'tour.next': 'Next',
     'tour.finish': 'Finish',
@@ -151,8 +151,8 @@ const TEXT = {
     'note.coloursNotSaved': 'These colours are not saved on this device.',
 
     'off.saving': 'Saving the tour for offline use: {p}%',
-    'off.saved': 'The guided tour is saved on this device and works offline.',
-    'off.savedWith': 'The guided tour is saved on this device and works offline, with the {n} objects of its last step.',
+    'off.saved': 'The tour of the map is saved on this device and works offline.',
+    'off.savedWith': 'The tour of the map is saved on this device and works offline, with the {n} objects of its last step.',
     'off.some': 'Some of the tour could not be saved ({failed} of {n} files).',
     'off.retry': 'Try again',
     'off.lite': 'The tour objects are saved on this device.',
@@ -170,7 +170,7 @@ const TEXT = {
     'search.label': 'Nesne adı ya da koordinat',
     'search.placeholder': 'Gökyüzünde ara: bir ad, bir konu ya da koordinat',
     'search.go': 'Git',
-    'nav.tour': 'Rehberli tur', 'nav.appguide': 'Uygulama rehberi',
+    'nav.tour': 'Haritada tur', 'nav.appguide': 'Uygulama nasıl kullanılır',
     'nav.language': 'Dil',
     'nav.privacy': 'Gizlilik', 'nav.app': 'Android uygulaması', 'app.title': 'ChronosphereX uygulaması', 'home.title': 'Ana ekrana ekle', 'home.go': 'Uygulama gibi açılır', 'home.s1': 'Paylaş’a bas', 'home.s1b': 'Görünmüyorsa önce ••• düğmesine bas.', 'home.s2': 'Ana Ekrana Ekle’yi seç', 'home.s2b': 'Listede biraz aşağıda.', 'home.s3': 'Ekle’ye bas', 'home.s3b': 'Tamam: simgesi ana ekranında.', 'app.go': 'Google Play’de ücretsiz', 'app.desk': 'Telefonu gökyüzüne tut, hangi yıldıza baktığını gör.',
 
@@ -213,7 +213,7 @@ const TEXT = {
     'nav.thatnight': 'O gece gökyüzü', 'nav.learn': 'Öğren',
     'hero.start': 'Şunlarla da başlayabilirsin:',
 
-    'tour.count': 'Rehberli tur · {i} / {n}',
+    'tour.count': 'Haritada tur · {i} / {n}',
     'tour.back': 'Geri',
     'tour.next': 'İleri',
     'tour.finish': 'Bitir',
@@ -300,8 +300,8 @@ const TEXT = {
     'note.coloursNotSaved': 'Bu renkler bu cihazda kayıtlı değil.',
 
     'off.saving': 'Tur internetsiz kullanım için kaydediliyor: %{p}',
-    'off.saved': 'Rehberli tur bu cihaza kaydedildi, internet olmadan da çalışır.',
-    'off.savedWith': 'Rehberli tur, son adımındaki {n} nesneyle birlikte bu cihaza kaydedildi, internet olmadan da çalışır.',
+    'off.saved': 'Harita turu bu cihaza kaydedildi, internet olmadan da çalışır.',
+    'off.savedWith': 'Harita turu, son adımındaki {n} nesneyle birlikte bu cihaza kaydedildi, internet olmadan da çalışır.',
     'off.some': 'Turun bir bölümü kaydedilemedi ({n} dosyadan {failed} tanesi).',
     'off.retry': 'Yeniden dene',
     'off.lite': 'Tur nesneleri bu cihaza kaydedildi.',
@@ -319,7 +319,7 @@ const TEXT = {
     'search.label': 'Objektname oder Koordinaten',
     'search.placeholder': 'Himmel durchsuchen: ein Name, ein Thema oder Koordinaten',
     'search.go': 'Los',
-    'nav.tour': 'Geführte Tour', 'nav.appguide': 'Rundgang durch die App',
+    'nav.tour': 'Tour durch die Karte', 'nav.appguide': 'So funktioniert die App',
     'nav.language': 'Sprache',
     'nav.privacy': 'Datenschutz', 'nav.app': 'Android-App', 'app.title': 'Die App ChronosphereX', 'home.title': 'Zum Home-Bildschirm', 'home.go': 'Öffnet sich wie eine App', 'home.s1': 'Tippe auf „Teilen“', 'home.s1b': 'Nicht zu sehen? Zuerst auf ••• tippen.', 'home.s2': 'Wähle „Zum Home-Bildschirm“', 'home.s2b': 'Etwas weiter unten in der Liste.', 'home.s3': 'Tippe auf „Hinzufügen“', 'home.s3b': 'Fertig: Das Symbol liegt auf dem Home-Bildschirm.', 'app.go': 'Kostenlos bei Google Play', 'app.desk': 'Halten Sie das Handy zum Himmel und sehen Sie, welcher Stern das ist.',
 
@@ -362,7 +362,7 @@ const TEXT = {
     'nav.thatnight': 'Der Himmel jener Nacht', 'nav.learn': 'Wissen',
     'hero.start': 'Oder beginnen Sie mit',
 
-    'tour.count': 'Geführte Tour · {i} von {n}',
+    'tour.count': 'Tour durch die Karte · {i} von {n}',
     'tour.back': 'Zurück',
     'tour.next': 'Weiter',
     'tour.finish': 'Fertig',
@@ -449,8 +449,8 @@ const TEXT = {
     'note.coloursNotSaved': 'Diese Farben sind auf diesem Gerät nicht gespeichert.',
 
     'off.saving': 'Die Tour wird für die Offline-Nutzung gespeichert: {p} %',
-    'off.saved': 'Die geführte Tour ist auf diesem Gerät gespeichert und funktioniert offline.',
-    'off.savedWith': 'Die geführte Tour ist mit den {n} Objekten ihres letzten Schritts auf diesem Gerät gespeichert und funktioniert offline.',
+    'off.saved': 'Die Tour durch die Karte ist auf diesem Gerät gespeichert und funktioniert offline.',
+    'off.savedWith': 'Die Tour durch die Karte ist mit den {n} Objekten ihres letzten Schritts auf diesem Gerät gespeichert und funktioniert offline.',
     'off.some': 'Ein Teil der Tour konnte nicht gespeichert werden ({failed} von {n} Dateien).',
     'off.retry': 'Erneut versuchen',
     'off.lite': 'Die Objekte der Tour sind auf diesem Gerät gespeichert.',
@@ -468,7 +468,7 @@ const TEXT = {
     'search.label': 'Nom d’objet ou coordonnées',
     'search.placeholder': 'Chercher dans le ciel : un nom, un thème ou des coordonnées',
     'search.go': 'OK',
-    'nav.tour': 'Visite guidée', 'nav.appguide': 'Guide de l’appli',
+    'nav.tour': 'Visite de la carte', 'nav.appguide': 'Comment marche l’appli',
     'nav.language': 'Langue',
     'nav.privacy': 'Confidentialité', 'nav.app': 'Appli Android', 'app.title': 'L’appli ChronosphereX', 'home.title': 'Sur l’écran d’accueil', 'home.go': 'S’ouvre comme une appli', 'home.s1': 'Touchez « Partager »', 'home.s1b': 'Pas visible ? Touchez d’abord •••.', 'home.s2': 'Choisissez « Sur l’écran d’accueil »', 'home.s2b': 'Un peu plus bas dans la liste.', 'home.s3': 'Touchez « Ajouter »', 'home.s3b': 'C’est fait : l’icône est sur l’écran d’accueil.', 'app.go': 'Gratuite sur Google Play', 'app.desk': 'Pointez le téléphone vers le ciel et voyez quelle étoile vous regardez.',
 
@@ -511,7 +511,7 @@ const TEXT = {
     'nav.thatnight': 'Le ciel de cette nuit-là', 'nav.learn': 'Comprendre',
     'hero.start': 'Ou commencez par',
 
-    'tour.count': 'Visite guidée · {i} sur {n}',
+    'tour.count': 'Visite de la carte · {i} sur {n}',
     'tour.back': 'Retour',
     'tour.next': 'Suivant',
     'tour.finish': 'Terminer',
@@ -598,8 +598,8 @@ const TEXT = {
     'note.coloursNotSaved': 'Ces couleurs ne sont pas enregistrées sur cet appareil.',
 
     'off.saving': 'Enregistrement de la visite pour un usage hors ligne : {p} %',
-    'off.saved': 'La visite guidée est enregistrée sur cet appareil et fonctionne hors ligne.',
-    'off.savedWith': 'La visite guidée est enregistrée sur cet appareil, avec les {n} objets de sa dernière étape, et fonctionne hors ligne.',
+    'off.saved': 'La visite de la carte est enregistrée sur cet appareil et fonctionne hors ligne.',
+    'off.savedWith': 'La visite de la carte est enregistrée sur cet appareil, avec les {n} objets de sa dernière étape, et fonctionne hors ligne.',
     'off.some': 'Une partie de la visite n’a pas pu être enregistrée ({failed} fichiers sur {n}).',
     'off.retry': 'Réessayer',
     'off.lite': 'Les objets de la visite sont enregistrés sur cet appareil.',
@@ -617,7 +617,7 @@ const TEXT = {
     'search.label': 'Nazwa obiektu lub współrzędne',
     'search.placeholder': 'Szukaj na niebie: nazwa, temat albo współrzędne',
     'search.go': 'Szukaj',
-    'nav.tour': 'Przewodnik', 'nav.appguide': 'Przewodnik po aplikacji',
+    'nav.tour': 'Spacer po mapie', 'nav.appguide': 'Jak działa aplikacja',
     'nav.language': 'Język',
     'nav.privacy': 'Prywatność', 'nav.app': 'Aplikacja na Androida', 'app.title': 'Aplikacja ChronosphereX', 'home.title': 'Na ekran początkowy', 'home.go': 'Otwiera się jak aplikacja', 'home.s1': 'Stuknij „Udostępnij”', 'home.s1b': 'Nie widać? Najpierw stuknij •••.', 'home.s2': 'Wybierz „Do ekranu początkowego”', 'home.s2b': 'Nieco niżej na liście.', 'home.s3': 'Stuknij „Dodaj”', 'home.s3b': 'Gotowe: ikona jest na ekranie początkowym.', 'app.go': 'Za darmo w Google Play', 'app.desk': 'Skieruj telefon w niebo i zobacz, na jaką gwiazdę patrzysz.',
 
@@ -660,14 +660,14 @@ const TEXT = {
     'nav.thatnight': 'Niebo tamtej nocy', 'nav.learn': 'Wiedza',
     'hero.start': 'Albo zacznij od',
 
-    'tour.count': 'Przewodnik · {i} z {n}',
+    'tour.count': 'Spacer po mapie · {i} z {n}',
     'tour.back': 'Wstecz',
     'tour.next': 'Dalej',
     'tour.finish': 'Zakończ',
     'tour.try': 'Spróbuj też:',
     'tour.walk': 'Przejdź przez panel',
     'tour.walkShort': 'Opis panelu',
-    'tour.end': 'Zakończ wycieczkę',
+    'tour.end': 'Zakończ spacer',
 
     'tour.px.title': 'Planeta X',
     'ladder.title': 'Drabina jasności',
@@ -747,8 +747,8 @@ const TEXT = {
     'note.coloursNotSaved': 'Te barwy nie są zapisane na tym urządzeniu.',
 
     'off.saving': 'Zapisywanie wycieczki do użytku offline: {p}%',
-    'off.saved': 'Wycieczka z przewodnikiem jest zapisana na tym urządzeniu i działa offline.',
-    'off.savedWith': 'Wycieczka z przewodnikiem jest zapisana na tym urządzeniu razem z obiektami ostatniego kroku ({n}) i działa offline.',
+    'off.saved': 'Spacer po mapie jest zapisany na tym urządzeniu i działa offline.',
+    'off.savedWith': 'Spacer po mapie jest zapisany na tym urządzeniu razem z obiektami ostatniego kroku ({n}) i działa offline.',
     'off.some': 'Części wycieczki nie udało się zapisać ({failed} z {n} plików).',
     'off.retry': 'Spróbuj ponownie',
     'off.lite': 'Obiekty wycieczki są zapisane na tym urządzeniu.',
@@ -765,7 +765,7 @@ const TEXT = {
     'search.label': 'Nombre del objeto o coordenadas',
     'search.placeholder': 'Busca en el cielo: un nombre, un tema o coordenadas',
     'search.go': 'Ir',
-    'nav.tour': 'Visita guiada', 'nav.appguide': 'Guía de la app',
+    'nav.tour': 'Recorrido por el mapa', 'nav.appguide': 'Cómo funciona la app',
     'nav.language': 'Idioma',
     'nav.privacy': 'Privacidad', 'nav.app': 'App para Android', 'app.title': 'La app ChronosphereX', 'home.title': 'Añadir a pantalla de inicio', 'home.go': 'Se abre como una app', 'home.s1': 'Pulsa «Compartir»', 'home.s1b': '¿No aparece? Pulsa antes •••.', 'home.s2': 'Elige «Añadir a pantalla de inicio»', 'home.s2b': 'Un poco más abajo en la lista.', 'home.s3': 'Pulsa «Añadir»', 'home.s3b': 'Listo: el icono está en la pantalla de inicio.', 'app.go': 'Gratis en Google Play', 'app.desk': 'Apunta al cielo con el móvil y mira qué estrella es.',
 
@@ -808,14 +808,14 @@ const TEXT = {
     'nav.thatnight': 'El cielo de aquella noche', 'nav.learn': 'Aprender',
     'hero.start': 'O empieza con',
 
-    'tour.count': 'Visita guiada · {i} de {n}',
+    'tour.count': 'Recorrido por el mapa · {i} de {n}',
     'tour.back': 'Atrás',
     'tour.next': 'Siguiente',
     'tour.finish': 'Terminar',
     'tour.try': 'Prueba después:',
     'tour.walk': 'Recorrer el panel',
     'tour.walkShort': 'Guía del panel',
-    'tour.end': 'Terminar la visita',
+    'tour.end': 'Terminar el recorrido',
 
     'tour.px.title': 'El Planeta X',
     'ladder.title': 'Una escalera de brillo',
@@ -895,8 +895,8 @@ const TEXT = {
     'note.coloursNotSaved': 'Estos colores no están guardados en este dispositivo.',
 
     'off.saving': 'Guardando la visita para usarla sin conexión: {p} %',
-    'off.saved': 'La visita guiada está guardada en este dispositivo y funciona sin conexión.',
-    'off.savedWith': 'La visita guiada está guardada en este dispositivo, con los {n} objetos de su último paso, y funciona sin conexión.',
+    'off.saved': 'El recorrido por el mapa está guardado en este dispositivo y funciona sin conexión.',
+    'off.savedWith': 'El recorrido por el mapa está guardado en este dispositivo, con los {n} objetos de su último paso, y funciona sin conexión.',
     'off.some': 'Parte de la visita no se pudo guardar ({failed} de {n} archivos).',
     'off.retry': 'Reintentar',
     'off.lite': 'Los objetos de la visita están guardados en este dispositivo.',
