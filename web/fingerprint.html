@@ -83,6 +83,7 @@
   .fine button { min-height: 0; padding: 0; border: 0; background: none; color: var(--ink-2); font: 500 13px var(--sans); text-decoration: underline; }
   details.more { margin-top: 10px; color: var(--ink-2); font-size: 13.5px; }
   details.more summary { cursor: pointer; }
+  .from { margin: 16px 0 0; font-size: 13px; color: var(--ink-3); } .from summary { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; list-style: none; } .from summary::-webkit-details-marker { display: none; } .from summary::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: translateY(-2px) rotate(45deg); } .from[open] summary::after { transform: translateY(2px) rotate(225deg); } .from .fine { margin: 2px 0 0; }
 </style>
 <!-- visit counts: no cookies, no IP addresses kept (see About) -->
 <script data-goatcounter="https://chronospherex.goatcounter.com/count" async src="/js/count.js"></script>
@@ -110,7 +111,8 @@
     <div class="reveal" id="reveal" tabindex="-1" hidden></div>
     <div class="btns" id="nextrow" hidden><a class="btn" id="open" href="./"></a><button type="button" class="go" id="next"></button></div>
     <details class="more" id="more"><summary id="moresum"></summary><p id="moretext"></p></details>
-    <p class="fine"><span id="credit"></span> <button type="button" id="again"></button></p>
+    <p class="fine"><button type="button" id="again"></button></p>
+    <details class="from"><summary id="from"></summary><p class="fine" id="credit"></p></details>
   </main>
 </div>
 <script>
@@ -156,7 +158,7 @@ const STR = {
       ice: ['Buzlu bir bulutun arkasında', 'Buz izleri: ışık yolda buzlu tozdan geçiyor.'], hot: ['Daha sıcak bir yıldız', 'Bu moleküller için fazla sıcak.'] },
     solved: 'Bunu sen çözdün', solvedNot: 'İşte bu',
     what: { browndwarf: 'Kahverengi cüce: yıldız olamayacak kadar küçük, gezegen olamayacak kadar büyük.', reddwarf: 'Kırmızı cüce: Güneş’ten küçük ve serin bir yıldız.',
-      iceyoung: 'Soğuk bir toz ve buz bulutunun arkasında genç bir yıldız.', young: 'Doğduğu bulutun içinde hâlâ genç bir yıldız.', sunlike: 'Güneş’e benzer bir yıldız.',
+      iceyoung: 'Soğuk bir toz ve buz bulutunun arkasında genç bir yıldız.', young: 'Doğduğu bulutun içinde hala genç bir yıldız.', sunlike: 'Güneş’e benzer bir yıldız.',
       cooldwarf: 'L cücesi: en küçük yıldızlarla kahverengi cücelerin sınırında.' },
     far: '{ly} ışık yılı uzakta', open: 'Haritada aç', next: 'Sıradaki cisim →', guideNext: 'Sıradaki adım →', guideDone: 'Rehber bitti: şimdi gerçek, rastgele cisimler.',
     again: 'Rehberi yeniden göster', cap: 'Gerçek ölçüm: NASA SPHEREx, 102 renk. Adı sonda.',
@@ -261,6 +263,7 @@ const COL = { h2o: '#4cc9f0', ch4: '#ff7b39', co2: '#c9a0ff', co: '#f2c14e' };
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 const book = new Set(store('chrono-fp-book') || []);          // what has been worked out, on this device
 let POOL = [], obj = null, spec = null, step = -1, n = store('chrono-fp-n') || 0, picks = new Set(), phase = 'ask';
+$('from').textContent = { en: 'Sources', tr: 'Kaynaklar', de: 'Quellen', fr: 'Sources', pl: 'Źródła', es: 'Fuentes' }[lang];
 for (const [id, k] of [['title', 'title'], ['lede', 'lede'], ['again', 'again'], ['credit', 'credit'], ['moresum', 'moreSum'], ['moretext', 'moreText'], ['cap', 'cap']]) $(id).textContent = T[k];
 document.title = `${T.title} · ChronosphereX`;
 

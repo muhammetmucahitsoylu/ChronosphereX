@@ -44,6 +44,7 @@
   a.card.daily em { color: var(--gold); }
   a.card.fresh em { color: var(--ember); }
   .fine { color: var(--ink-3); font-size: 13px; margin-top: 20px; }
+  .from { margin: 16px 0 0; font-size: 13px; color: var(--ink-3); } .from summary { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; list-style: none; } .from summary::-webkit-details-marker { display: none; } .from summary::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: translateY(-2px) rotate(45deg); } .from[open] summary::after { transform: translateY(2px) rotate(225deg); } .from .fine { margin: 2px 0 0; }
 </style>
 <!-- visit counts: no cookies, no IP addresses kept (see About) -->
 <script data-goatcounter="https://chronospherex.goatcounter.com/count" async src="/js/count.js"></script>
@@ -67,6 +68,7 @@
       <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ff7b39" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h3l2 8 2-11 2 7h2l2-4 2 6h6"/></svg>
       <span class="t"><b id="fpt"></b><span id="fps"></span><em id="fpe"></em></span><span class="go" aria-hidden="true">→</span></a>
     <p class="fine" id="fine"></p>
+    <details class="from"><summary id="from"></summary><p class="fine" id="source"></p></details>
   </main>
 </div>
 <script>
@@ -78,32 +80,32 @@ const STR = {
     dailyt: 'Today’s puzzle', dailys: 'One patch of sky a day: find the dot that moved.', dailyDone: 'Solved today ✓', dailyNew: 'New today',
     movert: 'The dot that moved', movers: 'Ten levels, each harder: pictures years apart.', moverDone: 'Played',
     fpt: 'The light’s fingerprint', fps: 'Find water, methane and ice in real SPHEREx light.', fpNew: 'New · guided', fpBook: '{n} worked out',
-    fine: 'Pictures: NASA WISE, NEOWISE and SPHEREx, from NASA/IPAC (IRSA). What you solve stays on this device.' },
+    from: 'Pictures: NASA WISE, NEOWISE and SPHEREx, from NASA/IPAC (IRSA).', fine: 'What you solve stays on this device.' },
   tr: { title: 'Oyunlar', lede: 'Gerçek teleskop verisi. Her oyun bir dakikada kendini öğretir, sonra gerçek cisimler rastgele gelir.',
     dailyt: 'Günün bulmacası', dailys: 'Her gün bir gökyüzü parçası: hareket eden noktayı bul.', dailyDone: 'Bugün çözüldü ✓', dailyNew: 'Bugünkü hazır',
     movert: 'Hareket eden nokta', movers: 'On seviye, her biri daha zor: yıllar arayla çekilmiş görüntüler.', moverDone: 'Oynandı',
     fpt: 'Işığın parmak izi', fps: 'Gerçek SPHEREx ışığında su, metan ve buz izlerini bul.', fpNew: 'Yeni · rehberli', fpBook: '{n} cisim çözüldü',
-    fine: 'Görüntüler: NASA WISE, NEOWISE ve SPHEREx; NASA/IPAC (IRSA). Çözdüklerin bu cihazda kalır.' },
+    from: 'Görüntüler: NASA WISE, NEOWISE ve SPHEREx; NASA/IPAC (IRSA).', fine: 'Çözdüklerin bu cihazda kalır.' },
   de: { title: 'Spiele', lede: 'Echte Teleskopdaten. Jedes Spiel erklärt sich in einer Minute, dann kommen echte Objekte zufällig.',
     dailyt: 'Rätsel des Tages', dailys: 'Jeden Tag ein Stück Himmel: Finde den Punkt, der sich bewegt hat.', dailyDone: 'Heute gelöst ✓', dailyNew: 'Heute neu',
     movert: 'Der Punkt, der sich bewegt hat', movers: 'Zehn Stufen, jede schwerer: Bilder im Abstand von Jahren.', moverDone: 'Gespielt',
     fpt: 'Der Fingerabdruck des Lichts', fps: 'Finde Wasser, Methan und Eis in echtem SPHEREx-Licht.', fpNew: 'Neu · mit Anleitung', fpBook: '{n} gelöst',
-    fine: 'Bilder: NASA WISE, NEOWISE und SPHEREx, von NASA/IPAC (IRSA). Was du löst, bleibt auf diesem Gerät.' },
+    from: 'Bilder: NASA WISE, NEOWISE und SPHEREx, von NASA/IPAC (IRSA).', fine: 'Was du löst, bleibt auf diesem Gerät.' },
   fr: { title: 'Jeux', lede: 'De vraies données de télescope. Chaque jeu s’apprend en une minute, puis de vrais objets arrivent au hasard.',
     dailyt: 'Le défi du jour', dailys: 'Un coin de ciel par jour : trouvez le point qui a bougé.', dailyDone: 'Résolu aujourd’hui ✓', dailyNew: 'Nouveau aujourd’hui',
     movert: 'Le point qui a bougé', movers: 'Dix niveaux, chacun plus dur : des images à des années d’écart.', moverDone: 'Joué',
     fpt: 'L’empreinte de la lumière', fps: 'Trouvez l’eau, le méthane et la glace dans la vraie lumière de SPHEREx.', fpNew: 'Nouveau · guidé', fpBook: '{n} résolus',
-    fine: 'Images : NASA WISE, NEOWISE et SPHEREx, de NASA/IPAC (IRSA). Ce que vous résolvez reste sur cet appareil.' },
+    from: 'Images : NASA WISE, NEOWISE et SPHEREx, de NASA/IPAC (IRSA).', fine: 'Ce que vous résolvez reste sur cet appareil.' },
   pl: { title: 'Gry', lede: 'Prawdziwe dane z teleskopów. Każda gra uczy się sama w minutę, potem przychodzą prawdziwe obiekty, losowo.',
     dailyt: 'Zagadka dnia', dailys: 'Codziennie kawałek nieba: znajdź punkt, który się przesunął.', dailyDone: 'Rozwiązana dziś ✓', dailyNew: 'Nowa dziś',
     movert: 'Punkt, który się przesunął', movers: 'Dziesięć poziomów, każdy trudniejszy: zdjęcia sprzed lat.', moverDone: 'Zagrane',
     fpt: 'Odcisk palca światła', fps: 'Znajdź wodę, metan i lód w prawdziwym świetle SPHEREx.', fpNew: 'Nowe · z przewodnikiem', fpBook: 'Rozwiązane: {n}',
-    fine: 'Obrazy: NASA WISE, NEOWISE i SPHEREx, z NASA/IPAC (IRSA). To, co rozwiążesz, zostaje na tym urządzeniu.' },
+    from: 'Obrazy: NASA WISE, NEOWISE i SPHEREx, z NASA/IPAC (IRSA).', fine: 'To, co rozwiążesz, zostaje na tym urządzeniu.' },
   es: { title: 'Juegos', lede: 'Datos reales de telescopios. Cada juego se aprende en un minuto; luego llegan objetos reales al azar.',
     dailyt: 'El reto de hoy', dailys: 'Un trozo de cielo al día: encuentra el punto que se movió.', dailyDone: 'Resuelto hoy ✓', dailyNew: 'Nuevo hoy',
     movert: 'El punto que se movió', movers: 'Diez niveles, cada uno más difícil: imágenes con años de diferencia.', moverDone: 'Jugado',
     fpt: 'La huella de la luz', fps: 'Encuentra agua, metano y hielo en la luz real de SPHEREx.', fpNew: 'Nuevo · con guía', fpBook: '{n} resueltos',
-    fine: 'Imágenes: NASA WISE, NEOWISE y SPHEREx, de NASA/IPAC (IRSA). Lo que resuelvas se queda en este dispositivo.' },
+    from: 'Imágenes: NASA WISE, NEOWISE y SPHEREx, de NASA/IPAC (IRSA).', fine: 'Lo que resuelvas se queda en este dispositivo.' },
 };
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 let lang = q.get('lang');
@@ -112,6 +114,7 @@ if (!STR[lang]) lang = (navigator.languages || [navigator.language || 'en']).map
 const T = STR[lang], fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
 document.documentElement.lang = lang; $('lang').value = lang; document.title = `${T.title} · ChronosphereX`;
 $('lang').onchange = () => { try { localStorage.setItem('chrono-lang', $('lang').value); } catch { /* private mode */ } q.set('lang', $('lang').value); location.search = q.toString(); };
+$('from').textContent = { en: 'Sources', tr: 'Kaynaklar', de: 'Quellen', fr: 'Sources', pl: 'Źródła', es: 'Fuentes' }[lang]; $('source').textContent = T.from;
 for (const k of ['title', 'lede', 'dailyt', 'dailys', 'movert', 'movers', 'fpt', 'fps', 'fine']) $(k).textContent = T[k];
 const get = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
 // today's puzzle: done today? (play.html keeps its days under chrono-daily, by the local date)

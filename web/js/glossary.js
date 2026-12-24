@@ -326,7 +326,7 @@ export function makeGlossary({ lang, title, more, close, intro, onAll }) {
   function sources() {
     const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const i = Math.max(0, L.indexOf(lang)), mine = SRC.list.filter(r => r[2].split(' ').includes(L[i]));
-    return `<section class="glosssrc"><h2>${SRC.head[i]}</h2><p>${esc(SRC.note[i])}</p><ul>${mine.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul></section>`;
+    return `<details class="glosssrc from"><summary>${SRC.head[i]}</summary><p>${esc(SRC.note[i])}</p><ul>${mine.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul></details>`;
   }
   function sheetHtml() {
     const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

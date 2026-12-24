@@ -1943,7 +1943,7 @@ $('findings').addEventListener('click', e => {
 
 
 // ------------------------------------------------------------ no paragraphs: each sentence a bullet
-// Visitors do not read paragraphs (the user, 27 Nov 2026: "hâlâ her yerde paragraf var"), and nothing may be left out
+// Visitors do not read paragraphs (the user, 27 Nov 2026: "hala her yerde paragraf var"), and nothing may be left out
 // ("detay kaybetmeden"). So every paragraph of the panel is shown as its answer in bold on a line of its own, then each
 // of its sentences as a bullet: the same words, in every language and every branch, without rewriting any text. Done
 // on the page (a watcher on the panel) because many places write these paragraphs; a paragraph written again is
@@ -5298,6 +5298,7 @@ const homeShut = () => { $('homepanel').hidden = true; };
 const homeShow = () => { closeMenu?.(); closeSettings(); $('homepanel').hidden = false; $('homex').focus({ preventScroll: true }); };
 $('homego').onclick = homeShow; $('homex').onclick = homeShut;
 $('homelink').onclick = e => { e.preventDefault(); homeShow(); };
+if (typeof window.ChronoApp?.wallpaper === 'function') { document.documentElement.classList.add('wallline'); $('walllink').onclick = e => { e.preventDefault(); window.ChronoApp.wallpaper(); }; }          // the app's live wallpaper: only in an app that has it
 $('homeclose').onclick = () => { document.documentElement.classList.remove('homeoffer'); try { localStorage.setItem('chrono-homecard', 'closed'); } catch { /* private mode */ } };
 document.addEventListener('pointerdown', e => { if (!$('homepanel').hidden && !e.target.closest('#homepanel, #homego')) homeShut(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') homeShut(); });

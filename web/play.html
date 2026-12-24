@@ -115,6 +115,7 @@
     #card b { font-size: 24px; }
     #card p { font-size: 14px; line-height: 1.42; }
   }
+  .from { margin: 16px 0 0; font-size: 13px; color: var(--ink-3); } .from summary { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; list-style: none; } .from summary::-webkit-details-marker { display: none; } .from summary::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: translateY(-2px) rotate(45deg); } .from[open] summary::after { transform: translateY(2px) rotate(225deg); } .from .fine { margin: 2px 0 0; }
 </style>
 <!-- visit counts: no cookies, no IP addresses kept (see About) -->
 <script data-goatcounter="https://chronospherex.goatcounter.com/count" async src="/js/count.js"></script>
@@ -155,7 +156,7 @@
       </div>
     </section>
     <p class="fine" id="how"></p>
-    <p class="fine" id="credit"></p>
+    <details class="from"><summary id="from"></summary><p class="fine" id="credit"></p></details>
     <p class="fine"><a href="https://www.instagram.com/chronospherex_official/" target="_blank" rel="noopener">Instagram: @chronospherex_official</a></p>
   </main>
 </div>
@@ -248,6 +249,7 @@ const TIPS = {
 const secs = ms => (ms / 1000).toFixed(1).replace('.', T.dec);
 document.documentElement.lang = lang; document.title = `${T.title} · ChronosphereX`;
 $('lang').value = lang; $('lang').onchange = e => { location.search = `?lang=${e.target.value}`; };
+$('from').textContent = { en: 'Sources', tr: 'Kaynaklar', de: 'Quellen', fr: 'Sources', pl: 'Źródła', es: 'Fuentes' }[lang];
 for (const [id, key] of [['title', 'title'], ['intro', 'intro'], ['cardtitle', 'cardTitle'], ['cardbody', 'cardBody'], ['cardgo', 'cardGo'], ['show', 'show'], ['how', 'how'], ['credit', 'credit'], ['share', 'share'], ['again', 'again'], ['tool', 'tool']]) $(id).textContent = T[key];
 $('tool').href = `./?lang=${lang}`; document.querySelector('.logo').href = `./?lang=${lang}`;
 // The opening words in two parts: the first three sentences (what is on show, what to do), and how it gets harder.

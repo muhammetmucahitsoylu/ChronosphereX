@@ -60,6 +60,7 @@
   .moon .what b { display: block; font: 400 24px/1.15 var(--serif); }
   .moon .what span { display: block; color: var(--ink-2); font-size: 14px; }
   #moontimes { white-space: pre-line; }
+  #wall { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font: 600 14px var(--sans); border-radius: 999px; min-height: 42px; padding: 8px 16px; border: 1px solid var(--ember); background: none; color: var(--ember); cursor: pointer; } #wall::before { content: ""; width: 20px; height: 20px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linejoin='round'%3E%3Crect x='6' y='2.8' width='12' height='18.4' rx='2.4'/%3E%3Cpath d='M14.8 13.6a3.6 3.6 0 1 1-3.4-4.9a3 3 0 0 0 3.4 4.9z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linejoin='round'%3E%3Crect x='6' y='2.8' width='12' height='18.4' rx='2.4'/%3E%3Cpath d='M14.8 13.6a3.6 3.6 0 1 1-3.4-4.9a3 3 0 0 0 3.4 4.9z'/%3E%3C/svg%3E") center / contain no-repeat; } #wall[hidden] { display: none; }
   button, .btn { font: 600 14px var(--sans); border-radius: 999px; padding: 8px 16px; min-height: 40px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; flex: none; }
   .btn.find { border-color: var(--ember); color: var(--ember); }
   .btn[aria-pressed=true] { border-color: #f2c14e66; color: var(--gold); }
@@ -73,6 +74,7 @@
     #all { columns: 2; column-gap: 16px; }
     #all section { break-inside: avoid; margin-top: 0; }
   }
+  .from { margin: 20px 0 0; font-size: 13px; color: var(--ink-3); } .from summary { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; list-style: none; } .from summary::-webkit-details-marker { display: none; } .from summary::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: translateY(-2px) rotate(45deg); } .from[open] summary::after { transform: translateY(2px) rotate(225deg); } .from .fine { margin: 2px 0 0; white-space: pre-line; }
 </style>
 <!-- visit counts: no cookies, no IP addresses kept (see About). The place never enters the address, so it is never counted. -->
 <script data-goatcounter="https://chronospherex.goatcounter.com/count" async src="/js/count.js"></script>
@@ -91,12 +93,12 @@
     <section id="ask" hidden><p id="askwords"></p><button type="button" class="go" id="askbtn"></button><p id="noplace" hidden style="margin:12px 0 0"></p></section>
     <div id="all">
       <section id="sun" hidden><h2 id="suntitle"></h2><div class="times" id="suntimes"></div></section>
-      <section id="moon"><h2 id="moontitle"></h2><div class="moon"><svg id="moonpic" viewBox="-52 -52 104 104" width="84" height="84" aria-hidden="true"></svg><div class="what"><b id="moonphase"></b><span id="moonlit"></span><span id="moontimes"></span></div><a class="btn find" id="moonfind" hidden></a></div></section>
+      <section id="moon"><h2 id="moontitle"></h2><div class="moon"><svg id="moonpic" viewBox="-52 -52 104 104" width="84" height="84" aria-hidden="true"></svg><div class="what"><b id="moonphase"></b><span id="moonlit"></span><span id="moontimes"></span></div><a class="btn find" id="moonfind" hidden></a></div><button type="button" id="wall" hidden></button></section>
       <section id="planets" hidden><h2 id="planetstitle"></h2><div id="planetrows"></div></section>
       <section id="stars" hidden><h2 id="starstitle"></h2><div id="starrows"></div></section>
       <section id="showers"><h2 id="showerstitle"></h2><div id="showerrows"></div><p class="fine" id="evno" hidden style="color:var(--gold);margin-top:8px"></p></section>
     </div>
-    <p class="fine" id="source"></p>
+    <details class="from"><summary id="from"></summary><p class="fine" id="source"></p></details>
     <p class="fine"><a id="tool" href="./"></a></p>
   </main>
 </div>
@@ -112,7 +114,7 @@ const STR = {
     ask: 'To say when things rise and set, the page needs to know roughly where you are. Your place stays on this device.', askBtn: 'Use my location',
     noPlace: 'Without your place the times cannot be worked out. The Moon and the meteor showers are below all the same.',
     sun: 'The Sun', sunset: 'Sunset', dark: 'Dark sky', sunrise: 'Sunrise', noSet: 'The Sun does not set tonight.',
-    moon: 'The Moon', lit: '{p}% lit', rises: 'Rises {t}', sets: 'Sets {t}', upNow: 'In the sky now',
+    moon: 'The Moon', wall: 'Make it a live wallpaper', lit: '{p}% lit', rises: 'Rises {t}', sets: 'Sets {t}', upNow: 'In the sky now',
     phases: ['New Moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full Moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'],
     planets: 'Planets', best: 'Best at {t}: {dir}, {alt}° up', span: 'Visible {a}–{b}', notTonight: 'Not tonight: {why}', nearSun: 'too close to the Sun', down: 'below the horizon all night',
     stars: 'Bright stars up now', starsAt: 'Bright stars up once it is dark ({t})', up: '{dir}, {alt}° up', find: 'Find', evAsk: 'Remind me that night', evOn: 'Reminder set · Turn off', evTitle: 'The {name} peak tonight', evText: 'Find a dark place, give your eyes twenty minutes to get used to the dark, and watch a wide patch of sky.', evNo: 'The phone did not allow notifications. They can be turned on in its settings, under ChronosphereX.',
@@ -125,7 +127,7 @@ const STR = {
     ask: 'Neyin ne zaman doğup battığını söylemek için kabaca nerede olduğunu bilmek gerekiyor. Konumun bu cihazdan çıkmaz.', askBtn: 'Konumumu kullan',
     noPlace: 'Konum olmadan saatler hesaplanamıyor. Ay ve meteor yağmurları yine de aşağıda.',
     sun: 'Güneş', sunset: 'Gün batımı', dark: 'Hava kararır', sunrise: 'Gün doğumu', noSet: 'Güneş bu gece batmıyor.',
-    moon: 'Ay', lit: '%{p} aydınlık', rises: 'Doğuş {t}', sets: 'Batış {t}', upNow: 'Şu an gökte',
+    moon: 'Ay', wall: 'Canlı duvar kağıdı yap', lit: '%{p} aydınlık', rises: 'Doğuş {t}', sets: 'Batış {t}', upNow: 'Şu an gökte',
     phases: ['Yeni Ay', 'Büyüyen hilal', 'İlk dördün', 'Büyüyen Ay', 'Dolunay', 'Küçülen Ay', 'Son dördün', 'Küçülen hilal'],
     planets: 'Gezegenler', best: 'En iyi saat {t}: {dir}, ufkun {alt}° üstü', span: 'Görünür: {a}–{b}', notTonight: 'Bu gece görünmüyor: {why}', nearSun: 'Güneş’e çok yakın', down: 'gece boyunca ufkun altında',
     stars: 'Şu an gökyüzündeki parlak yıldızlar', starsAt: 'Hava karardıktan sonra ({t}) gökyüzündeki parlak yıldızlar', up: '{dir}, ufkun {alt}° üstü', find: 'Bul', evAsk: 'O gece hatırlat', evOn: 'Hatırlatılacak · Kapat', evTitle: '{name} meteor yağmuru bu gece', evText: 'Karanlık bir yer bul, gözünü yirmi dakika karanlığa alıştır ve göğün geniş bir parçasına bak.', evNo: 'Telefon bildirimlere izin vermedi. Ayarlardan ChronosphereX’in bildirimlerini açabilirsin.',
@@ -138,7 +140,7 @@ const STR = {
     ask: 'Um zu sagen, wann etwas auf- und untergeht, braucht die Seite Ihren ungefähren Ort. Er bleibt auf diesem Gerät.', askBtn: 'Meinen Standort verwenden',
     noPlace: 'Ohne Ihren Ort lassen sich die Zeiten nicht berechnen. Mond und Meteorströme stehen trotzdem unten.',
     sun: 'Die Sonne', sunset: 'Untergang', dark: 'Dunkelheit', sunrise: 'Aufgang', noSet: 'Die Sonne geht heute Nacht nicht unter.',
-    moon: 'Der Mond', lit: '{p} % beleuchtet', rises: 'Aufgang {t}', sets: 'Untergang {t}', upNow: 'Jetzt am Himmel',
+    moon: 'Der Mond', wall: 'Als Live-Hintergrund', lit: '{p} % beleuchtet', rises: 'Aufgang {t}', sets: 'Untergang {t}', upNow: 'Jetzt am Himmel',
     phases: ['Neumond', 'Zunehmende Sichel', 'Erstes Viertel', 'Zunehmender Mond', 'Vollmond', 'Abnehmender Mond', 'Letztes Viertel', 'Abnehmende Sichel'],
     planets: 'Planeten', best: 'Am besten um {t}: {dir}, {alt}° hoch', span: 'Sichtbar {a}–{b}', notTonight: 'Heute Nacht nicht: {why}', nearSun: 'zu nah an der Sonne', down: 'die ganze Nacht unter dem Horizont',
     stars: 'Helle Sterne am Himmel', starsAt: 'Helle Sterne bei Dunkelheit ({t})', up: '{dir}, {alt}° hoch', find: 'Finden', evAsk: 'An diese Nacht erinnern', evOn: 'Erinnerung aktiv · Aus', evTitle: 'Heute Nacht: {name}', evText: 'Einen dunklen Ort suchen, den Augen zwanzig Minuten geben, sich an die Dunkelheit zu gewöhnen, und ein großes Stück Himmel beobachten.', evNo: 'Das Handy hat Benachrichtigungen nicht erlaubt. In den Einstellungen unter ChronosphereX lassen sie sich einschalten.',
@@ -151,7 +153,7 @@ const STR = {
     ask: 'Pour dire quand les astres se lèvent et se couchent, la page doit savoir à peu près où vous êtes. Votre position reste sur cet appareil.', askBtn: 'Utiliser ma position',
     noPlace: 'Sans votre position, les heures ne peuvent pas être calculées. La Lune et les étoiles filantes sont tout de même ci-dessous.',
     sun: 'Le Soleil', sunset: 'Coucher', dark: 'Nuit noire', sunrise: 'Lever', noSet: 'Le Soleil ne se couche pas cette nuit.',
-    moon: 'La Lune', lit: 'éclairée à {p} %', rises: 'Lever {t}', sets: 'Coucher {t}', upNow: 'Dans le ciel maintenant',
+    moon: 'La Lune', wall: 'En faire un fond d’écran animé', lit: 'éclairée à {p} %', rises: 'Lever {t}', sets: 'Coucher {t}', upNow: 'Dans le ciel maintenant',
     phases: ['Nouvelle Lune', 'Premier croissant', 'Premier quartier', 'Gibbeuse croissante', 'Pleine Lune', 'Gibbeuse décroissante', 'Dernier quartier', 'Dernier croissant'],
     planets: 'Planètes', best: 'Au mieux à {t} : {dir}, {alt}° de hauteur', span: 'Visible {a}–{b}', notTonight: 'Pas cette nuit : {why}', nearSun: 'trop près du Soleil', down: 'sous l’horizon toute la nuit',
     stars: 'Étoiles brillantes visibles', starsAt: 'Étoiles brillantes à la nuit tombée ({t})', up: '{dir}, {alt}° de hauteur', find: 'Trouver', evAsk: 'Me le rappeler ce soir-là', evOn: 'Rappel activé · Désactiver', evTitle: 'Cette nuit : les {name}', evText: 'Trouvez un endroit sombre, laissez vingt minutes à vos yeux pour s’habituer à l’obscurité et regardez une large partie du ciel.', evNo: 'Le téléphone n’a pas autorisé les notifications. Vous pouvez les activer dans ses réglages, sous ChronosphereX.',
@@ -164,7 +166,7 @@ const STR = {
     ask: 'Aby podać, kiedy co wschodzi i zachodzi, strona musi znać twoje przybliżone położenie. Zostaje ono na tym urządzeniu.', askBtn: 'Użyj mojej lokalizacji',
     noPlace: 'Bez położenia nie da się obliczyć godzin. Księżyc i roje meteorów są poniżej mimo to.',
     sun: 'Słońce', sunset: 'Zachód', dark: 'Zmrok', sunrise: 'Wschód', noSet: 'Słońce tej nocy nie zachodzi.',
-    moon: 'Księżyc', lit: 'oświetlony w {p}%', rises: 'Wschód {t}', sets: 'Zachód {t}', upNow: 'Teraz na niebie',
+    moon: 'Księżyc', wall: 'Ustaw jako żywą tapetę', lit: 'oświetlony w {p}%', rises: 'Wschód {t}', sets: 'Zachód {t}', upNow: 'Teraz na niebie',
     phases: ['Nów', 'Przybywający sierp', 'Pierwsza kwadra', 'Przybywający, przed pełnią', 'Pełnia', 'Ubywający, po pełni', 'Ostatnia kwadra', 'Ubywający sierp'],
     planets: 'Planety', best: 'Najlepiej o {t}: {dir}, {alt}° nad horyzontem', span: 'Widoczna {a}–{b}', notTonight: 'Nie tej nocy: {why}', nearSun: 'zbyt blisko Słońca', down: 'całą noc pod horyzontem',
     stars: 'Jasne gwiazdy na niebie', starsAt: 'Jasne gwiazdy po zmroku ({t})', up: '{dir}, {alt}° nad horyzontem', find: 'Znajdź', evAsk: 'Przypomnij mi tej nocy', evOn: 'Przypomnienie ustawione · Wyłącz', evTitle: 'Dziś w nocy: {name}', evText: 'Znajdź ciemne miejsce, daj oczom dwadzieścia minut na przyzwyczajenie się do ciemności i patrz na duży kawałek nieba.', evNo: 'Telefon nie zezwolił na powiadomienia. Można je włączyć w ustawieniach, w ChronosphereX.',
@@ -177,7 +179,7 @@ const STR = {
     ask: 'Para decir cuándo sale y se pone cada cosa, la página necesita saber más o menos dónde estás. Tu ubicación se queda en este dispositivo.', askBtn: 'Usar mi ubicación',
     noPlace: 'Sin tu ubicación no se pueden calcular las horas. La Luna y las lluvias de estrellas están abajo de todos modos.',
     sun: 'El Sol', sunset: 'Puesta', dark: 'Anochece', sunrise: 'Salida', noSet: 'El Sol no se pone esta noche.',
-    moon: 'La Luna', lit: 'iluminada al {p} %', rises: 'Sale {t}', sets: 'Se pone {t}', upNow: 'En el cielo ahora',
+    moon: 'La Luna', wall: 'Usar como fondo animado', lit: 'iluminada al {p} %', rises: 'Sale {t}', sets: 'Se pone {t}', upNow: 'En el cielo ahora',
     phases: ['Luna nueva', 'Luna creciente', 'Cuarto creciente', 'Gibosa creciente', 'Luna llena', 'Gibosa menguante', 'Cuarto menguante', 'Luna menguante'],
     planets: 'Planetas', best: 'Mejor a las {t}: {dir}, {alt}° de altura', span: 'Visible {a}–{b}', notTonight: 'Esta noche no: {why}', nearSun: 'demasiado cerca del Sol', down: 'bajo el horizonte toda la noche',
     stars: 'Estrellas brillantes en el cielo', starsAt: 'Estrellas brillantes al anochecer ({t})', up: '{dir}, {alt}° de altura', find: 'Buscar', evAsk: 'Recordármelo esa noche', evOn: 'Recordatorio activado · Quitar', evTitle: 'Esta noche: las {name}', evText: 'Busca un lugar oscuro, deja que tus ojos se acostumbren veinte minutos a la oscuridad y mira una parte amplia del cielo.', evNo: 'El teléfono no permitió las notificaciones. Puedes activarlas en sus ajustes, en ChronosphereX.',
@@ -203,6 +205,7 @@ const T = STR[lang], fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
 document.documentElement.lang = lang; document.title = `${T.title} · ChronosphereX`;
 $('lang').value = lang; $('lang').onchange = e => { location.search = `?lang=${e.target.value}`; };
 for (const [id, k] of [['title', 'title'], ['lede', 'lede'], ['askwords', 'ask'], ['askbtn', 'askBtn'], ['noplace', 'noPlace'], ['suntitle', 'sun'], ['moontitle', 'moon'], ['planetstitle', 'planets'], ['showerstitle', 'showers'], ['source', 'source'], ['tool', 'tool']]) $(id).textContent = T[k];
+$('from').textContent = { en: 'Sources', tr: 'Kaynaklar', de: 'Quellen', fr: 'Sources', pl: 'Źródła', es: 'Fuentes' }[lang]; $('source').textContent = T.source.replace(/\. (?=\p{Lu})/gu, '.\n');          // folded: for whoever wants to know, a line for each
 $('tool').href = `./?lang=${lang}`; $('other').href = `that-night.html?lang=${lang}`; $('otherb').textContent = T.other; $('otheri').textContent = T.otherSay; document.querySelector('.logo').href = `./?lang=${lang}`;
 
 const RAD = Math.PI / 180, MIN = 60000, HOUR = 3600000;
@@ -213,6 +216,8 @@ const dirOf = az => T.dirs.split(',')[Math.round(az / 45) % 8];
 const canPoint = window.matchMedia('(pointer: coarse)').matches && ('ondeviceorientationabsolute' in window || typeof window.DeviceOrientationEvent?.requestPermission === 'function');
 // In the Android app: a reminder on the evening a meteor shower is best, at 21:00 (the app's own notification, which
 // opens this page). The app keeps them; this page shows which are set and asks for or drops one with a press.
+// the app's live wallpaper: the Moon as it is, on the phone's home screen (an older app has none)
+if (typeof window.ChronoApp?.wallpaper === 'function') { $('wall').textContent = T.wall; $('wall').hidden = false; $('wall').onclick = () => window.ChronoApp.wallpaper(); }
 const app = window.ChronoApp, canRemind = !!app && typeof app.remindAt === 'function';
 let reminded = canRemind ? String(app.events() || '').split(',').filter(Boolean) : [];
 window.__chronoEvent = (id, on, refused) => { reminded = on ? [...new Set([...reminded, id])] : reminded.filter(k => k !== id); $('evno').hidden = !refused; render(); };

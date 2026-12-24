@@ -894,6 +894,7 @@ export default {
   "{0} Atlas Images of 2MASS, joined": "{0} Atlasbilder von 2MASS, zusammengesetzt",
   "{0}, the middle value of each pixel": "{0}; der Median jedes Pixels",
   "Source": "Quelle",
+  "Sources": "Quellen",
   "sky map (HiPS) at NASA/IPAC, as its makers stretched it: not measured": "Himmelskarte (HiPS) bei NASA/IPAC, so abgestuft, wie ihre Hersteller sie gemacht haben: nicht gemessen",
   "SPHEREx level 2 exposures at NASA/IPAC": "Aufnahmen der Stufe 2 von SPHEREx bei NASA/IPAC",
   "2MASS Atlas Images at NASA/IPAC": "Atlasbilder von 2MASS bei NASA/IPAC",

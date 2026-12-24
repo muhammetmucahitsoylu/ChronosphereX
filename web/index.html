@@ -122,6 +122,7 @@ try { var L = new URLSearchParams(location.search).get('lang') || localStorage.g
           <a class="ic ic-star-gold navgame navstar" href="star.html" data-t="hero.star">The star of your year</a>
           <a class="ic ic-tonight-gold navgame navtonight" href="tonight.html" data-t="nav.tonight">Tonight’s sky</a>
           <a class="ic ic-night-gold navgame navthatnight" href="that-night.html" data-t="nav.thatnight">The sky that night</a>
+          <a class="ic ic-wall-gold navgame navwall" id="walllink" href="#" data-t="nav.wall">Live wallpaper</a>
           <a href="find-asteroids.html" data-sheet="hunt" class="ic ic-crosshair-gold navgame navhunt">Asteroid hunt</a>
         </details>
         <a href="planet-x.html" data-sheet="planetx" data-t="tour.px.title" class="ic ic-planet">Planet X</a>
@@ -405,7 +406,7 @@ try { var L = new URLSearchParams(location.search).get('lang') || localStorage.g
 
     <!-- the whole panel, scrolled down: the way back to the simple card stays at the bottom of the screen -->
     <div class="simplefloat" id="simplefloat" hidden><button type="button" class="ghost" id="simplebtn2" data-t="panel.tabSummary">Summary</button></div>
-    <p class="credits">Images: NASA SPHEREx, served by NASA/IPAC (IRSA). Catalogues: Gaia DR3 and DR4, CatWISE2020, SIMBAD. Sky atlas: Aladin Lite. Encyclopedia cards: Wikipedia.</p>
+    <details class="from"><summary>Sources</summary><p class="credits">Images: NASA SPHEREx, served by NASA/IPAC (IRSA). Catalogues: Gaia DR3 and DR4, CatWISE2020, SIMBAD. Sky atlas: Aladin Lite. Encyclopedia cards: Wikipedia.</p></details>
   </aside>
 </main>
 <!-- what a share or save button did, at the foot of the screen wherever the button was (app.js, exportNote) -->

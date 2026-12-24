@@ -28,7 +28,7 @@ button:disabled { opacity: .35; cursor: default; }
 .herobtns a.ghost { text-decoration: none; display: inline-flex; align-items: center; }
 #huntbtn { display: none; }          /* the asteroid hunt is a line of the menu since 27 Nov 2026, no longer a button of the opening */
 #starlink { display: none; }          /* a phone's opening has it; elsewhere it is a line of the menu */          /* the link to the game, among the buttons */
-html:not(.appline) .nav a.navapp, html:not(.homeline) .nav a.navhome { display: none !important; }          /* the Android app: not on an iPhone, not in the app itself (index.html, head) */
+html:not(.appline) .nav a.navapp, html:not(.homeline) .nav a.navhome, html:not(.wallline) .nav a.navwall { display: none !important; }          /* the Android app: not on an iPhone, not in the app itself (index.html, head) */
 .appcard { display: none; }          /* its card: Android phones held upright, further down */
 .navlinks a.navgame, .navlinks a.navsocial { display: none; }          /* the same link in the menu, for screens too short to hold another button */
 /* Safari draws its own light-coloured menu button unless told otherwise, so the arrow is drawn here. */
@@ -723,6 +723,12 @@ details.fold { border-top: 1px solid var(--line); padding-top: 12px; }
 details.fold summary, details.display summary { cursor: pointer; color: var(--ink-2); font-size: 13.5px; padding: 3px 0; }
 details.fold summary:hover, details.display summary:hover { color: var(--ink); }
 details[open] > summary { margin-bottom: 10px; }
+.from { margin: 16px 0 0; font-size: 13px; color: var(--ink-3); }
+.from summary { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; list-style: none; }
+.from summary::-webkit-details-marker { display: none; }
+.from summary::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: translateY(-2px) rotate(45deg); }
+.from[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.from .fine, .from .credits { margin: 2px 0 0; padding: 0; border: 0; }
 .credits { color: var(--ink-3); font-size: 12px; margin: 26px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
 
 .wikibox { border-top: 1px solid var(--line); padding-top: 14px; }
