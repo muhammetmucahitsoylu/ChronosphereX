@@ -8,10 +8,10 @@
 <meta name="theme-color" content="#0a0d13">
 <script src="js/look.js"></script>
 <title>The star of your year · ChronosphereX</title>
-<meta name="description" content="Starlight takes years to reach us. Pick any year from 1 to today, the year you were born or a year of history, and meet the star whose light, arriving tonight, set out that year. Distances from measured parallaxes.">
+<meta name="description" content="Starlight takes years to reach us. Pick any year from 1 to today, and the page finds a star whose light, arriving tonight, set out that year. Distances from measured parallaxes.">
 <link rel="canonical" href="https://chronospherex.com/star.html">
 <meta property="og:title" content="The star of your year · ChronosphereX">
-<meta property="og:description" content="Pick a year and meet the star whose light, arriving tonight, set out that year.">
+<meta property="og:description" content="Finds a star whose light, arriving tonight, set out in the year you choose.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chronospherex.com/star.html">
 <meta property="og:image" content="https://chronospherex.com/share.jpg">
@@ -31,7 +31,6 @@
   .wrap { max-width: 600px; margin: 0 auto; padding: 14px 16px 40px; }
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .logo { font: 26px/1 var(--serif); font-style: italic; text-decoration: none; display: inline-flex; align-items: center; gap: 9px; }
-  .logo i { width: 15px; height: 15px; border-radius: 50%; background: var(--ember); display: inline-block; }
   select { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; font: 14px var(--sans); }
   h1 { font: 400 38px/1.08 var(--serif); margin: 22px 0 8px; }
   .lede { color: var(--ink-2); margin: 0 0 16px; font-size: 15.5px; }
@@ -107,7 +106,7 @@
 <body>
 <div class="wrap">
   <header>
-    <a class="logo" href="./"><i></i>ChronosphereX</a>
+    <a class="logo" href="./"><svg viewBox="4 5 24 21" width="25" height="22" aria-hidden="true"><circle cx="13" cy="17" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="19" cy="14" r="8" fill="#ff7b39"/></svg>ChronosphereX</a>
     <select id="lang" aria-label="Language"><option value="en">English</option><option value="tr">Türkçe</option><option value="es">Español</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="pl">Polski</option></select>
   </header>
   <main>
@@ -152,7 +151,7 @@
 // Farther out it cannot: each star carries its own uncertainty (e), and the page then says "around" and by how much.
 // The year typed is worked with here, on this device: it is not sent, not kept, and never put into the address.
 const STR = {
-  en: { title: 'The star of your year', intro: 'Starlight takes years to reach us. Pick a year, the year you were born or any year that matters to you, and meet the star whose light, arriving tonight, set out that year.',
+  en: { title: 'The star of your year', intro: 'Starlight takes years to reach us. Pick a year, the year you were born or any other, and the page finds a star whose light, arriving tonight, set out that year.',
     label: 'A year', go: 'Show the star', priv: 'The year stays on this device: it is not sent anywhere and it is not kept.', bad: 'Type a year between {a} and {b}.',
     far: '{n} light-years away', left: 'The light reaching Earth tonight left {name} in <b>{y}</b>.', near: 'No star we can name is at exactly that distance. The nearest one:',
     young: 'Light that set out in {y} is still on its way: even the nearest star, Proxima Centauri, is 4.2 light-years off, and its light of tonight left in {py}.',
@@ -160,7 +159,7 @@ const STR = {
     share: 'Share', saved: 'Picture saved', map: 'See it on the map', again: 'Another year', find: 'Find it in the sky', ready: 'Or pick one of these:', tool: 'Open the full tool', card1: 'The light arriving tonight', card2: 'set out in {y}.',
     about: 'The light reaching Earth tonight left {name} around <b>{y}</b>. A distance this great is measured only so well: it could be {yrs} earlier or later.', card2a: 'set out around {y}.', shareTextA: '{name}: the light I see tonight left it around {y}.', yrs: n => (n === 1 ? 'a year' : `${n} years`),
     shareText: '{name}: the light I see tonight left it in {y}.', fine: 'Distances from the parallaxes held by SIMBAD (CDS, Strasbourg); this star: {d} ± {e} light-years. Picture: Digitized Sky Survey, visible light.', dec: '.' },
-  tr: { title: 'Senin yılının yıldızı', intro: 'Yıldız ışığı bize yıllar sonra ulaşır. Bir yıl seç: doğduğun yıl ya da senin için önemli herhangi bir yıl. Bu gece Dünya’ya varan ışığı o yıl yola çıkmış yıldızla tanış.',
+  tr: { title: 'Senin yılının yıldızı', intro: 'Yıldız ışığı bize yıllar sonra ulaşır. Bir yıl yaz, örneğin doğduğun yılı. Sayfa, bu gece gelen ışığı o yıl yola çıkmış bir yıldız bulur.',
     label: 'Bir yıl', go: 'Yıldızı göster', priv: 'Yıl bu cihazda kalır: hiçbir yere gönderilmez, kaydedilmez.', bad: '{a} ile {b} arasında bir yıl yaz.',
     far: '{n} ışık yılı uzakta', left: 'Bu gece Dünya’ya varan ışık, {name} yıldızından <b>{y}</b> yılında yola çıktı.', near: 'Tam o uzaklıkta adını verebileceğimiz bir yıldız yok. En yakını:',
     young: '{y} yılında yola çıkan ışık hâlâ yolda: en yakın yıldız Proxima Centauri bile 4,2 ışık yılı uzakta; onun bu gece gelen ışığı {py} yılında yola çıktı.',
@@ -168,7 +167,7 @@ const STR = {
     share: 'Paylaş', saved: 'Resim kaydedildi', map: 'Haritada gör', again: 'Başka bir yıl', find: 'Gökte bul', ready: 'Ya da bunlardan birini seç:', tool: 'Aracın tamamını aç', card1: 'Bu gece Dünya’ya varan ışığı', card2: '{y} yılında yola çıktı.',
     about: 'Bu gece Dünya’ya varan ışık, {name} yıldızından <b>{y}</b> dolaylarında yola çıktı. Bu kadar büyük bir uzaklık ancak bu kesinlikte ölçülebiliyor: {yrs} önce ya da sonra da olabilir.', card2a: '{y} dolaylarında yola çıktı.', shareTextA: '{name}: bu gece gördüğüm ışığı {y} dolaylarında yola çıktı.', yrs: n => `${n} yıl`,
     shareText: '{name}: bu gece gördüğüm ışığı {y} yılında yola çıktı.', fine: 'Uzaklıklar SIMBAD’daki (CDS, Strazburg) paralaks ölçümlerinden; bu yıldız: {d} ± {e} ışık yılı. Görüntü: Digitized Sky Survey, görünür ışık.', dec: ',' },
-  es: { title: 'La estrella de tu año', intro: 'La luz de las estrellas tarda años en llegar. Elige un año, el de tu nacimiento o cualquiera que te importe, y conoce la estrella cuya luz, la que llega esta noche, salió ese año.',
+  es: { title: 'La estrella de tu año', intro: 'La luz de las estrellas tarda años en llegar. Elige un año, el de tu nacimiento o cualquier otro, y la página busca una estrella cuya luz, la que llega esta noche, salió ese año.',
     label: 'Un año', go: 'Mostrar la estrella', priv: 'El año se queda en este dispositivo: no se envía a ningún sitio ni se guarda.', bad: 'Escribe un año entre {a} y {b}.',
     far: 'a {n} años luz', left: 'La luz que llega esta noche a la Tierra salió de {name} en <b>{y}</b>.', near: 'No hay una estrella con nombre justo a esa distancia. La más cercana:',
     young: 'La luz que salió en {y} sigue de camino: hasta la estrella más cercana, Próxima Centauri, está a 4,2 años luz, y su luz de esta noche salió en {py}.',
@@ -176,7 +175,7 @@ const STR = {
     share: 'Compartir', saved: 'Imagen guardada', map: 'Verla en el mapa', again: 'Otro año', find: 'Encuéntrala en el cielo', ready: 'O elige una de estas:', tool: 'Abrir la herramienta completa', card1: 'La luz que llega esta noche', card2: 'salió en {y}.',
     about: 'La luz que llega esta noche a la Tierra salió de {name} hacia <b>{y}</b>. Una distancia tan grande solo se mide con esta precisión: pudo ser {yrs} antes o después.', card2a: 'salió hacia {y}.', shareTextA: '{name}: la luz que veo esta noche salió de ella hacia {y}.', yrs: n => (n === 1 ? 'un año' : `${n} años`),
     shareText: '{name}: la luz que veo esta noche salió de ella en {y}.', fine: 'Distancias a partir de las paralajes que guarda SIMBAD (CDS, Estrasburgo); esta estrella: {d} ± {e} años luz. Imagen: Digitized Sky Survey, luz visible.', dec: ',' },
-  de: { title: 'Der Stern deines Jahres', intro: 'Sternenlicht braucht Jahre bis zu uns. Wähle ein Jahr, dein Geburtsjahr oder irgendeines, das dir wichtig ist, und lerne den Stern kennen, dessen Licht von heute Nacht in jenem Jahr aufgebrochen ist.',
+  de: { title: 'Der Stern deines Jahres', intro: 'Sternenlicht braucht Jahre bis zu uns. Wähle ein Jahr, dein Geburtsjahr oder ein anderes, und die Seite findet einen Stern, dessen Licht von heute Nacht in jenem Jahr aufgebrochen ist.',
     label: 'Ein Jahr', go: 'Stern zeigen', priv: 'Das Jahr bleibt auf diesem Gerät: Es wird nirgendwohin gesendet und nicht gespeichert.', bad: 'Ein Jahr zwischen {a} und {b} eingeben.',
     far: '{n} Lichtjahre entfernt', left: 'Das Licht, das heute Nacht die Erde erreicht, hat {name} im Jahr <b>{y}</b> verlassen.', near: 'Genau in dieser Entfernung gibt es keinen Stern mit Namen. Der nächste:',
     young: 'Licht, das {y} aufgebrochen ist, ist noch unterwegs: Selbst der nächste Stern, Proxima Centauri, ist 4,2 Lichtjahre entfernt, und sein Licht von heute Nacht brach {py} auf.',
@@ -184,7 +183,7 @@ const STR = {
     share: 'Teilen', saved: 'Bild gespeichert', map: 'Auf der Karte ansehen', again: 'Ein anderes Jahr', find: 'Am Himmel finden', ready: 'Oder wähle einen dieser Sterne:', tool: 'Das ganze Werkzeug öffnen', card1: 'Das Licht von heute Nacht', card2: 'brach {y} auf.',
     about: 'Das Licht, das heute Nacht die Erde erreicht, hat {name} um das Jahr <b>{y}</b> verlassen. Eine so große Entfernung lässt sich nur so genau messen: Es kann {yrs} früher oder später gewesen sein.', card2a: 'brach um {y} auf.', shareTextA: '{name}: Das Licht, das ich heute Nacht sehe, hat ihn um {y} verlassen.', yrs: n => (n === 1 ? 'ein Jahr' : `${n} Jahre`),
     shareText: '{name}: Das Licht, das ich heute Nacht sehe, hat ihn {y} verlassen.', fine: 'Entfernungen aus den Parallaxen in SIMBAD (CDS, Straßburg); dieser Stern: {d} ± {e} Lichtjahre. Bild: Digitized Sky Survey, sichtbares Licht.', dec: ',' },
-  fr: { title: 'L’étoile de votre année', intro: 'La lumière des étoiles met des années à nous parvenir. Choisissez une année, celle de votre naissance ou une autre qui compte pour vous, et découvrez l’étoile dont la lumière, celle qui arrive ce soir, est partie cette année-là.',
+  fr: { title: 'L’étoile de votre année', intro: 'La lumière des étoiles met des années à nous parvenir. Choisissez une année, celle de votre naissance ou une autre, et la page trouve une étoile dont la lumière, celle qui arrive ce soir, est partie cette année-là.',
     label: 'Une année', go: 'Montrer l’étoile', priv: 'L’année reste sur cet appareil : elle n’est envoyée nulle part et n’est pas conservée.', bad: 'Tapez une année entre {a} et {b}.',
     far: 'à {n} années-lumière', left: 'La lumière qui atteint la Terre ce soir a quitté {name} en <b>{y}</b>.', near: 'Aucune étoile portant un nom ne se trouve exactement à cette distance. La plus proche :',
     young: 'La lumière partie en {y} est encore en route : même l’étoile la plus proche, Proxima du Centaure, est à 4,2 années-lumière, et sa lumière de ce soir est partie en {py}.',
@@ -192,7 +191,7 @@ const STR = {
     share: 'Partager', saved: 'Image enregistrée', map: 'La voir sur la carte', again: 'Une autre année', find: 'Le trouver dans le ciel', ready: 'Ou choisissez l’une de celles-ci :', tool: 'Ouvrir l’outil complet', card1: 'La lumière qui arrive ce soir', card2: 'est partie en {y}.',
     about: 'La lumière qui atteint la Terre ce soir a quitté {name} vers <b>{y}</b>. Une distance aussi grande ne se mesure qu’avec cette précision : ce peut être {yrs} plus tôt ou plus tard.', card2a: 'est partie vers {y}.', shareTextA: '{name} : la lumière que je vois ce soir l’a quittée vers {y}.', yrs: n => (n === 1 ? 'un an' : `${n} ans`),
     shareText: '{name} : la lumière que je vois ce soir l’a quittée en {y}.', fine: 'Distances d’après les parallaxes conservées par SIMBAD (CDS, Strasbourg) ; cette étoile : {d} ± {e} années-lumière. Image : Digitized Sky Survey, lumière visible.', dec: ',' },
-  pl: { title: 'Gwiazda twojego roku', intro: 'Światło gwiazd leci do nas latami. Wybierz rok, rok swoich urodzin albo inny ważny dla ciebie, i poznaj gwiazdę, której światło docierające dziś w nocy wyruszyło właśnie wtedy.',
+  pl: { title: 'Gwiazda twojego roku', intro: 'Światło gwiazd leci do nas latami. Wybierz rok, na przykład rok swoich urodzin, a strona znajdzie gwiazdę, której światło docierające dziś w nocy wyruszyło właśnie wtedy.',
     label: 'Rok', go: 'Pokaż gwiazdę', priv: 'Rok zostaje na tym urządzeniu: nie jest nigdzie wysyłany ani zapisywany.', bad: 'Wpisz rok między {a} a {b}.',
     far: '{n} lat świetlnych stąd', left: 'Światło, które dziś w nocy dociera do Ziemi, opuściło gwiazdę {name} w roku <b>{y}</b>.', near: 'Dokładnie w tej odległości nie ma gwiazdy z nazwą. Najbliższa:',
     young: 'Światło wysłane w roku {y} wciąż jest w drodze: nawet najbliższa gwiazda, Proxima Centauri, leży 4,2 roku świetlnego stąd, a jej dzisiejsze światło wyruszyło w roku {py}.',

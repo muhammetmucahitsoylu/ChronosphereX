@@ -21,7 +21,6 @@
   .wrap { max-width: 680px; margin: 0 auto; padding: 14px 18px 56px; }
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .logo { font: 26px/1 var(--serif); font-style: italic; text-decoration: none; display: inline-flex; align-items: center; gap: 9px; color: var(--ink); }
-  .logo i { width: 15px; height: 15px; border-radius: 50%; background: var(--ember); display: inline-block; }
   select { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; font: 14px var(--sans); }
   h1 { font: 400 40px/1.06 var(--serif); margin: 26px 0 6px; }
   .lead { font-size: 18px; color: var(--ink-soft, #dde3eb); margin: 0 0 6px; }
@@ -41,14 +40,14 @@
 <body>
 <div class="wrap">
   <header>
-    <a class="logo" href="./"><i></i>ChronosphereX</a>
+    <a class="logo" href="./"><svg viewBox="4 5 24 21" width="25" height="22" aria-hidden="true"><circle cx="13" cy="17" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="19" cy="14" r="8" fill="#ff7b39"/></svg>ChronosphereX</a>
     <select id="lang" aria-label="Language"><option value="en">English</option><option value="tr">Türkçe</option></select>
   </header>
 
   <main id="en" lang="en">
     <h1>Privacy</h1>
     <p class="lead">ChronosphereX, the site at chronospherex.com and the Android app that shows it, asks for no account and collects no personal data.</p>
-    <p class="date">In force since 23 December 2026</p>
+    <p class="date">In force since 24 December 2026</p>
 
     <h2>In short</h2>
     <ul>
@@ -80,7 +79,8 @@
     <p>The year you type there is used on your device to pick a star. It is <b>not sent anywhere, not kept, and not put into the page’s address</b>. When you leave the page it is gone. The star’s small picture is then loaded from this site: that request names the star, not the year.</p>
 
     <h2>“The sky that night”</h2>
-    <p>The date, the time, the place and the title you enter there are used on your device to draw the sky. They are <b>not sent to us and not kept</b>. If you copy the link or share the night, they are written into that link, so <b>whoever has the link can see them</b>. They stand after the # sign, a part of an address that browsers do not send to the site. The pictures, the poster and the film are made on your device.</p>
+    <p>The date, the time, the place, the title and the note you enter there are used on your device to draw the sky. They are <b>not sent to us and not kept</b>. If you copy the link or share the night, they are written into that link, so <b>whoever has the link can see them</b>. They stand after the # sign, a part of an address that browsers do not send to the site. The pictures, the poster and the film are made on your device.</p>
+    <p>“Choose on the map” opens a map of the Earth, and only when you press it. Its pictures come from two outside services, OpenFreeMap (streets) and EOX (satellite). Like any site you visit, they receive your IP address, and they see <b>which area of the map you look at</b>. They do not receive the date, the title, the note or the spot you choose. If you do not open the map, nothing is asked of them.</p>
 
     <h2>The archives your device talks to</h2>
     <p>The images and facts are read by your device straight from the public archives that hold them. Like every web server, each of them sees the internet address of the device that asks, and the place in the sky or the name asked for. We do not receive these requests and cannot see them.</p>
@@ -105,7 +105,7 @@
   <main id="tr" lang="tr" hidden>
     <h1>Gizlilik</h1>
     <p class="lead">ChronosphereX, yani chronospherex.com sitesi ve onu gösteren Android uygulaması, hesap açtırmaz ve kişisel veri toplamaz.</p>
-    <p class="date">23 Aralık 2026’dan beri geçerli</p>
+    <p class="date">24 Aralık 2026’dan beri geçerli</p>
 
     <h2>Kısaca</h2>
     <ul>
@@ -137,7 +137,8 @@
     <p>Oraya yazdığınız yıl, bir yıldız seçmek için cihazınızda kullanılır. <b>Hiçbir yere gönderilmez, saklanmaz, sayfanın adresine de yazılmaz</b>. Sayfadan çıktığınızda yok olur. Ardından yıldızın küçük resmi bu siteden yüklenir: o istekte yıl değil, yıldızın adı geçer.</p>
 
     <h2>“O gece gökyüzü”</h2>
-    <p>Oraya yazdığınız tarih, saat, yer ve başlık, gökyüzünü çizmek için cihazınızda kullanılır. <b>Bize gönderilmez ve saklanmaz</b>. Bağlantıyı kopyalarsanız ya da geceyi paylaşırsanız bu bilgiler bağlantının içine yazılır; <b>bağlantıyı alan herkes onları görebilir</b>. Adresin # işaretinden sonraki kısmında dururlar; tarayıcılar o kısmı siteye göndermez. Resimler, poster ve video cihazınızda hazırlanır.</p>
+    <p>Oraya yazdığınız tarih, saat, yer, başlık ve not, gökyüzünü çizmek için cihazınızda kullanılır. <b>Bize gönderilmez ve saklanmaz</b>. Bağlantıyı kopyalarsanız ya da geceyi paylaşırsanız bu bilgiler bağlantının içine yazılır; <b>bağlantıyı alan herkes onları görebilir</b>. Adresin # işaretinden sonraki kısmında dururlar; tarayıcılar o kısmı siteye göndermez. Resimler, poster ve video cihazınızda hazırlanır.</p>
+    <p>“Haritadan seç” bir Dünya haritası açar; harita yalnızca o düğmeye bastığınızda yüklenir. Görüntüleri dışarıdaki iki hizmetten gelir: OpenFreeMap (sokaklar) ve EOX (uydu). Ziyaret ettiğiniz her site gibi onlar da IP adresinizi alır ve <b>haritanın hangi bölgesine baktığınızı</b> görür. Tarihi, başlığı, notu ve seçtiğiniz noktayı almazlar. Haritayı açmazsanız onlardan hiçbir şey istenmez.</p>
 
     <h2>Cihazınızın bağlandığı arşivler</h2>
     <p>Görüntüleri ve bilgileri cihazınız, onları barındıran herkese açık arşivlerden doğrudan okur. Her web sunucusu gibi bunlar da istekte bulunan cihazın internet adresini ve sorulan gökyüzü yerini ya da adı görür. Bu istekler bize gelmez; biz göremeyiz.</p>

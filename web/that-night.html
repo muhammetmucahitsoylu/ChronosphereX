@@ -8,10 +8,10 @@
 <meta name="theme-color" content="#0a0d13">
 <script src="js/look.js"></script>
 <title>The sky that night · ChronosphereX</title>
-<meta name="description" content="Pick a date, a time and a place, and see the real sky of that moment: the night you were born, a wedding, the first step on the Moon. A map with 5,000 stars, the Milky Way, the Moon and the planets, to share or print. Free, worked out on your device.">
+<meta name="description" content="A map of the sky over any place at any time from 1900 to 2050, with 5,000 stars, the Milky Way, the Moon and the planets. It can be shared as a picture or printed as a poster. Free, worked out on your device.">
 <link rel="canonical" href="https://chronospherex.com/that-night.html">
 <meta property="og:title" content="The sky that night · ChronosphereX">
-<meta property="og:description" content="Pick a date, a time and a place, and see the real sky of that moment. Free, to share or print.">
+<meta property="og:description" content="A map of the sky over any place at any time from 1900 to 2050. Free, to share or print.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chronospherex.com/that-night.html">
 <meta property="og:image" content="https://chronospherex.com/img/night/en.jpg">
@@ -32,7 +32,6 @@
   .wrap { max-width: 640px; margin: 0 auto; padding: 14px 16px 40px; }
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .logo { font: 26px/1 var(--serif); font-style: italic; text-decoration: none; display: inline-flex; align-items: center; gap: 9px; }
-  .logo i { width: 15px; height: 15px; border-radius: 50%; background: var(--ember); display: inline-block; }
   header select { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; font: 14px var(--sans); }
   h1 { font: 400 40px/1.05 var(--serif); margin: 22px 0 4px; }
   .lede { color: var(--ink-2); margin: 0 0 14px; }
@@ -53,47 +52,88 @@
   .hint { color: var(--ink-3); font-size: 13px; margin: 5px 0 0; }
   .bad { color: #ff9b7a; font-size: 14px; margin: 6px 0 0; }
   .go { width: 100%; margin-top: 16px; font: 600 16px var(--sans); border-radius: 999px; min-height: 50px; border: 0; background: var(--ember); color: #1b0b02; cursor: pointer; }
-  body.guest #share { background: var(--surface); color: var(--ink); border: 1px solid var(--line); margin-top: 10px; }
-  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-  .tools button { font: 600 14.5px/1.2 var(--sans); border-radius: 14px; min-height: 48px; padding: 6px 10px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); cursor: pointer; }
+  .tools { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 16px; }
+  @media (max-width: 379px) { .tools { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } }
+  .tools button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; font: 500 14px/1.2 var(--sans); border-radius: 14px; min-height: 78px; padding: 10px 6px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); cursor: pointer; }
+  .tools button::before { content: ""; width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+  #share { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3.5M7.5 7.5L12 3.5l4.5 4M7 11H5v9.5h14V11h-2'/%3E%3C/svg%3E"); } #share::before { color: var(--ember); }
+  #video { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linejoin='round'%3E%3Crect x='3' y='5.5' width='12.5' height='13' rx='2.5'/%3E%3Cpath d='M15.5 10.5l5.5-3v9l-5.5-3z'/%3E%3C/svg%3E"); }
+  #poster { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='1.5'/%3E%3Ccircle cx='12' cy='9.5' r='3.7'/%3E%3Cpath d='M9 17h6'/%3E%3C/svg%3E"); }
+  #copy { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M10 14a4 4 0 0 0 5.7 0l3.3-3.3a4 4 0 0 0-5.7-5.7L12 6.3M14 10a4 4 0 0 0-5.7 0L5 13.3A4 4 0 0 0 10.7 19L12 17.7'/%3E%3C/svg%3E"); }
   .tools button.done { border-color: var(--gold); color: var(--gold); }
   .tools button:disabled { color: var(--ink-2); cursor: default; }
-  #video[hidden] ~ #second { grid-column: 1 / -1; }          /* three of them: the last across */
+  .shapes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px 0 12px; } .shapes button { min-height: 40px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink-2); font: 500 14px var(--sans); cursor: pointer; } .shapes [aria-pressed=true] { border-color: var(--ember); color: var(--ink); }
+  .setts { margin-top: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); } .setts summary { cursor: pointer; padding: 13px 16px; font-size: 15px; color: var(--ink-2); list-style: none; display: flex; align-items: center; justify-content: space-between; } .setts summary::-webkit-details-marker { display: none; }
+  .setts summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg) translate(-2px, -2px); } .setts[open] summary::after { transform: rotate(-135deg) translate(-2px, -2px); } .setts summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 12px; }
+  .setts fieldset { border: 0; margin: 0; padding: 0 16px 14px; min-width: 0; } .setts legend { padding: 0; font-size: 13.5px; color: var(--ink-3); margin-bottom: 7px; } .setts fieldset > div { display: flex; flex-wrap: wrap; gap: 7px; }
+  .setts label { margin: 0; position: relative; display: block; } .setts input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; } .setts span { display: block; padding: 9px 13px; border: 1px solid var(--line); border-radius: 10px; font: 500 14px/1.2 var(--sans); color: var(--ink); } .setts small { font-size: 13px; color: var(--ink-3); font-weight: 400; }
+  .setts input:checked + span { border-color: var(--ember); box-shadow: inset 0 0 0 1px var(--ember); } .setts input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .more { display: flex; justify-content: center; gap: 24px; }
+  /* the hours round the moment shown, from noon to noon; the bar has the colour of the sky at each hour */
+  .hours { display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: start; margin: 4px 0 0; } .hours p { display: flex; justify-content: space-between; margin: 2px 0 0; color: var(--ink-3); font: 500 12px/1.2 var(--mono); }
+  #play { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0; } #play .s, #play[aria-pressed=true] .p { display: none; } #play[aria-pressed=true] .s { display: inline; }
+  #clock { -webkit-appearance: none; appearance: none; width: 100%; height: 46px; margin: 0; padding: 0; background: none; border: 0; border-radius: 12px; cursor: pointer; touch-action: pan-y; }
+  #clock::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: var(--sky, #1a2a50); box-shadow: 0 0 0 1px var(--line); } #clock::-moz-range-track { height: 14px; border-radius: 7px; background: var(--sky, #1a2a50); box-shadow: 0 0 0 1px var(--line); }
+  #clock::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -7px; border-radius: 50%; background: var(--ember); border: 3px solid #fff; box-shadow: 0 2px 8px #000a; } #clock::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--ember); border: 3px solid #fff; box-shadow: 0 2px 8px #000a; }
+  .star { text-align: center; margin: 6px auto 8px; min-height: 48px; display: grid; align-content: center; color: var(--ink-2); font-size: 15px; line-height: 1.4; } .star b { display: block; font: 400 25px/1.15 var(--serif); color: var(--ink); }
+  .map { touch-action: manipulation; cursor: pointer; }
   #film { display: block; width: min(100%, 270px); margin: 14px auto 0; border-radius: 14px; border: 1px solid var(--line); }
   .pick { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -2px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
   .pick b { font: 400 21px/1.15 var(--serif); color: var(--gold); } .pick .plain { padding: 0; color: var(--ink-2); flex: none; }
-  /* opened by somebody's link: their night first, the form under it */
-  @media (max-width: 899px) { body.guest main { display: flex; flex-direction: column; } body.guest #answer { order: -1; padding-top: 18px; } }
+  /* a phone: the sky first; once a night is chosen the form gives way to the pictures, and a button brings it back */
+  @media (max-width: 899px) { body.set #ask { display: none; } .both[data-on='0'] #two, .both[data-on='1'] #one, .both .name { display: none; } body.set:not(.guest) #yours { background: var(--surface); color: var(--ink); border: 1px solid var(--line); } #ask { padding-top: 4px; } #keep { padding-top: 10px; } #answer { padding-top: 16px !important; } h1 { font-size: 34px; } }
   :is(button, input, select, a):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   .ideas { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+  #titles { margin: 8px 0 14px; gap: 6px; } #titles button { font-size: 13px; padding: 6px 11px; min-height: 36px; color: var(--ink-2); }
   .ideas button { font: 500 14px var(--sans); color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
   #answer { scroll-margin-top: 8px; padding-top: 26px; }
-  figure { margin: 0; } #two { margin-top: 30px; }
-  .name { font: 400 38px/1.08 var(--serif); margin: 0; text-align: center; overflow-wrap: anywhere; }
+  figure { margin: 0; } .edit { display: block; margin: 2px auto 0; } .edit[hidden] { display: none; }
+  .apart { text-align: center; margin: 14px 0 4px; } .apart[hidden] { display: none; } .apart span { display: block; color: var(--ink-3); font-size: 14px; } .apart b { font: 400 32px/1.15 var(--serif); }
+  .turns { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); } .turns[hidden] { display: none; }
+  .turns button { min-width: 0; min-height: 48px; padding: 6px 8px; border: 0; border-radius: 10px; background: none; color: var(--ink-2); font: 400 19px/1.15 var(--serif); overflow-wrap: anywhere; cursor: pointer; } .turns [aria-pressed=true] { background: #26304a; color: var(--ink); }
+  .name { font: 400 38px/1.08 var(--serif); margin: 0; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
   .when { color: var(--ink-2); font: 500 14px/1.5 var(--mono); text-align: center; margin: 6px 0 8px; }
+  .say { font: italic 400 21px/1.3 var(--serif); text-align: center; text-wrap: balance; overflow-wrap: anywhere; margin: 2px auto 10px; max-width: 34ch; } .say:empty { display: none; }
   .map { display: block; width: 100%; aspect-ratio: 1; }
-  .hold { color: var(--ink-3); font-size: 13.5px; text-align: center; margin: 4px auto 0; max-width: 46ch; }
-  #light { color: var(--gold); font-size: 15px; text-align: center; margin: 8px auto 0; max-width: 46ch; }
+  .hold { color: var(--ink-3); font-size: 13.5px; text-align: center; margin: 12px auto 0; max-width: 46ch; text-wrap: balance; }
   .facts { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 2px 16px; margin: 18px 0 0; }
   .facts > div { padding: 13px 0; border-top: 1px solid var(--line); }
   .facts > div:first-child { border-top: 0; }
   .facts h2 { font: 500 13.5px/1.3 var(--sans); color: var(--ink-3); margin: 0 0 3px; }
   .facts b { display: block; font: 400 24px/1.18 var(--serif); }
+  .facts p b { display: inline; font: 500 15px var(--sans); color: var(--ink); }
   .facts p { margin: 3px 0 0; color: var(--ink-2); font-size: 15px; }
   .facts a { color: var(--gold); }
   .looks { display: flex; justify-content: center; gap: 14px; margin: 18px 0 4px; }
   .looks button { background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink-3); font: 500 14px var(--sans); }
-  .looks canvas { display: block; width: 116px; height: 206px; border-radius: 10px; outline: 1px solid var(--line); outline-offset: 0; margin-bottom: 7px; }
+  .looks canvas { display: block; width: min(116px, 28vw); height: auto; border-radius: 10px; outline: 1px solid var(--line); outline-offset: 0; margin-bottom: 7px; }
   .looks [aria-checked=true] { color: var(--ink); } .looks [aria-checked=true] canvas { outline: 2px solid var(--ember); outline-offset: 2px; }
   .looks button:focus-visible { outline: none; } .looks button:focus-visible canvas { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .globe { display: flex; align-items: center; gap: 14px; width: 100%; margin: 10px 0 0; padding: 8px 14px 8px 10px; background: #0b1226; border: 1.5px solid var(--gold); border-radius: 14px; color: var(--ink); text-align: left; cursor: pointer; }
+  .globe img { flex: none; } .globe b { flex: 1; min-width: 0; font: 400 26px/1.1 var(--serif); } .globe svg { flex: none; color: var(--gold); }
+  .globe:hover { background: #101a36; } .globe:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; } .globe:disabled { opacity: .6; }
+  .mine { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 46px; margin: 8px 0 0; padding: 6px 12px; background: none; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); font: 500 15px/1.25 var(--sans); cursor: pointer; } .mine svg { flex: none; color: var(--gold); } .mine:hover { border-color: var(--ink-3); } .mine:disabled { opacity: .6; }
+  #earth { position: fixed; inset: 0; z-index: 60; background: #04060d; display: flex; flex-direction: column; } #earth[hidden] { display: none; }
+  #world { position: relative; flex: 1; min-height: 0; } #ball { position: absolute; inset: 0; font-family: var(--sans); }
+  .pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.55)); }
+  #turn { position: absolute; left: 12px; right: 58px; top: calc(12px + env(safe-area-inset-top)); margin: 0 auto; width: fit-content; max-width: 34ch; text-align: center; font-size: 15px; line-height: 1.35; background: rgba(10,13,19,.82); border-radius: 12px; padding: 8px 14px; pointer-events: none; }
+  #world:not(.ready) .maplibregl-ctrl-attrib { display: none; }
+  .spot label { display: block; font-size: 13px; color: var(--ink-3); margin: 0; } .spot input { font: 400 22px/1.2 var(--serif); padding: 5px 10px; min-height: 42px; margin: 3px 0 4px; }
+  #turn { transition: opacity .4s; } .moved #turn { opacity: 0; }
+  #ball .maplibregl-ctrl-group { background: rgba(18,23,34,.92); } #ball .maplibregl-ctrl-group button { width: 40px; height: 40px; } #ball .maplibregl-ctrl-group button + button { border-top-color: var(--line); } #ball .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1); } #ball .maplibregl-ctrl-attrib { color: #222; }
+  .spot { display: grid; grid-template-columns: 92px 1fr; gap: 8px 14px; align-items: center; width: 100%; max-width: 560px; margin: 0 auto; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .spot canvas { width: 92px; height: 92px; } .spot span { color: var(--ink-2); font-size: 15px; } .spot .go, .spot .plain, .spot .hint { grid-column: 1 / -1; margin: 0; text-align: center; } .spot .go { margin-top: 4px; }
   .fine { color: var(--ink-3); font-size: 13px; margin-top: 20px; }
   @media (max-width: 379px) { .two { grid-template-columns: 1fr; gap: 0; } form select { padding: 0 2px 0 6px; } .three { gap: 6px; } }
   @media (min-width: 900px) {
+    .spot { grid-template-columns: 92px 1fr auto auto; max-width: 860px; } .spot .go { grid-column: auto; width: auto; padding-left: 34px; padding-right: 34px; margin: 0; } .spot .plain { grid-column: auto; padding: 0 12px; }
     .wrap { max-width: 1080px; }
     main { display: grid; grid-template-columns: 360px 1fr; gap: 0 40px; align-items: start; }
-    #ask { position: sticky; top: 16px; } #answer { padding-top: 22px; }
-    #foot { grid-column: 1 / -1; }
-    #maps.both { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: end; } #maps.both #two { margin-top: 0; } #maps.both .name { font-size: 30px; }
+    #ask { grid-area: 1 / 1 / 3 / 2; position: sticky; top: 16px; } #answer { grid-area: 1 / 2; padding-top: 22px; } #keep { grid-area: 2 / 2; } body:not(.guest) #yours { display: none; } #yours { display: block; width: fit-content; margin-left: auto; margin-right: auto; padding: 0 34px; }
+    main { grid-template-rows: auto 1fr; } .hours { max-width: 560px; margin-left: auto; margin-right: auto; } #maps:not(.both) { max-width: min(100%, 78vh); margin: 0 auto; }
+    #maps.both { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: end; } #maps.both .name { font-size: 30px; } .turns { display: none; }
+    /* two nights: the form steps aside and the skies take the whole width */
+    body.pair.set main { display: block; } body.pair.set #ask { display: none; } body.pair.set #maps { max-width: min(100%, 156vh); margin: 0 auto; } body.pair.set #maps .name { font-size: 38px; } body.pair.set #keep { max-width: 640px; margin: 0 auto; }
   }
 </style>
 <!-- visit counts: no cookies, no IP addresses kept (see About). The date and the place never enter the address, so they are never counted. -->
@@ -102,10 +142,22 @@
 <body>
 <div class="wrap">
   <header>
-    <a class="logo" href="./"><i></i>ChronosphereX</a>
+    <a class="logo" href="./"><svg viewBox="4 5 24 21" width="25" height="22" aria-hidden="true"><circle cx="13" cy="17" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="19" cy="14" r="8" fill="#ff7b39"/></svg>ChronosphereX</a>
     <select id="lang" aria-label="Language"><option value="en">English</option><option value="tr">Türkçe</option><option value="es">Español</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="pl">Polski</option></select>
   </header>
   <main>
+    <div id="answer">
+      <div class="turns" id="turns" hidden><button type="button" aria-pressed="true"></button><button type="button" aria-pressed="false"></button></div>
+      <div id="maps" data-on="0">
+        <figure id="one"><h2 class="name" id="name"></h2><p class="when" id="when"></p><p class="say" id="say"></p><canvas class="map" id="map" role="img"></canvas><button type="button" class="plain edit" id="edit1" hidden></button></figure>
+        <figure id="two" hidden><h2 class="name" id="name2"></h2><p class="when" id="when2"></p><p class="say" id="say2"></p><canvas class="map" id="map2" role="img"></canvas><button type="button" class="plain edit" id="edit2" hidden></button></figure>
+      </div>
+      <p class="apart" id="apart" hidden><span></span><b></b></p>
+      <p class="star" id="star" aria-live="polite"></p>
+      <div class="hours" id="hours"><button type="button" id="play" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="p" d="M8 5.5v13l11-6.5z" fill="currentColor"/><path class="s" d="M7 6h3.5v12H7zM13.5 6H17v12h-3.5z" fill="currentColor"/></svg></button><div><input type="range" id="clock" step="5"><p><span></span><span></span><span></span></p></div></div>
+      <button type="button" class="go" id="yours"></button>
+      <p class="hold" id="hold"></p>
+    </div>
     <div id="ask">
       <h1 id="title">The sky that night</h1>
       <p class="lede" id="lede"></p>
@@ -119,31 +171,32 @@
         </div>
         <p class="hint" id="hour"></p>
         <p class="bad" id="bad" role="alert" hidden></p>
-        <button type="button" class="plain" id="mine"></button>
-        <label for="own" id="lown" style="margin-top:4px"></label><input id="own" maxlength="40">
+        <button type="button" class="globe" id="globe"><img src="img/earth.webp" width="64" height="64" alt=""><b id="globe1"></b><svg viewBox="0 0 10 16" width="9" height="15" aria-hidden="true"><path d="M1.5 1.5 8 8l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="mine" id="mine"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg><span id="mine1"></span></button>
+        <label for="own" id="lown" style="margin-top:16px"></label><input id="own" maxlength="40">
+        <div class="ideas" id="titles"></div>
+        <label for="note1" id="lsay"></label><input id="note1" maxlength="100" style="margin-bottom:16px">
         <button class="go" id="show"></button>
         <p class="hint" id="private" style="text-align:center;margin-top:10px"></p>
       </form>
       <div class="ideas" id="ideas"></div>
     </div>
-    <div id="answer">
-      <div id="maps">
-        <figure id="one"><h2 class="name" id="name"></h2><p class="when" id="when"></p><canvas class="map" id="map" role="img"></canvas></figure>
-        <figure id="two" hidden><h2 class="name" id="name2"></h2><p class="when" id="when2"></p><canvas class="map" id="map2" role="img"></canvas></figure>
-      </div>
-      <p id="light" hidden></p>
-      <p class="hold" id="hold"></p>
-      <button type="button" class="go" id="yours" hidden></button>
+    <div id="keep">
       <div class="looks" id="looks" role="radiogroup"><button type="button" role="radio" data-look="night"><canvas></canvas><span></span></button><button type="button" role="radio" data-look="paper"><canvas></canvas><span></span></button></div>
-      <button type="button" class="go" id="share"></button>
-      <div class="tools"><button type="button" id="video" hidden></button><button type="button" id="poster"></button><button type="button" id="copy"></button><button type="button" id="second"></button></div>
+      <div class="shapes" id="shapes" role="group"></div>
+      <div class="tools"><button type="button" id="share"></button><button type="button" id="video" hidden></button><button type="button" id="poster"></button><button type="button" id="copy"></button></div>
+      <details class="setts" id="setts"><summary></summary></details>
       <video id="film" playsinline muted loop autoplay hidden></video>
       <p class="hint" id="note" style="text-align:center;margin-top:9px"></p>
-      <button type="button" class="plain" id="drop" style="width:100%;text-align:center" hidden></button>
+      <div class="more"><button type="button" class="plain" id="second"></button><button type="button" class="plain" id="drop" hidden></button></div>
       <div class="facts" id="facts"></div>
     </div>
-    <div id="foot"><p class="fine" id="source"></p><p class="fine"><a id="tool" href="./"></a></p></div>
   </main>
+  <footer id="foot"><p class="fine" id="source"></p><p class="fine"><a id="tool" href="./"></a></p></footer>
+</div>
+<div id="earth" role="dialog" aria-modal="true" aria-labelledby="turn" hidden>
+  <div id="world"><div id="ball"></div><svg class="pin" viewBox="0 0 32 44" width="32" height="44" aria-hidden="true"><path d="M16 43C16 43 3 25 3 15a13 13 0 0 1 26 0c0 10-13 28-13 28z" fill="#ff7b39" stroke="#fff" stroke-width="2"/><circle cx="16" cy="15" r="4.6" fill="#fff"/></svg><p id="turn"></p></div>
+  <div class="spot"><canvas id="over"></canvas><div><label for="spotname" id="called"></label><input id="spotname" maxlength="40" autocomplete="off"><span id="spotat"></span></div><button type="button" class="go" id="here"></button><button type="button" class="plain" id="leave"></button><p class="hint" id="sees"></p></div>
 </div>
 <script type="module">
 import { planet, moon } from './js/ephem.js';
@@ -152,81 +205,82 @@ import * as Names from './js/names.js';
 import { able, film } from './js/mp4.js';
 
 // The sky of any moment from 1900 to 2050 over any place, drawn as it stood: 5,000 stars, the Milky Way, the Moon with
-// its phase, the planets. All of it is worked out on the device; the date, the place and the words typed are sent nowhere.
+// its phase, the planets. All of it is worked out on the device; the date, the place and the words typed are sent nowhere
+// (the map to choose a spot on, opened only by its button, fetches its pictures from two services: js/earth.js).
 // Nothing about star signs, on purpose.
 const STR = {
-  en: { title: 'The sky that night', video: 'Make a video', filming: 'Video: {p}%', videoShare: 'Share the video', videoSave: 'Save the video', posterBtn: 'Download poster', copy: 'Copy link', copied: 'Link copied', second: 'Add a second night', change: 'Change the second night', drop: 'Remove the second night', pick: 'Choose the second night', showTwo: 'Show both nights', cancel: 'Cancel', note: 'The poster is 50 × 70 cm. Anyone who opens the link sees this date and place.', yours: 'See your own night', between: 'Between the two dates', lede: 'Pick a date, a time and a place. See the sky over that place at that moment.', date: 'Date', time: 'Time', place: 'Place', type: 'Type a city',
-    hour: 'If you do not know the time, leave it at 21:00.', mine: 'Use my location', own: 'Title, if you like', ownEg: 'E.g. Our first date', titleDay: 'The sky at that moment', sinceDay: 'Since that day', untilDay: 'Until that day', show: 'Show the sky', priv: 'What you enter stays on this device unless you share it.', bad: 'Choose a city from the list.', noPlace: 'Your location could not be found. Type a city.',
-    hold: 'Imagine lying on your back and looking up: the middle is straight overhead, the edge is the horizon. That is why east is on the left.', clear: 'All of these stars are there. With clouds or city lights the eye sees fewer.', share: 'Share this sky', look: 'Colour of the picture', night_: 'Dark', paper: 'Light', saved: 'Picture saved', making: 'Making the poster…', shareText: 'The sky that night. See yours:',
-    day: 'All of these stars are there, but by day the Sun’s light hides them.', dusk: 'All of these stars are there, but the sky is not dark yet and the eye sees only the bright ones.', dayLine: 'The stars are there by day too, hidden by the Sun’s light',
-    moon: 'The Moon', lit: '{p}% lit.', down: 'Below the horizon, so not in view.', moonDown: 'The Moon is below the horizon', planets: 'Planets above the horizon', none: 'None of the five bright planets', upNow: 'In the sky',
+  en: { title: 'The sky that night', video: 'Make a video', filming: 'Video: {p}%', videoShare: 'Share the video', videoSave: 'Save the video', posterBtn: 'Download poster', copy: 'Copy link', copied: 'Link copied', second: 'Add a second night', edit: 'Change', change1: 'Change the first night', change: 'Change the second night', drop: 'Remove the second night', pick: 'Choose the second night', showTwo: 'Show both nights', cancel: 'Cancel', note: 'Anyone who opens the link sees the date, the place and what you wrote.', yours: 'Choose your own date', again: 'Change date and place', play: 'Play', tap: 'Press a star to see its name.', aStar: 'A star', aPlanet: 'Planet', inCon: 'Constellation: {c}', away: 'about {n} light-years away', between: 'Between the two dates', lede: 'Shows the sky over the place you choose, on the date and at the time you choose.', date: 'Date', time: 'Time', place: 'Place', type: 'Type a city',
+    hour: 'If you do not know the time, leave it at 21:00.', onMap: 'Choose on the map', turn: 'Move the map until the place you want is under the pin.', here: 'Choose this spot', near: 'Near {p}', called: 'Name of the place', sees: 'The map comes from OpenFreeMap and EOX. They see which area you look at, not your date or title.', noMap: 'The map could not be opened. Type a city.', noteSpot: 'The exact spot you chose is on the poster and in the link.', mine: 'Use my location', own: 'Title, if you like', ownEg: 'E.g. Our first date', say: 'A note, if you like', sayEg: 'E.g. We sat on the balcony, it was cold.', titleDay: 'The sky at that moment', sinceDay: 'Since that day', untilDay: 'Until that day', show: 'Show the sky', priv: 'What you enter stays on this device unless you share it.', bad: 'Choose a city from the list.', noPlace: 'Your location could not be found. Type a city.',
+    hold: 'The middle of the map is straight overhead, the edge is the horizon.', clear: 'With clouds or city lights the eye sees fewer stars.', share: 'Share', savePic: 'Save picture', look: 'Colour of the picture', night_: 'Dark', paper: 'Light', setts: 'More options', oShape: 'Picture and video', oPic: 'Picture file', oVid: 'Video quality', oSize: 'Poster size', oFile: 'Poster file', story_: 'Story 9:16', post_: 'Post 4:5', square_: 'Square 1:1', wall_: 'Phone wallpaper', oNames: 'Names of the constellations', inNames: ['On the poster', 'Everywhere', 'Nowhere'], best: 'best quality', small: 'smaller file', print: 'for printing', longer: 'takes longer', smooth: 'smoother', saved: 'Picture saved', making: 'Making the poster…', shareText: 'The sky that night:',
+    day: 'By day the eye cannot see these stars.', dusk: 'It is not fully dark yet, so the eye sees only the bright stars.',
+    moon: 'The Moon', lit: '{p}% lit.', down: 'Below the horizon, so not in view.', planets: 'Planets above the horizon', none: 'None of the five bright planets',
    
-    since: 'Since that night', days: '{d} days', turns: 'In that time the Earth has gone around the Sun {n} times and travelled about {k} billion kilometres.', until: 'Until that night', star: 'A star whose light set out that year', starSay: 'The light of this star that reaches us today set out in {y}.', starMore: 'Find another year’s star',
+    since: 'Since that night', days: '{d} days', until: 'Until that night', star: 'A star whose light set out that year', starSay: 'The light of this star that reaches us today set out in {y}.', starMore: 'Find another year’s star',
     phases: ['New Moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full Moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'],
     side: 'In the north|In the northeast|In the east|In the southeast|In the south|In the southwest|In the west|In the northwest', height: 'low|halfway up|high up', dirs: 'N,E,S,W', sun: 'Sun', names: { mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', moon: 'Moon' },
     loc: 'en-GB', home: ['London', 'GB', 51.51, -0.13, 'Europe/London'], tool: 'Open ChronosphereX',
-    ideas: { moon: 'First step on the Moon, 1969', wall: 'The Berlin Wall opens, 1989', y2k: 'New Year 2000' }, tonight: 'Tonight',
-    source: 'Stars and constellation lines: d3-celestial, Olaf Frohn. Milky Way: NASA/Goddard Space Flight Center Scientific Visualization Studio, from Gaia DR2 (ESA/Gaia/DPAC). Cities: GeoNames, CC BY 4.0. Planets: JPL’s orbital elements. Moon: the Astronomical Almanac’s series. Places in the sky are good to about half a degree. The Moon and the planets are drawn larger than they look.' },
-  tr: { title: 'O gece gökyüzü', video: 'Video yap', filming: 'Video: %{p}', videoShare: 'Videoyu paylaş', videoSave: 'Videoyu kaydet', posterBtn: 'Poster indir', copy: 'Bağlantıyı kopyala', copied: 'Bağlantı kopyalandı', second: 'İkinci bir gece ekle', change: 'İkinci geceyi değiştir', drop: 'İkinci geceyi kaldır', pick: 'İkinci geceyi seç', showTwo: 'İki geceyi göster', cancel: 'Vazgeç', note: 'Poster 50 × 70 cm. Bağlantıyı açan herkes bu tarihi ve yeri görür.', yours: 'Kendi gecene bak', between: 'İki tarih arasında', lede: 'Bir tarih, saat ve yer seç. O an oradaki gökyüzünü gör.', date: 'Tarih', time: 'Saat', place: 'Yer', type: 'Şehir yaz',
-    hour: 'Saati bilmiyorsan 21.00 olarak bırak.', mine: 'Konumumu kullan', own: 'Başlık (istersen)', ownEg: 'Örn. İlk buluşmamız', titleDay: 'O an gökyüzü', sinceDay: 'O günden beri', untilDay: 'O güne', show: 'Gökyüzünü göster', priv: 'Sen paylaşmadıkça yazdıkların bu cihazda kalır.', bad: 'Listeden bir şehir seç.', noPlace: 'Konumun bulunamadı. Şehir yaz.',
-    hold: 'Sırtüstü yatıp yukarı baktığını düşün: ortası tam tepen, kenarı ufuk. Doğu bu yüzden solda.', clear: 'Bu yıldızların hepsi orada. Bulut ya da şehir ışığı varsa gözle daha azı görünür.', share: 'Bu gökyüzünü paylaş', look: 'Resmin rengi', night_: 'Koyu', paper: 'Açık', saved: 'Resim kaydedildi', making: 'Poster hazırlanıyor…', shareText: 'O gece gökyüzü. Sen de kendi gecene bak:',
-    day: 'Bu yıldızların hepsi orada ama gündüz Güneş’in ışığından görünmez.', dusk: 'Bu yıldızların hepsi orada ama hava tam kararmadığı için gözle yalnızca parlak olanlar görünür.', dayLine: 'Yıldızlar gündüz de orada, Güneş’in ışığı gizliyor',
-    moon: 'Ay', lit: 'Aydınlık kısmı %{p}.', down: 'Ufkun altında, yani görünmüyor.', moonDown: 'Ay ufkun altında', planets: 'Ufkun üstündeki gezegenler', none: 'Beş parlak gezegenden hiçbiri', upNow: 'Gökyüzünde',
+    ideas: { moon: 'First step on the Moon, 1969', wall: 'The Berlin Wall opens, 1989' }, names_: ['The day I was born', 'The day we met', 'Our wedding', 'The day our baby was born'], tonight: 'Tonight',
+    source: 'East is on the left because the sky is seen from below. Stars and constellation lines: d3-celestial, Olaf Frohn. Milky Way: NASA/Goddard Space Flight Center Scientific Visualization Studio, from Gaia DR2 (ESA/Gaia/DPAC). Cities: GeoNames, CC BY 4.0. Planets: JPL’s orbital elements. Moon: the Astronomical Almanac’s series; its picture: NASA/Goddard Scientific Visualization Studio (LRO). Places in the sky are good to about half a degree. The map to choose a spot on: OpenStreetMap, OpenFreeMap, OpenMapTiles; EOxCloudless (EOX, Copernicus Sentinel 2016, CC BY 4.0). The Moon and the planets are drawn larger than they look. Distances of stars: Hipparcos (van Leeuwen 2007) and SIMBAD.' },
+  tr: { title: 'O gece gökyüzü', video: 'Video yap', filming: 'Video: %{p}', videoShare: 'Videoyu paylaş', videoSave: 'Videoyu kaydet', posterBtn: 'Poster indir', copy: 'Bağlantıyı kopyala', copied: 'Bağlantı kopyalandı', second: 'İkinci bir gece ekle', edit: 'Değiştir', change1: 'İlk geceyi değiştir', change: 'İkinci geceyi değiştir', drop: 'İkinci geceyi kaldır', pick: 'İkinci geceyi seç', showTwo: 'İki geceyi göster', cancel: 'Vazgeç', note: 'Bağlantıyı açan herkes tarihi, yeri ve yazdıklarını görür.', yours: 'Kendi tarihini seç', again: 'Tarihi ve yeri değiştir', play: 'Oynat', tap: 'Adını görmek için bir yıldıza dokun.', aStar: 'Bir yıldız', aPlanet: 'Gezegen', inCon: 'Takımyıldızı: {c}', away: 'yaklaşık {n} ışık yılı uzakta', between: 'İki tarih arasında', lede: 'Seçtiğin yerin gökyüzünü, seçtiğin tarih ve saatte gösterir.', date: 'Tarih', time: 'Saat', place: 'Yer', type: 'Şehir yaz',
+    hour: 'Saati bilmiyorsan 21.00 olarak bırak.', onMap: 'Haritadan seç', turn: 'İstediğin yer iğnenin altına gelene kadar haritayı kaydır.', here: 'Burayı seç', near: '{p} yakını', called: 'Yerin adı', sees: 'Harita OpenFreeMap ve EOX’ten gelir. Hangi bölgeye baktığını görürler, tarihini ve başlığını görmezler.', noMap: 'Harita açılamadı. Şehir yaz.', noteSpot: 'Seçtiğin tam yer posterde ve bağlantıda görünür.', mine: 'Konumumu kullan', own: 'Başlık (istersen)', ownEg: 'Örn. İlk buluşmamız', say: 'Not (istersen)', sayEg: 'Örn. Balkondaydık, hava soğuktu.', titleDay: 'O an gökyüzü', sinceDay: 'O günden beri', untilDay: 'O güne', show: 'Gökyüzünü göster', priv: 'Sen paylaşmadıkça yazdıkların bu cihazda kalır.', bad: 'Listeden bir şehir seç.', noPlace: 'Konumun bulunamadı. Şehir yaz.',
+    hold: 'Haritanın ortası başının tam üstü, kenarı ufuk.', clear: 'Bulut ya da şehir ışığı varsa gözle daha az yıldız görünür.', share: 'Paylaş', savePic: 'Resmi kaydet', look: 'Resmin rengi', night_: 'Koyu', paper: 'Açık', setts: 'Diğer seçenekler', oShape: 'Resim ve video', oPic: 'Resim dosyası', oVid: 'Video kalitesi', oSize: 'Poster boyutu', oFile: 'Poster dosyası', story_: 'Hikâye 9:16', post_: 'Gönderi 4:5', square_: 'Kare 1:1', wall_: 'Duvar kâğıdı', oNames: 'Takımyıldız adları', inNames: ['Yalnız posterde', 'Hepsinde', 'Olmasın'], best: 'en kaliteli', small: 'küçük dosya', print: 'baskı için', longer: 'daha uzun sürer', smooth: 'daha akıcı', saved: 'Resim kaydedildi', making: 'Poster hazırlanıyor…', shareText: 'O gece gökyüzü:',
+    day: 'Gündüz bu yıldızlar gözle görünmez.', dusk: 'Hava tam kararmadığı için gözle yalnızca parlak yıldızlar görünür.',
+    moon: 'Ay', lit: 'Aydınlık kısmı %{p}.', down: 'Ufkun altında, yani görünmüyor.', planets: 'Ufkun üstündeki gezegenler', none: 'Beş parlak gezegenden hiçbiri',
    
-    since: 'O geceden beri', days: '{d} gün geçti', turns: 'Dünya bu sürede Güneş’in çevresinde {n} tur attı ve yaklaşık {k} milyar kilometre yol aldı.', until: 'O geceye', daysLeft: '{d} gün var', star: 'Işığı o yıl yola çıkan bir yıldız', starSay: 'Bu yıldızdan bugün bize gelen ışık {y} yılında yola çıktı.', starMore: 'Başka bir yılın yıldızını bul',
-    phases: ['Yeni Ay', 'Büyüyen hilal', 'İlk dördün', 'Dolunaya doğru büyüyen Ay', 'Dolunay', 'Dolunaydan sonra küçülen Ay', 'Son dördün', 'Küçülen hilal'],
+    since: 'O geceden beri', days: '{d} gün geçti', until: 'O geceye', daysLeft: '{d} gün var', star: 'Işığı o yıl yola çıkan bir yıldız', starSay: 'Bu yıldızdan bugün bize gelen ışık {y} yılında yola çıktı.', starMore: 'Başka bir yılın yıldızını bul',
+    phases: ['Yeni Ay', 'Büyüyen hilal', 'İlk dördün', 'Büyüyen Ay', 'Dolunay', 'Küçülen Ay', 'Son dördün', 'Küçülen hilal'],
     side: 'Kuzeyde|Kuzeydoğuda|Doğuda|Güneydoğuda|Güneyde|Güneybatıda|Batıda|Kuzeybatıda', height: 'alçakta|orta yükseklikte|çok yüksekte', dirs: 'K,D,G,B', sun: 'Güneş', names: { mercury: 'Merkür', venus: 'Venüs', mars: 'Mars', jupiter: 'Jüpiter', saturn: 'Satürn', moon: 'Ay' },
     loc: 'tr', home: ['İstanbul', 'TR', 41.01, 28.95, 'Europe/Istanbul'], tool: 'ChronosphereX’i aç',
-    ideas: { rep: 'Cumhuriyet’in ilanı, 1923', moon: 'Ay’a ilk adım, 1969', y2k: '2000 yılbaşı' }, tonight: 'Bu gece',
-    source: 'Yıldızlar ve takımyıldız çizgileri: d3-celestial, Olaf Frohn. Samanyolu: NASA/Goddard Space Flight Center Scientific Visualization Studio, Gaia DR2 verisinden (ESA/Gaia/DPAC). Şehirler: GeoNames, CC BY 4.0. Gezegenler: JPL’in yörünge değerleri. Ay: Astronomical Almanac serisi. Haritadaki yerlerde yaklaşık yarım derece hata olabilir. Ay ve gezegenler, göründüklerinden büyük çizilir.' },
-  de: { title: 'Der Himmel jener Nacht', video: 'Video machen', filming: 'Video: {p} %', videoShare: 'Video teilen', videoSave: 'Video speichern', posterBtn: 'Poster laden', copy: 'Link kopieren', copied: 'Link kopiert', second: 'Zweite Nacht hinzufügen', change: 'Zweite Nacht ändern', drop: 'Zweite Nacht entfernen', pick: 'Die zweite Nacht wählen', showTwo: 'Beide Nächte zeigen', cancel: 'Abbrechen', note: 'Das Poster ist 50 × 70 cm groß. Wer den Link öffnet, sieht dieses Datum und diesen Ort.', yours: 'Die eigene Nacht ansehen', between: 'Zwischen den beiden Daten', lede: 'Datum, Uhrzeit und Ort wählen und den Himmel sehen, der in diesem Moment darüber stand.', date: 'Datum', time: 'Uhrzeit', place: 'Ort', type: 'Stadt eingeben',
-    hour: 'Uhrzeit unbekannt? Einfach 21:00 stehen lassen.', mine: 'Meinen Standort verwenden', own: 'Titel (wenn gewünscht)', ownEg: 'z. B. Unser erstes Treffen', titleDay: 'Der Himmel in jenem Moment', sinceDay: 'Seit jenem Tag', untilDay: 'Bis zu jenem Tag', show: 'Himmel zeigen', priv: 'Ihre Eingaben bleiben auf diesem Gerät, solange Sie sie nicht teilen.', bad: 'Bitte eine Stadt aus der Liste wählen.', noPlace: 'Der Standort wurde nicht gefunden. Bitte eine Stadt eingeben.',
-    hold: 'Stellen Sie sich vor, Sie liegen auf dem Rücken und schauen nach oben: Die Mitte ist genau über Ihnen, der Rand ist der Horizont. Deshalb liegt Osten links.', clear: 'All diese Sterne stehen dort. Bei Wolken oder Stadtlicht sieht das Auge weniger.', share: 'Diesen Himmel teilen', look: 'Farbe des Bildes', night_: 'Dunkel', paper: 'Hell', saved: 'Bild gespeichert', making: 'Das Poster entsteht…', shareText: 'Der Himmel jener Nacht. Ihren eigenen gibt es hier:',
-    day: 'All diese Sterne stehen dort, aber am Tag überstrahlt sie die Sonne.', dusk: 'All diese Sterne stehen dort, aber es ist noch nicht ganz dunkel, und das Auge sieht nur die hellen.', dayLine: 'Die Sterne sind auch am Tag da, die Sonne überstrahlt sie',
-    moon: 'Der Mond', lit: 'Zu {p} % beleuchtet.', down: 'Unter dem Horizont, also nicht zu sehen.', moonDown: 'Der Mond steht unter dem Horizont', planets: 'Planeten über dem Horizont', none: 'Keiner der fünf hellen Planeten', upNow: 'Am Himmel',
+    ideas: { rep: 'Cumhuriyet’in ilanı, 1923', moon: 'Ay’a ilk adım, 1969' }, names_: ['Doğduğum gün', 'Tanıştığımız gün', 'Düğünümüz', 'Çocuğumuzun doğduğu gün'], tonight: 'Bu gece',
+    source: 'Gökyüzüne aşağıdan bakıldığı için doğu solda. Yıldızlar ve takımyıldız çizgileri: d3-celestial, Olaf Frohn. Samanyolu: NASA/Goddard Space Flight Center Scientific Visualization Studio, Gaia DR2 verisinden (ESA/Gaia/DPAC). Şehirler: GeoNames, CC BY 4.0. Gezegenler: JPL’in yörünge değerleri. Ay: Astronomical Almanac serisi; görüntüsü: NASA/Goddard Scientific Visualization Studio (LRO). Haritadaki yerlerde yaklaşık yarım derece hata olabilir. Yer seçme haritası: OpenStreetMap, OpenFreeMap, OpenMapTiles; EOxCloudless (EOX, Copernicus Sentinel 2016, CC BY 4.0). Ay ve gezegenler, göründüklerinden büyük çizilir. Yıldızların uzaklıkları: Hipparcos (van Leeuwen 2007) ve SIMBAD.' },
+  de: { title: 'Der Himmel jener Nacht', video: 'Video machen', filming: 'Video: {p} %', videoShare: 'Video teilen', videoSave: 'Video speichern', posterBtn: 'Poster laden', copy: 'Link kopieren', copied: 'Link kopiert', second: 'Zweite Nacht hinzufügen', edit: 'Ändern', change1: 'Erste Nacht ändern', change: 'Zweite Nacht ändern', drop: 'Zweite Nacht entfernen', pick: 'Die zweite Nacht wählen', showTwo: 'Beide Nächte zeigen', cancel: 'Abbrechen', note: 'Wer den Link öffnet, sieht das Datum, den Ort und was Sie geschrieben haben.', yours: 'Eigenes Datum wählen', again: 'Datum und Ort ändern', play: 'Abspielen', tap: 'Auf einen Stern tippen, um seinen Namen zu sehen.', aStar: 'Ein Stern', aPlanet: 'Planet', inCon: 'Sternbild: {c}', away: 'etwa {n} Lichtjahre entfernt', between: 'Zwischen den beiden Daten', lede: 'Zeigt den Himmel über dem gewählten Ort zum gewählten Datum und zur gewählten Uhrzeit.', date: 'Datum', time: 'Uhrzeit', place: 'Ort', type: 'Stadt eingeben',
+    hour: 'Uhrzeit unbekannt? Einfach 21:00 stehen lassen.', onMap: 'Auf der Karte wählen', turn: 'Verschieben Sie die Karte, bis der gewünschte Ort unter der Nadel liegt.', here: 'Diese Stelle wählen', near: 'Nahe {p}', called: 'Name des Ortes', sees: 'Die Karte kommt von OpenFreeMap und EOX. Sie sehen, welche Gegend Sie anschauen, nicht Ihr Datum oder Ihren Titel.', noMap: 'Die Karte ließ sich nicht öffnen. Bitte eine Stadt eingeben.', noteSpot: 'Die genaue Stelle steht auf dem Poster und im Link.', mine: 'Meinen Standort verwenden', own: 'Titel (wenn gewünscht)', ownEg: 'z. B. Unser erstes Treffen', say: 'Notiz (wenn gewünscht)', sayEg: 'z. B. Wir saßen auf dem Balkon, es war kalt.', titleDay: 'Der Himmel in jenem Moment', sinceDay: 'Seit jenem Tag', untilDay: 'Bis zu jenem Tag', show: 'Himmel zeigen', priv: 'Ihre Eingaben bleiben auf diesem Gerät, solange Sie sie nicht teilen.', bad: 'Bitte eine Stadt aus der Liste wählen.', noPlace: 'Der Standort wurde nicht gefunden. Bitte eine Stadt eingeben.',
+    hold: 'Die Mitte der Karte ist genau über Ihnen, der Rand ist der Horizont.', clear: 'Bei Wolken oder Stadtlicht sieht man mit bloßem Auge weniger Sterne.', share: 'Teilen', savePic: 'Bild speichern', look: 'Farbe des Bildes', night_: 'Dunkel', paper: 'Hell', setts: 'Weitere Optionen', oShape: 'Bild und Video', oPic: 'Bilddatei', oVid: 'Videoqualität', oSize: 'Postergröße', oFile: 'Posterdatei', story_: 'Story 9:16', post_: 'Beitrag 4:5', square_: 'Quadrat 1:1', wall_: 'Handy-Hintergrund', oNames: 'Namen der Sternbilder', inNames: ['Nur auf dem Poster', 'Überall', 'Nirgends'], best: 'beste Qualität', small: 'kleinere Datei', print: 'zum Drucken', longer: 'dauert länger', smooth: 'flüssiger', saved: 'Bild gespeichert', making: 'Das Poster entsteht…', shareText: 'Der Himmel jener Nacht:',
+    day: 'Am Tag sieht man diese Sterne mit bloßem Auge nicht.', dusk: 'Es ist noch nicht ganz dunkel, deshalb sieht man mit bloßem Auge nur die hellen Sterne.',
+    moon: 'Der Mond', lit: 'Zu {p} % beleuchtet.', down: 'Unter dem Horizont, also nicht zu sehen.', planets: 'Planeten über dem Horizont', none: 'Keiner der fünf hellen Planeten',
    
-    since: 'Seit jener Nacht', days: '{d} Tage', turns: 'In dieser Zeit hat die Erde die Sonne {n}-mal umrundet und etwa {k} Milliarden Kilometer zurückgelegt.', until: 'Bis zu jener Nacht', star: 'Ein Stern, dessen Licht in jenem Jahr aufbrach', starSay: 'Das Licht dieses Sterns, das uns heute erreicht, machte sich {y} auf den Weg.', starMore: 'Den Stern eines anderen Jahres finden',
+    since: 'Seit jener Nacht', days: '{d} Tage', until: 'Bis zu jener Nacht', star: 'Ein Stern, dessen Licht in jenem Jahr aufbrach', starSay: 'Das Licht dieses Sterns, das uns heute erreicht, machte sich {y} auf den Weg.', starMore: 'Den Stern eines anderen Jahres finden',
     phases: ['Neumond', 'Zunehmende Sichel', 'Erstes Viertel', 'Zunehmender Mond', 'Vollmond', 'Abnehmender Mond', 'Letztes Viertel', 'Abnehmende Sichel'],
     side: 'Im Norden|Im Nordosten|Im Osten|Im Südosten|Im Süden|Im Südwesten|Im Westen|Im Nordwesten', height: 'tief|auf halber Höhe|hoch oben', dirs: 'N,O,S,W', sun: 'Sonne', names: { mercury: 'Merkur', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', moon: 'Mond' },
     loc: 'de', home: ['Berlin', 'DE', 52.52, 13.41, 'Europe/Berlin'], tool: 'ChronosphereX öffnen',
-    ideas: { wall: 'Die Mauer fällt, 1989', moon: 'Der erste Schritt auf dem Mond, 1969', y2k: 'Neujahr 2000' }, tonight: 'Heute Nacht',
-    source: 'Sterne und Linien der Sternbilder: d3-celestial, Olaf Frohn. Milchstraße: NASA/Goddard Space Flight Center Scientific Visualization Studio, aus Gaia DR2 (ESA/Gaia/DPAC). Städte: GeoNames, CC BY 4.0. Planeten: Bahnelemente des JPL. Mond: Reihe des Astronomical Almanac. Die Orte am Himmel stimmen auf etwa ein halbes Grad. Mond und Planeten sind größer gezeichnet, als sie erscheinen.' },
-  fr: { title: 'Le ciel de cette nuit-là', video: 'Faire une vidéo', filming: 'Vidéo : {p} %', videoShare: 'Partager la vidéo', videoSave: 'Enregistrer la vidéo', posterBtn: 'Télécharger l’affiche', copy: 'Copier le lien', copied: 'Lien copié', second: 'Ajouter une deuxième nuit', change: 'Changer la deuxième nuit', drop: 'Retirer la deuxième nuit', pick: 'Choisissez la deuxième nuit', showTwo: 'Montrer les deux nuits', cancel: 'Annuler', note: 'L’affiche mesure 50 × 70 cm. Toute personne qui ouvre le lien voit cette date et ce lieu.', yours: 'Voir votre propre nuit', between: 'Entre les deux dates', lede: 'Choisissez une date, une heure et un lieu. Voyez le ciel qui se trouvait au-dessus à ce moment.', date: 'Date', time: 'Heure', place: 'Lieu', type: 'Tapez une ville',
-    hour: 'Si vous ne connaissez pas l’heure, laissez 21:00.', mine: 'Utiliser ma position', own: 'Titre, si vous voulez', ownEg: 'Ex. : Notre première rencontre', titleDay: 'Le ciel à cet instant', sinceDay: 'Depuis ce jour-là', untilDay: 'Avant ce jour-là', show: 'Montrer le ciel', priv: 'Ce que vous saisissez reste sur cet appareil, sauf si vous le partagez.', bad: 'Choisissez une ville dans la liste.', noPlace: 'Position introuvable. Tapez une ville.',
-    hold: 'Imaginez-vous sur le dos, les yeux vers le ciel : le centre est juste au-dessus de vous, le bord est l’horizon. C’est pourquoi l’est est à gauche.', clear: 'Toutes ces étoiles sont bien là. Avec des nuages ou près d’une ville, l’œil en voit moins.', share: 'Partager ce ciel', look: 'Couleur de l’image', night_: 'Sombre', paper: 'Claire', saved: 'Image enregistrée', making: 'L’affiche se prépare…', shareText: 'Le ciel de cette nuit-là. Voyez le vôtre :',
-    day: 'Toutes ces étoiles sont bien là, mais le jour, la lumière du Soleil les cache.', dusk: 'Toutes ces étoiles sont bien là, mais il ne fait pas tout à fait nuit et l’œil ne voit que les plus brillantes.', dayLine: 'Les étoiles sont là aussi le jour, cachées par le Soleil',
-    moon: 'La Lune', lit: 'Éclairée à {p} %.', down: 'Sous l’horizon, donc invisible.', moonDown: 'La Lune est sous l’horizon', planets: 'Planètes au-dessus de l’horizon', none: 'Aucune des cinq planètes brillantes', upNow: 'Dans le ciel',
+    ideas: { wall: 'Die Mauer fällt, 1989', moon: 'Der erste Schritt auf dem Mond, 1969' }, names_: ['Der Tag meiner Geburt', 'Als wir uns trafen', 'Unsere Hochzeit', 'Die Geburt unseres Kindes'], tonight: 'Heute Nacht',
+    source: 'Osten liegt links, weil man den Himmel von unten sieht. Sterne und Linien der Sternbilder: d3-celestial, Olaf Frohn. Milchstraße: NASA/Goddard Space Flight Center Scientific Visualization Studio, aus Gaia DR2 (ESA/Gaia/DPAC). Städte: GeoNames, CC BY 4.0. Planeten: Bahnelemente des JPL. Mond: Reihe des Astronomical Almanac; sein Bild: NASA/Goddard Scientific Visualization Studio (LRO). Die Orte am Himmel stimmen auf etwa ein halbes Grad. Karte zur Ortswahl: OpenStreetMap, OpenFreeMap, OpenMapTiles; EOxCloudless (EOX, Copernicus Sentinel 2016, CC BY 4.0). Mond und Planeten sind größer gezeichnet, als sie erscheinen. Entfernungen der Sterne: Hipparcos (van Leeuwen 2007) und SIMBAD.' },
+  fr: { title: 'Le ciel de cette nuit-là', video: 'Faire une vidéo', filming: 'Vidéo : {p} %', videoShare: 'Partager la vidéo', videoSave: 'Enregistrer la vidéo', posterBtn: 'Télécharger l’affiche', copy: 'Copier le lien', copied: 'Lien copié', second: 'Ajouter une deuxième nuit', edit: 'Modifier', change1: 'Changer la première nuit', change: 'Changer la deuxième nuit', drop: 'Retirer la deuxième nuit', pick: 'Choisissez la deuxième nuit', showTwo: 'Montrer les deux nuits', cancel: 'Annuler', note: 'Toute personne qui ouvre le lien voit la date, le lieu et ce que vous avez écrit.', yours: 'Choisir votre date', again: 'Changer la date et le lieu', play: 'Lecture', tap: 'Touchez une étoile pour voir son nom.', aStar: 'Une étoile', aPlanet: 'Planète', inCon: 'Constellation : {c}', away: 'à environ {n} années-lumière', between: 'Entre les deux dates', lede: 'Montre le ciel du lieu, de la date et de l’heure que vous choisissez.', date: 'Date', time: 'Heure', place: 'Lieu', type: 'Tapez une ville',
+    hour: 'Si vous ne connaissez pas l’heure, laissez 21:00.', onMap: 'Choisir sur la carte', turn: 'Déplacez la carte jusqu’à ce que le lieu voulu soit sous l’épingle.', here: 'Choisir cet endroit', near: 'Près de {p}', called: 'Nom du lieu', sees: 'La carte vient d’OpenFreeMap et d’EOX. Ils voient la région que vous regardez, pas votre date ni votre titre.', noMap: 'La carte n’a pas pu s’ouvrir. Tapez une ville.', noteSpot: 'L’endroit exact figure sur l’affiche et dans le lien.', mine: 'Utiliser ma position', own: 'Titre, si vous voulez', ownEg: 'Ex. : Notre première rencontre', say: 'Un mot, si vous voulez', sayEg: 'Ex. : On était sur le balcon, il faisait froid.', titleDay: 'Le ciel à cet instant', sinceDay: 'Depuis ce jour-là', untilDay: 'Avant ce jour-là', show: 'Montrer le ciel', priv: 'Ce que vous saisissez reste sur cet appareil, sauf si vous le partagez.', bad: 'Choisissez une ville dans la liste.', noPlace: 'Position introuvable. Tapez une ville.',
+    hold: 'Le centre de la carte est juste au-dessus de vous, le bord est l’horizon.', clear: 'Avec des nuages ou les lumières d’une ville, on voit moins d’étoiles à l’œil nu.', share: 'Partager', savePic: 'Enregistrer l’image', look: 'Couleur de l’image', night_: 'Sombre', paper: 'Claire', setts: 'Plus d’options', oShape: 'Image et vidéo', oPic: 'Fichier de l’image', oVid: 'Qualité de la vidéo', oSize: 'Taille de l’affiche', oFile: 'Fichier de l’affiche', story_: 'Story 9:16', post_: 'Publication 4:5', square_: 'Carré 1:1', wall_: 'Fond d’écran', oNames: 'Noms des constellations', inNames: ['Sur l’affiche seulement', 'Partout', 'Nulle part'], best: 'meilleure qualité', small: 'fichier plus léger', print: 'pour l’impression', longer: 'plus long à faire', smooth: 'plus fluide', saved: 'Image enregistrée', making: 'L’affiche se prépare…', shareText: 'Le ciel de cette nuit-là :',
+    day: 'Le jour, on ne voit pas ces étoiles à l’œil nu.', dusk: 'Il ne fait pas encore tout à fait nuit : à l’œil nu, on ne voit que les étoiles les plus brillantes.',
+    moon: 'La Lune', lit: 'Éclairée à {p} %.', down: 'Sous l’horizon, donc invisible.', planets: 'Planètes au-dessus de l’horizon', none: 'Aucune des cinq planètes brillantes',
    
-    since: 'Depuis cette nuit-là', days: '{d} jours', turns: 'Pendant ce temps, la Terre a fait {n} fois le tour du Soleil et parcouru environ {k} milliards de kilomètres.', until: 'Avant cette nuit-là', star: 'Une étoile dont la lumière est partie cette année-là', starSay: 'La lumière de cette étoile qui nous arrive aujourd’hui est partie en {y}.', starMore: 'Trouver l’étoile d’une autre année',
+    since: 'Depuis cette nuit-là', days: '{d} jours', until: 'Avant cette nuit-là', star: 'Une étoile dont la lumière est partie cette année-là', starSay: 'La lumière de cette étoile qui nous arrive aujourd’hui est partie en {y}.', starMore: 'Trouver l’étoile d’une autre année',
     phases: ['Nouvelle Lune', 'Premier croissant', 'Premier quartier', 'Gibbeuse croissante', 'Pleine Lune', 'Gibbeuse décroissante', 'Dernier quartier', 'Dernier croissant'],
     side: 'Au nord|Au nord-est|À l’est|Au sud-est|Au sud|Au sud-ouest|À l’ouest|Au nord-ouest', height: 'bas|à mi-hauteur|très haut', dirs: 'N,E,S,O', sun: 'Soleil', names: { mercury: 'Mercure', venus: 'Vénus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturne', moon: 'Lune' },
     loc: 'fr', home: ['Paris', 'FR', 48.85, 2.35, 'Europe/Paris'], tool: 'Ouvrir ChronosphereX',
-    ideas: { moon: 'Premier pas sur la Lune, 1969', wall: 'La chute du mur de Berlin, 1989', y2k: 'Nouvel An 2000' }, tonight: 'Cette nuit',
-    source: 'Étoiles et lignes des constellations : d3-celestial, Olaf Frohn. Voie lactée : NASA/Goddard Space Flight Center Scientific Visualization Studio, d’après Gaia DR2 (ESA/Gaia/DPAC). Villes : GeoNames, CC BY 4.0. Planètes : éléments d’orbite du JPL. Lune : série de l’Astronomical Almanac. Les positions dans le ciel sont justes à un demi-degré près environ. La Lune et les planètes sont dessinées plus grandes qu’elles ne paraissent.' },
-  pl: { title: 'Niebo tamtej nocy', video: 'Zrób film', filming: 'Film: {p}%', videoShare: 'Udostępnij film', videoSave: 'Zapisz film', posterBtn: 'Pobierz plakat', copy: 'Kopiuj link', copied: 'Link skopiowany', second: 'Dodaj drugą noc', change: 'Zmień drugą noc', drop: 'Usuń drugą noc', pick: 'Wybierz drugą noc', showTwo: 'Pokaż obie noce', cancel: 'Anuluj', note: 'Plakat ma 50 × 70 cm. Każdy, kto otworzy link, zobaczy tę datę i miejsce.', yours: 'Zobacz swoją noc', between: 'Między tymi datami', lede: 'Wybierz datę, godzinę i miejsce. Zobacz niebo, które było wtedy nad głową.', date: 'Data', time: 'Godzina', place: 'Miejsce', type: 'Wpisz miasto',
-    hour: 'Jeśli nie znasz godziny, zostaw 21:00.', mine: 'Użyj mojej lokalizacji', own: 'Tytuł, jeśli chcesz', ownEg: 'Np. Nasza pierwsza randka', titleDay: 'Niebo w tamtej chwili', sinceDay: 'Od tamtego dnia', untilDay: 'Do tamtego dnia', show: 'Pokaż niebo', priv: 'To, co wpiszesz, zostaje na tym urządzeniu, dopóki tego nie udostępnisz.', bad: 'Wybierz miasto z listy.', noPlace: 'Nie udało się ustalić położenia. Wpisz miasto.',
-    hold: 'Wyobraź sobie, że leżysz na plecach i patrzysz w górę: środek jest dokładnie nad tobą, a brzeg to horyzont. Dlatego wschód jest po lewej.', clear: 'Wszystkie te gwiazdy tam są. Przy chmurach lub światłach miasta oko widzi ich mniej.', share: 'Udostępnij to niebo', look: 'Kolor obrazu', night_: 'Ciemny', paper: 'Jasny', saved: 'Obraz zapisany', making: 'Plakat powstaje…', shareText: 'Niebo tamtej nocy. Zobacz swoje:',
-    day: 'Wszystkie te gwiazdy tam są, ale w dzień zasłania je blask Słońca.', dusk: 'Wszystkie te gwiazdy tam są, ale nie jest jeszcze całkiem ciemno i oko widzi tylko jasne.', dayLine: 'Gwiazdy są tam także w dzień, zasłania je blask Słońca',
-    moon: 'Księżyc', lit: 'Oświetlony w {p}%.', down: 'Pod horyzontem, więc niewidoczny.', moonDown: 'Księżyc jest pod horyzontem', planets: 'Planety nad horyzontem', none: 'Żadna z pięciu jasnych planet', upNow: 'Na niebie',
+    ideas: { moon: 'Premier pas sur la Lune, 1969', wall: 'La chute du mur de Berlin, 1989' }, names_: ['Le jour de ma naissance', 'Notre rencontre', 'Notre mariage', 'La naissance de notre enfant'], tonight: 'Cette nuit',
+    source: 'L’est est à gauche parce qu’on regarde le ciel d’en bas. Étoiles et lignes des constellations : d3-celestial, Olaf Frohn. Voie lactée : NASA/Goddard Space Flight Center Scientific Visualization Studio, d’après Gaia DR2 (ESA/Gaia/DPAC). Villes : GeoNames, CC BY 4.0. Planètes : éléments d’orbite du JPL. Lune : série de l’Astronomical Almanac ; son image : NASA/Goddard Scientific Visualization Studio (LRO). Les positions dans le ciel sont justes à un demi-degré près environ. Carte pour choisir le lieu : OpenStreetMap, OpenFreeMap, OpenMapTiles; EOxCloudless (EOX, Copernicus Sentinel 2016, CC BY 4.0). La Lune et les planètes sont dessinées plus grandes qu’elles ne paraissent. Distances des étoiles : Hipparcos (van Leeuwen 2007) et SIMBAD.' },
+  pl: { title: 'Niebo tamtej nocy', video: 'Zrób film', filming: 'Film: {p}%', videoShare: 'Udostępnij film', videoSave: 'Zapisz film', posterBtn: 'Pobierz plakat', copy: 'Kopiuj link', copied: 'Link skopiowany', second: 'Dodaj drugą noc', edit: 'Zmień', change1: 'Zmień pierwszą noc', change: 'Zmień drugą noc', drop: 'Usuń drugą noc', pick: 'Wybierz drugą noc', showTwo: 'Pokaż obie noce', cancel: 'Anuluj', note: 'Każdy, kto otworzy link, zobaczy datę, miejsce i to, co wpisano.', yours: 'Wybierz swoją datę', again: 'Zmień datę i miejsce', play: 'Odtwórz', tap: 'Dotknij gwiazdy, aby zobaczyć jej nazwę.', aStar: 'Gwiazda', aPlanet: 'Planeta', inCon: 'Gwiazdozbiór: {c}', away: 'odległość: około {n} lat świetlnych', between: 'Między tymi datami', lede: 'Pokazuje niebo nad wybranym miejscem, w wybranym dniu i o wybranej godzinie.', date: 'Data', time: 'Godzina', place: 'Miejsce', type: 'Wpisz miasto',
+    hour: 'Jeśli nie znasz godziny, zostaw 21:00.', onMap: 'Wybierz na mapie', turn: 'Przesuwaj mapę, aż wybrane miejsce znajdzie się pod pinezką.', here: 'Wybierz to miejsce', near: 'W pobliżu: {p}', called: 'Nazwa miejsca', sees: 'Mapa pochodzi z OpenFreeMap i EOX. Widzą, na jaki obszar patrzysz, ale nie widzą daty ani tytułu.', noMap: 'Nie udało się otworzyć mapy. Wpisz miasto.', noteSpot: 'Dokładne miejsce jest na plakacie i w linku.', mine: 'Użyj mojej lokalizacji', own: 'Tytuł, jeśli chcesz', ownEg: 'Np. Nasza pierwsza randka', say: 'Dopisek, jeśli chcesz', sayEg: 'Np. Siedzieliśmy na balkonie, było zimno.', titleDay: 'Niebo w tamtej chwili', sinceDay: 'Od tamtego dnia', untilDay: 'Do tamtego dnia', show: 'Pokaż niebo', priv: 'To, co wpiszesz, zostaje na tym urządzeniu, dopóki tego nie udostępnisz.', bad: 'Wybierz miasto z listy.', noPlace: 'Nie udało się ustalić położenia. Wpisz miasto.',
+    hold: 'Środek mapy to punkt dokładnie nad głową, a brzeg to horyzont.', clear: 'Przy chmurach lub światłach miasta gołym okiem widać mniej gwiazd.', share: 'Udostępnij', savePic: 'Zapisz obraz', look: 'Kolor obrazu', night_: 'Ciemny', paper: 'Jasny', setts: 'Więcej opcji', oShape: 'Obraz i film', oPic: 'Plik obrazu', oVid: 'Jakość filmu', oSize: 'Rozmiar plakatu', oFile: 'Plik plakatu', story_: 'Relacja 9:16', post_: 'Post 4:5', square_: 'Kwadrat 1:1', wall_: 'Tapeta na telefon', oNames: 'Nazwy gwiazdozbiorów', inNames: ['Tylko na plakacie', 'Wszędzie', 'Nigdzie'], best: 'najlepsza jakość', small: 'mniejszy plik', print: 'do druku', longer: 'trwa dłużej', smooth: 'płynniej', saved: 'Obraz zapisany', making: 'Plakat powstaje…', shareText: 'Niebo tamtej nocy:',
+    day: 'W dzień gołym okiem tych gwiazd nie widać.', dusk: 'Nie jest jeszcze całkiem ciemno, więc gołym okiem widać tylko jasne gwiazdy.',
+    moon: 'Księżyc', lit: 'Oświetlony w {p}%.', down: 'Pod horyzontem, więc niewidoczny.', planets: 'Planety nad horyzontem', none: 'Żadna z pięciu jasnych planet',
    
-    since: 'Od tamtej nocy', days: 'Liczba dni: {d}', turns: 'Liczba okrążeń Ziemi wokół Słońca w tym czasie: {n}. Przebyta droga: około {k} mld kilometrów.', until: 'Do tamtej nocy', star: 'Gwiazda, której światło wyruszyło w tamtym roku', starSay: 'Światło tej gwiazdy, które dociera do nas dziś, wyruszyło w roku {y}.', starMore: 'Znajdź gwiazdę innego roku',
+    since: 'Od tamtej nocy', days: 'Liczba dni: {d}', until: 'Do tamtej nocy', star: 'Gwiazda, której światło wyruszyło w tamtym roku', starSay: 'Światło tej gwiazdy, które dociera do nas dziś, wyruszyło w roku {y}.', starMore: 'Znajdź gwiazdę innego roku',
     phases: ['Nów', 'Przybywający sierp', 'Pierwsza kwadra', 'Przybywający, przed pełnią', 'Pełnia', 'Ubywający, po pełni', 'Ostatnia kwadra', 'Ubywający sierp'],
     side: 'Na północy|Na północnym wschodzie|Na wschodzie|Na południowym wschodzie|Na południu|Na południowym zachodzie|Na zachodzie|Na północnym zachodzie', height: 'nisko|w połowie wysokości|wysoko', dirs: 'N,E,S,W', sun: 'Słońce', names: { mercury: 'Merkury', venus: 'Wenus', mars: 'Mars', jupiter: 'Jowisz', saturn: 'Saturn', moon: 'Księżyc' },
     loc: 'pl', home: ['Warszawa', 'PL', 52.23, 21.01, 'Europe/Warsaw'], tool: 'Otwórz ChronosphereX',
-    ideas: { moon: 'Pierwszy krok na Księżycu, 1969', wall: 'Upadek muru berlińskiego, 1989', y2k: 'Nowy Rok 2000' }, tonight: 'Dziś w nocy',
-    source: 'Gwiazdy i linie gwiazdozbiorów: d3-celestial, Olaf Frohn. Droga Mleczna: NASA/Goddard Space Flight Center Scientific Visualization Studio, z danych Gaia DR2 (ESA/Gaia/DPAC). Miasta: GeoNames, CC BY 4.0. Planety: elementy orbit JPL. Księżyc: szereg z Astronomical Almanac. Położenia na niebie są dokładne do około pół stopnia. Księżyc i planety są narysowane większe, niż je widać.' },
-  es: { title: 'El cielo de aquella noche', video: 'Hacer un vídeo', filming: 'Vídeo: {p} %', videoShare: 'Compartir el vídeo', videoSave: 'Guardar el vídeo', posterBtn: 'Descargar póster', copy: 'Copiar enlace', copied: 'Enlace copiado', second: 'Añadir una segunda noche', change: 'Cambiar la segunda noche', drop: 'Quitar la segunda noche', pick: 'Elige la segunda noche', showTwo: 'Mostrar las dos noches', cancel: 'Cancelar', note: 'El póster mide 50 × 70 cm. Quien abra el enlace verá esta fecha y este lugar.', yours: 'Mira tu propia noche', between: 'Entre las dos fechas', lede: 'Elige una fecha, una hora y un lugar. Mira el cielo que había encima en ese momento.', date: 'Fecha', time: 'Hora', place: 'Lugar', type: 'Escribe una ciudad',
-    hour: 'Si no sabes la hora, deja las 21:00.', mine: 'Usar mi ubicación', own: 'Título, si quieres', ownEg: 'Ej.: Nuestra primera cita', titleDay: 'El cielo en ese momento', sinceDay: 'Desde aquel día', untilDay: 'Para ese día faltan', show: 'Mostrar el cielo', priv: 'Lo que escribes se queda en este dispositivo, salvo que lo compartas.', bad: 'Elige una ciudad de la lista.', noPlace: 'No se encontró tu ubicación. Escribe una ciudad.',
-    hold: 'Imagina que miras hacia arriba acostado de espaldas: el centro está justo encima de ti y el borde es el horizonte. Por eso el este queda a la izquierda.', clear: 'Todas estas estrellas están ahí. Con nubes o luces de ciudad, el ojo ve menos.', share: 'Compartir este cielo', look: 'Color de la imagen', night_: 'Oscuro', paper: 'Claro', saved: 'Imagen guardada', making: 'Preparando el póster…', shareText: 'El cielo de aquella noche. Mira el tuyo:',
-    day: 'Todas estas estrellas están ahí, pero de día la luz del Sol las oculta.', dusk: 'Todas estas estrellas están ahí, pero aún no está del todo oscuro y el ojo solo ve las brillantes.', dayLine: 'Las estrellas también están de día, ocultas por la luz del Sol',
-    moon: 'La Luna', lit: 'Iluminada al {p} %.', down: 'Bajo el horizonte, así que no se ve.', moonDown: 'La Luna está bajo el horizonte', planets: 'Planetas sobre el horizonte', none: 'Ninguno de los cinco planetas brillantes', upNow: 'En el cielo',
+    ideas: { moon: 'Pierwszy krok na Księżycu, 1969', wall: 'Upadek muru berlińskiego, 1989' }, names_: ['Dzień moich narodzin', 'Nasze pierwsze spotkanie', 'Nasz ślub', 'Narodziny naszego dziecka'], tonight: 'Dziś w nocy',
+    source: 'Wschód jest po lewej, bo na niebo patrzy się z dołu. Gwiazdy i linie gwiazdozbiorów: d3-celestial, Olaf Frohn. Droga Mleczna: NASA/Goddard Space Flight Center Scientific Visualization Studio, z danych Gaia DR2 (ESA/Gaia/DPAC). Miasta: GeoNames, CC BY 4.0. Planety: elementy orbit JPL. Księżyc: szereg z Astronomical Almanac; jego obraz: NASA/Goddard Scientific Visualization Studio (LRO). Położenia na niebie są dokładne do około pół stopnia. Mapa do wyboru miejsca: OpenStreetMap, OpenFreeMap, OpenMapTiles; EOxCloudless (EOX, Copernicus Sentinel 2016, CC BY 4.0). Księżyc i planety są narysowane większe, niż je widać. Odległości gwiazd: Hipparcos (van Leeuwen 2007) i SIMBAD.' },
+  es: { title: 'El cielo de aquella noche', video: 'Hacer un vídeo', filming: 'Vídeo: {p} %', videoShare: 'Compartir el vídeo', videoSave: 'Guardar el vídeo', posterBtn: 'Descargar póster', copy: 'Copiar enlace', copied: 'Enlace copiado', second: 'Añadir una segunda noche', edit: 'Cambiar', change1: 'Cambiar la primera noche', change: 'Cambiar la segunda noche', drop: 'Quitar la segunda noche', pick: 'Elige la segunda noche', showTwo: 'Mostrar las dos noches', cancel: 'Cancelar', note: 'Quien abra el enlace verá la fecha, el lugar y lo que has escrito.', yours: 'Elige tu fecha', again: 'Cambiar fecha y lugar', play: 'Reproducir', tap: 'Toca una estrella para ver su nombre.', aStar: 'Una estrella', aPlanet: 'Planeta', inCon: 'Constelación: {c}', away: 'a unos {n} años luz', between: 'Entre las dos fechas', lede: 'Muestra el cielo del lugar, la fecha y la hora que elijas.', date: 'Fecha', time: 'Hora', place: 'Lugar', type: 'Escribe una ciudad',
+    hour: 'Si no sabes la hora, deja las 21:00.', onMap: 'Elegir en el mapa', turn: 'Mueve el mapa hasta que el lugar que quieres quede bajo la aguja.', here: 'Elegir este lugar', near: 'Cerca de {p}', called: 'Nombre del lugar', sees: 'El mapa viene de OpenFreeMap y EOX. Ven qué zona miras, no tu fecha ni tu título.', noMap: 'No se pudo abrir el mapa. Escribe una ciudad.', noteSpot: 'El lugar exacto sale en el póster y en el enlace.', mine: 'Usar mi ubicación', own: 'Título, si quieres', ownEg: 'Ej.: Nuestra primera cita', say: 'Una nota, si quieres', sayEg: 'Ej.: Estábamos en el balcón y hacía frío.', titleDay: 'El cielo en ese momento', sinceDay: 'Desde aquel día', untilDay: 'Para ese día faltan', show: 'Mostrar el cielo', priv: 'Lo que escribes se queda en este dispositivo, salvo que lo compartas.', bad: 'Elige una ciudad de la lista.', noPlace: 'No se encontró tu ubicación. Escribe una ciudad.',
+    hold: 'El centro del mapa está justo encima de ti y el borde es el horizonte.', clear: 'Con nubes o luces de ciudad se ven menos estrellas a simple vista.', share: 'Compartir', savePic: 'Guardar imagen', look: 'Color de la imagen', night_: 'Oscuro', paper: 'Claro', setts: 'Más opciones', oShape: 'Imagen y vídeo', oPic: 'Archivo de imagen', oVid: 'Calidad del vídeo', oSize: 'Tamaño del póster', oFile: 'Archivo del póster', story_: 'Historia 9:16', post_: 'Publicación 4:5', square_: 'Cuadrado 1:1', wall_: 'Fondo de pantalla', oNames: 'Nombres de las constelaciones', inNames: ['Solo en el póster', 'En todo', 'En nada'], best: 'mejor calidad', small: 'archivo más pequeño', print: 'para imprimir', longer: 'tarda más', smooth: 'más fluido', saved: 'Imagen guardada', making: 'Preparando el póster…', shareText: 'El cielo de aquella noche:',
+    day: 'De día estas estrellas no se ven a simple vista.', dusk: 'Aún no está del todo oscuro, así que a simple vista solo se ven las estrellas brillantes.',
+    moon: 'La Luna', lit: 'Iluminada al {p} %.', down: 'Bajo el horizonte, así que no se ve.', planets: 'Planetas sobre el horizonte', none: 'Ninguno de los cinco planetas brillantes',
    
-    since: 'Desde aquella noche', days: '{d} días', turns: 'En ese tiempo la Tierra ha dado {n} vueltas al Sol y ha recorrido unos {k} mil millones de kilómetros.', until: 'Para esa noche faltan', star: 'Una estrella cuya luz salió aquel año', starSay: 'La luz de esta estrella que nos llega hoy salió en {y}.', starMore: 'Buscar la estrella de otro año',
+    since: 'Desde aquella noche', days: '{d} días', until: 'Para esa noche faltan', star: 'Una estrella cuya luz salió aquel año', starSay: 'La luz de esta estrella que nos llega hoy salió en {y}.', starMore: 'Buscar la estrella de otro año',
     phases: ['Luna nueva', 'Luna creciente', 'Cuarto creciente', 'Gibosa creciente', 'Luna llena', 'Gibosa menguante', 'Cuarto menguante', 'Luna menguante'],
     side: 'Al norte|Al noreste|Al este|Al sureste|Al sur|Al suroeste|Al oeste|Al noroeste', height: 'cerca del horizonte|a media altura|muy arriba', dirs: 'N,E,S,O', sun: 'Sol', names: { mercury: 'Mercurio', venus: 'Venus', mars: 'Marte', jupiter: 'Júpiter', saturn: 'Saturno', moon: 'Luna' },
     loc: 'es', home: ['Madrid', 'ES', 40.42, -3.70, 'Europe/Madrid'], tool: 'Abrir ChronosphereX',
-    ideas: { moon: 'Primer paso en la Luna, 1969', wall: 'Cae el Muro de Berlín, 1989', y2k: 'Año Nuevo 2000' }, tonight: 'Esta noche',
-    source: 'Estrellas y líneas de las constelaciones: d3-celestial, Olaf Frohn. Vía Láctea: NASA/Goddard Space Flight Center Scientific Visualization Studio, a partir de Gaia DR2 (ESA/Gaia/DPAC). Ciudades: GeoNames, CC BY 4.0. Planetas: elementos orbitales del JPL. Luna: serie del Astronomical Almanac. Las posiciones en el cielo tienen una precisión de medio grado, más o menos. La Luna y los planetas se dibujan más grandes de lo que se ven.' },
+    ideas: { moon: 'Primer paso en la Luna, 1969', wall: 'Cae el Muro de Berlín, 1989' }, names_: ['El día en que nací', 'El día que nos conocimos', 'Nuestra boda', 'El nacimiento de nuestro bebé'], tonight: 'Esta noche',
+    source: 'El este queda a la izquierda porque el cielo se mira desde abajo. Estrellas y líneas de las constelaciones: d3-celestial, Olaf Frohn. Vía Láctea: NASA/Goddard Space Flight Center Scientific Visualization Studio, a partir de Gaia DR2 (ESA/Gaia/DPAC). Ciudades: GeoNames, CC BY 4.0. Planetas: elementos orbitales del JPL. Luna: serie del Astronomical Almanac; su imagen: NASA/Goddard Scientific Visualization Studio (LRO). Las posiciones en el cielo tienen una precisión de medio grado, más o menos. Mapa para elegir el lugar: OpenStreetMap, OpenFreeMap, OpenMapTiles; EOxCloudless (EOX, Copernicus Sentinel 2016, CC BY 4.0). La Luna y los planetas se dibujan más grandes de lo que se ven. Distancias de las estrellas: Hipparcos (van Leeuwen 2007) y SIMBAD.' },
 };
 // The constellations named on the map, the Latin name first; Turkish has its own table in js/names.js, English keeps the Latin.
 const CON = {
@@ -241,7 +295,6 @@ const IDEAS = {
   rep: [1923, 10, 29, '20:30', ['Ankara', 'TR', 39.92, 32.85, 'Europe/Istanbul']],          // the Republic of Turkey proclaimed in the evening of 29 October 1923
   moon: [1969, 7, 20, '21:56', ['Houston', 'US', 29.76, -95.37, 'America/Chicago']],          // Armstrong's step: 02:56 UT on the 21st
   wall: [1989, 11, 9, '23:30', ['Berlin', 'DE', 52.52, 13.41, 'Europe/Berlin']],          // the gate at Bornholmer Straße opened at about half past eleven
-  y2k: [2000, 1, 1, '00:00', null],
 };
 const PLANETS = [['venus', 'rgb(255,243,214)', 3.6], ['jupiter', 'rgb(255,226,184)', 3.3], ['mars', 'rgb(255,154,107)', 2.7], ['saturn', 'rgb(245,220,154)', 2.6], ['mercury', 'rgb(230,220,203)', 2.2]];
 const FIRST = 1900, LAST = 2050;
@@ -255,18 +308,20 @@ const T = STR[lang], fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 document.documentElement.lang = lang; document.title = `${T.title} · ChronosphereX`;
 $('lang').value = lang; $('lang').onchange = e => { location.search = `?lang=${e.target.value}`; };
-for (const [id, k] of [['title', 'title'], ['lede', 'lede'], ['ldate', 'date'], ['ltime', 'time'], ['lplace', 'place'], ['hour', 'hour'], ['mine', 'mine'], ['lown', 'own'], ['show', 'show'], ['private', 'priv'], ['hold', 'hold'], ['share', 'share'], ['poster', 'posterBtn'], ['video', 'video'], ['copy', 'copy'], ['second', 'second'], ['drop', 'drop'], ['cancel', 'cancel'], ['pickwords', 'pick'], ['note', 'note'], ['yours', 'yours'], ['source', 'source'], ['tool', 'tool']]) $(id).textContent = T[k];
-$('place').placeholder = T.type; $('own').placeholder = T.ownEg;
+for (const [id, k] of [['title', 'title'], ['lede', 'lede'], ['ldate', 'date'], ['ltime', 'time'], ['lplace', 'place'], ['hour', 'hour'], ['mine1', 'mine'], ['globe1', 'onMap'], ['turn', 'turn'], ['here', 'here'], ['called', 'called'], ['leave', 'cancel'], ['sees', 'sees'], ['lown', 'own'], ['show', 'show'], ['private', 'priv'], ['poster', 'posterBtn'], ['video', 'video'], ['copy', 'copy'], ['second', 'second'], ['drop', 'drop'], ['cancel', 'cancel'], ['pickwords', 'pick'], ['note', 'note'], ['source', 'source'], ['tool', 'tool']]) $(id).textContent = T[k];
+$('place').placeholder = T.type; $('own').placeholder = T.ownEg; $('lsay').textContent = T.say; $('note1').placeholder = T.sayEg;
 $('tool').href = `./?lang=${lang}`; document.querySelector('.logo').href = `./?lang=${lang}`;
 if (window.ChronoApp) $('poster').hidden = true;          // the app's window keeps no files
 
 const RAD = Math.PI / 180, DAY = 86400000;
-const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const styles = {}, css = v => (styles[v] ||= getComputedStyle(document.documentElement).getPropertyValue(v).trim());
 const num = (n, d = 0) => new Intl.NumberFormat(T.loc, { maximumFractionDigits: d }).format(n);
 
 // ---- the moment: a clock time at a place, in the time zone kept there that year (the browser's own table of zones)
+const clocks = {};
 function offset(ms, zone) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(new Date(ms)).map(x => [x.type, +x.value]));
+  clocks[zone] ||= new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' });
+  const p = Object.fromEntries(clocks[zone].formatToParts(new Date(ms)).map(x => [x.type, +x.value]));
   return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1000) * 1000;
 }
 function moment(y, m, d, time, zone) {
@@ -276,7 +331,7 @@ function moment(y, m, d, time, zone) {
 
 // ---- the sky's own things, as directions in the frame of 2000
 const vec = (ra, dec) => { const a = ra * RAD, d = dec * RAD, c = Math.cos(d); return [c * Math.cos(a), c * Math.sin(a), Math.sin(d)]; };
-let stars = null, bright = [], figures = [], labels = [], way = null, birth = null, cities = null;
+let stars = null, bright = [], figures = [], labels = [], way = null, luna = null, birth = null, cities = null;
 /** The nine numbers that turn a direction of the frame of 2000 into (east, north, up) at a place and a moment; `spin` turns the sky on by so many degrees. */
 function frame(ms, lat, lon, spin = 0) {
   const P = precession(ms), th = (gmst(ms) + lon + spin) * RAD, f = lat * RAD, st = Math.sin(th), ct = Math.cos(th), sf = Math.sin(f), cf = Math.cos(f);
@@ -319,9 +374,9 @@ function wayDisc(M, N) {
 /** A soft light round a bright thing. */
 function halo(x, [a, b], r, colour, strength) { const g = x.createRadialGradient(a, b, 0, a, b, r), was = x.globalAlpha; g.addColorStop(0, colour); g.addColorStop(0.35, colour.replace('rgb(', 'rgba(').replace(')', ',.35)')); g.addColorStop(1, colour.replace('rgb(', 'rgba(').replace(')', ',0)')); x.globalAlpha = was * strength; x.fillStyle = g; x.beginPath(); x.arc(a, b, r, 0, 2 * Math.PI); x.fill(); x.globalAlpha = was; }
 /** Draw the sky on `x` around (cx, cy) with radius R. `k`: how large the words are. `words`: 0 to 1, how far the names have come up. `spin`: degrees the sky is still turned by. `dark`: without the light of day.
- *  `art`: for a picture to keep, its colours (see LOOKS): a ring of degrees round the sky, and only the names of the Moon, the planets and a few stars. */
-function draw(x, cx, cy, R, k, s, { words = 1, spin = 0, fine = 1100, dark = false, art = null } = {}) {
-  const M = spin ? frame(s.ms, s.lat, s.lon, spin) : s.M, K = R / 170;
+ *  `art`: for a picture to keep, its colours (see LOOKS): a ring of degrees round the sky, and only the names of the Moon, the planets and a few stars. `bare`: without any words. `trail`: the stars drawn as the arcs they went through in the last so many degrees, as on a long exposure. `thick`: how large the stars are, where not as the sky. `all`: the constellations' names too. `mark`: a direction with a ring round it. `quick`: for a sky that moves: no stars below the fifth magnitude, plainer words. */
+function draw(x, cx, cy, R, k, s, { words = 1, spin = 0, fine = 1100, dark = false, art = null, bare = false, trail = 0, thick = 0, all = false, mark = null, quick = false } = {}) {
+  const M = spin ? frame(s.ms, s.lat, s.lon, spin) : s.M, K = thick || R / 170, scale = x.getTransform().a || 1;
   const put = ([e, n, u]) => { const z = Math.acos(u > 1 ? 1 : u < -1 ? -1 : u), h = Math.hypot(e, n) || 1e-9, r = z / (Math.PI / 2) * R; return [cx - e / h * r, cy - n / h * r]; };
   const disc = new Path2D(); disc.arc(cx, cy, R, 0, 2 * Math.PI);
   // the colour of the air at this hour: near black in the dark, deep blue in the twilight, blue by day
@@ -337,81 +392,107 @@ function draw(x, cx, cy, R, k, s, { words = 1, spin = 0, fine = 1100, dark = fal
     x.fillStyle = l; x.fillRect(cx - R, cy - R, 2 * R, 2 * R);
   }
   // the constellations' figures
-  x.strokeStyle = art ? 'rgba(170,196,240,.30)' : 'rgba(150,184,240,.34)'; x.lineWidth = Math.max(0.7, (art ? 0.55 : 0.75) * K); x.lineJoin = 'round'; x.beginPath();
+  x.globalAlpha = Math.max(0, 1 - Math.abs(trail) / 14); x.strokeStyle = art ? 'rgba(170,196,240,.30)' : 'rgba(150,184,240,.34)'; x.lineWidth = Math.max(0.7, (art ? 0.55 : 0.75) * K); x.lineJoin = 'round'; x.beginPath();
   for (const l of figures) { let was = null; for (const v of l) { const p = turn(M, v); if (p[2] > -0.35) { const at = put(p); if (was) { x.moveTo(...was); x.lineTo(...at); } was = at; } else was = null; } }
-  x.stroke();
+  x.stroke(); x.globalAlpha = 1;
+  // the sky in motion: each brighter star as a thin arc, fading behind it
+  const moving = Math.abs(trail) > 0.8;
+  if (moving) {
+    const n = 3 * Math.min(14, 2 + Math.ceil(Math.abs(trail) / 3)), path = Array.from({ length: n + 1 }, (_, j) => frame(s.ms, s.lat, s.lon, spin + trail * j / n));
+    for (let i = Math.min(stars?.length || 0, 620) - 1; i >= 0; i--) {
+      const o = stars[i], at = []; for (let j = 0; j <= n; j += o.m < 2 ? 1 : 3) { const p = turn(path[j], o.v); if (p[2] < -0.02) break; at.push(put(p)); }
+      if (at.length < 2) continue; const g = x.createLinearGradient(...at[0], ...at.at(-1)), a = o.m > 3 ? 0.5 : 0.85; for (const [t, f] of [[0, 1], [0.3, 0.62], [0.65, 0.22], [1, 0]]) g.addColorStop(t, o.c.replace('rgb(', 'rgba(').replace(')', `,${a * f})`));
+      x.strokeStyle = g; x.lineWidth = Math.max(0.5, 3 * 10 ** (-0.13 * o.m)) * K; x.beginPath(); at.forEach((q_, j) => (j ? x.lineTo(...q_) : x.moveTo(...q_))); x.stroke();
+    }
+    x.globalAlpha = 1;
+  }
   // the stars, the faint ones first
   for (let i = (stars?.length || 0) - 1; i >= 0; i--) {
-    const o = stars[i], p = turn(M, o.v); if (p[2] < -0.005) continue;
+    const o = stars[i]; if (quick && o.m > 5) continue; const p = turn(M, o.v); if (p[2] < -0.005) continue;
     const [a, b] = put(p), r = Math.max(0.3, 2.35 * 10 ** (-0.155 * o.m)) * K;
     x.fillStyle = o.c;
-    if (o.m < 1.8 && !spin) { x.globalAlpha = 1; halo(x, [a, b], r * 4, o.c, 0.5); x.fillStyle = o.c; }
+    if (o.m < 1.8 && !moving) { x.globalAlpha = 1; halo(x, [a, b], r * 4, o.c, 0.5); x.fillStyle = o.c; }
     x.globalAlpha = o.m > 5 ? 0.55 : o.m > 4 ? 0.8 : 1;
     if (r * (x.getTransform().a || 1) < 0.9) x.fillRect(a - r, b - r, 2 * r, 2 * r); else { x.beginPath(); x.arc(a, b, r, 0, 2 * Math.PI); x.fill(); }
   }
   x.globalAlpha = 1;
   const marks = [];          // what has a name: { at, r, name, rank }
+  x.restore(); x.save();          // the Moon, the Sun and the planets stand whole, also on the horizon
   if (words > 0) {
     x.globalAlpha = words;
     if (s.sun.alt > -0.8) { const at = put(turn(M, vec(s.sun.ra, s.sun.dec))), r = 8 * K; x.fillStyle = 'rgba(255,214,130,.35)'; x.beginPath(); x.arc(...at, r * 1.9, 0, 2 * Math.PI); x.fill(); x.fillStyle = '#ffe9b8'; x.beginPath(); x.arc(...at, r, 0, 2 * Math.PI); x.fill(); marks.push({ at, r: r * 1.5, name: T.sun, colour: '#ffe9b8' }); }
     if (s.moon.alt > 0) {
       const v = vec(s.moon.ra, s.moon.dec), at = put(turn(M, v));
-      const r = Math.max(2.4 * K, Math.min(6.2 * K, ...s.planets.filter(p => p.alt > 0).map(p => { const [a, b] = put(turn(M, vec(p.ra, p.dec))); return Math.hypot(a - at[0], b - at[1]) - (p.size + 1.6) * K; })));          // drawn larger than it looks, but never over a planet
+      const r = Math.max(2.8 * K, Math.min(9 * K, ...s.planets.filter(p => p.alt > 0).map(p => { const [a, b] = put(turn(M, vec(p.ra, p.dec))); return Math.hypot(a - at[0], b - at[1]) - (p.size + 1.6) * K; })));          // drawn larger than it looks, but never over a planet
       // its lit side looks along the sky towards the Sun: a step that way, and how the step lies on the map
       const w = vec(s.sun.ra, s.sun.dec), step = v.map((c, i) => c + 0.03 * w[i]), l = Math.hypot(...step), to = put(turn(M, step.map(c => c / l))), way_ = Math.atan2(to[1] - at[1], to[0] - at[0]);
       x.save(); x.translate(...at); x.rotate(way_);
       const glow = x.createRadialGradient(0, 0, r * 0.8, 0, 0, r * 2.6); glow.addColorStop(0, `rgba(240,232,212,${0.32 * s.moon.lit})`); glow.addColorStop(1, 'rgba(240,232,212,0)'); x.fillStyle = glow; x.beginPath(); x.arc(0, 0, r * 2.6, 0, 2 * Math.PI); x.fill();
-      x.fillStyle = '#39415a'; x.beginPath(); x.arc(0, 0, r, 0, 2 * Math.PI); x.fill();
-      const c = 1 - 2 * s.moon.lit; x.fillStyle = '#f4ead4'; x.beginPath(); x.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); x.ellipse(0, 0, Math.abs(c) * r, r, 0, Math.PI / 2, -Math.PI / 2, c > 0); x.fill();
-      x.strokeStyle = 'rgba(244,234,212,.3)'; x.lineWidth = 0.5 * K; x.beginPath(); x.arc(0, 0, r, 0, 2 * Math.PI); x.stroke();
-      if (s.moon.lit > 0.01) { x.strokeStyle = '#f4ead4'; x.lineWidth = 0.7 * K; x.beginPath(); x.arc(0, 0, r, -1.2, 1.2); x.stroke(); }          // a thin crescent still shows which side is lit
+      const c = 1 - 2 * s.moon.lit, d = Math.min(1, day * 1.4);
+      if (luna) {
+        // NASA's picture of the near side, its north towards the pole of the Earth's orbit (the Moon's own axis keeps within 1.5 degrees of it), and the night on it: dark, by day the blue of the air
+        const e = vec(270, 66.56), n_ = v.map((a, i) => a + 0.03 * e[i]), m = Math.hypot(...n_), top = put(turn(M, n_.map(a => a / m)));
+        x.save(); x.beginPath(); x.arc(0, 0, r, 0, 2 * Math.PI); x.clip(); x.rotate(Math.atan2(top[1] - at[1], top[0] - at[0]) + Math.PI / 2 - way_); x.imageSmoothingQuality = 'high'; x.drawImage(luna, -r, -r, 2 * r, 2 * r); x.restore();
+        x.save(); x.beginPath(); x.arc(0, 0, r * 1.01, 0, 2 * Math.PI); x.clip(); x.fillStyle = d > 0.6 ? 'rgba(62,112,172,.9)' : 'rgba(12,17,34,.9)';
+        for (const o of [0.05, 0, -0.05]) { x.globalAlpha = words * (o ? 0.5 : 0.75); const q_ = Math.max(-1, Math.min(1, c + o * 2 * Math.min(1, 4 * s.moon.lit * (1 - s.moon.lit)))); x.beginPath(); x.arc(0, 0, r * 1.02, Math.PI / 2, -Math.PI / 2); x.ellipse(0, 0, Math.abs(q_) * r * 1.02, r * 1.02, 0, -Math.PI / 2, Math.PI / 2, q_ < 0); x.fill(); }
+        x.restore(); x.globalAlpha = words;
+      } else {
+        x.fillStyle = '#39415a'; x.beginPath(); x.arc(0, 0, r, 0, 2 * Math.PI); x.fill();
+        x.fillStyle = '#f4ead4'; x.beginPath(); x.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); x.ellipse(0, 0, Math.abs(c) * r, r, 0, Math.PI / 2, -Math.PI / 2, c > 0); x.fill();
+      }
+      x.strokeStyle = 'rgba(244,234,212,.22)'; x.lineWidth = 0.35 * K; x.beginPath(); x.arc(0, 0, r, 0, 2 * Math.PI); x.stroke();
+      if (s.moon.lit > 0.005 && s.moon.lit < 0.12) { x.strokeStyle = '#f4ead4'; x.lineWidth = 0.6 * K; x.beginPath(); x.arc(0, 0, r, -1.2, 1.2); x.stroke(); }          // a thin crescent still shows which side is lit
       x.restore(); marks.unshift({ at, r: r * 1.15, name: T.names.moon, colour: '#f4ead4' });
     }
     for (const p of s.planets) if (p.alt > 0) { const at = put(turn(M, vec(p.ra, p.dec))), r = p.size * K; halo(x, at, r * 4, p.colour, 0.6); x.fillStyle = p.colour; x.beginPath(); x.arc(...at, r, 0, 2 * Math.PI); x.fill(); marks.push({ at, r: r * 1.5, name: T.names[p.id], colour: '#f2c14e' }); }
   }
+  if (mark) { const p = turn(M, mark); if (p[2] > 0) { x.strokeStyle = '#ff7b39'; x.lineWidth = 2 * k; x.beginPath(); x.arc(...put(p), 12 * k, 0, 2 * Math.PI); x.stroke(); } }
   x.restore();
-  x.strokeStyle = art ? art.ring : 'rgba(160,186,232,.75)'; x.lineWidth = (art ? 0.7 : 1.1) * K; x.stroke(disc);
+  x.strokeStyle = art ? art.ring : 'rgba(160,186,232,.75)'; x.lineWidth = (art ? 0.7 : 1.1) * K; x.stroke(disc); if (bare) return;
   const d = T.dirs.split(','); x.textAlign = 'center'; x.textBaseline = 'middle';
-  if (art) {          // a ring of degrees, as on a compass, open where the four directions stand
-    x.strokeStyle = art.ring; x.lineWidth = 0.45 * K; x.beginPath();
-    for (let a = 0; a < 360; a += 5) { if (a % 90 === 0) continue; const u = Math.sin(a * RAD), v = -Math.cos(a * RAD), r0 = R + 4 * K, r1 = r0 + (a % 30 ? 2.4 : 5) * K; x.moveTo(cx + u * r0, cy + v * r0); x.lineTo(cx + u * r1, cy + v * r1); }
-    x.stroke();
+  if (art) {          // a ring of degrees, as on an old instrument, open where the four directions stand
+    x.strokeStyle = art.ring; for (const [each, len, wide] of [[2, 3.2, 0.3], [10, 6, 0.45]]) { x.lineWidth = wide * K; x.beginPath(); for (let a = 0; a < 360; a += each) { if (Math.min(a % 90, 90 - a % 90) < 5) continue; const u = Math.sin(a * RAD), v = -Math.cos(a * RAD), r0 = R + 3.5 * K, r1 = r0 + len * K; x.moveTo(cx + u * r0, cy + v * r0); x.lineTo(cx + u * r1, cy + v * r1); } x.stroke(); }
+    x.fillStyle = art.ink; x.font = `400 ${11 * K}px ${css('--serif')}`; for (const [i, dx, dy] of [[0, 0, -1], [1, -1, 0], [2, 0, 1], [3, 1, 0]]) x.fillText(d[i], cx + dx * (R + 7.5 * K), cy + dy * (R + 7.5 * K));
+  } else {
+    x.fillStyle = '#a8b3c3'; x.font = `500 ${13 * k}px ${css('--mono')}`;
+    for (const [i, dx, dy] of [[0, 0, -1], [1, -1, 0], [2, 0, 1], [3, 1, 0]]) x.fillText(d[i], cx + dx * (R + 12 * k), cy + dy * (R + 12 * k));
   }
-  x.fillStyle = art ? art.soft : '#a8b3c3'; x.font = `500 ${13 * k}px ${css(art ? '--sans' : '--mono')}`;
-  for (const [i, dx, dy] of [[0, 0, -1], [1, -1, 0], [2, 0, 1], [3, 1, 0]]) x.fillText(d[i], cx + dx * (R + 12 * k), cy + dy * (R + 12 * k));
   if (words <= 0) return;
   // ---- the names. Moon, Sun and planets first, then the brightest stars, then the constellations where there is room.
   x.save(); x.globalAlpha = words;
   const taken = marks.map(m => [m.at[0] - m.r, m.at[1] - m.r, m.at[0] + m.r, m.at[1] + m.r]);
   const free = b => taken.every(t => b[0] > t[2] || b[2] < t[0] || b[1] > t[3] || b[3] < t[1]) && [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].every(([u, v]) => Math.hypot(u - cx, v - cy) < R - 1.5 * k);
-  const word = (name, a, b, colour, dark = 0.85) => { x.textAlign = 'left'; x.lineJoin = 'round'; x.strokeStyle = `rgba(6,9,20,${dark})`; x.lineWidth = 3 * k; x.strokeText(name, a, b); x.fillStyle = colour; x.fillText(name, a, b); };
+  const word = (name, a, b, colour, dark = 0.9) => { x.textAlign = 'left'; if (quick) { x.strokeStyle = 'rgba(4,7,18,.6)'; x.lineWidth = 2.5 * k; x.lineJoin = 'round'; x.strokeText(name, a, b); x.fillStyle = colour; x.fillText(name, a, b); return; } x.fillStyle = colour; x.shadowColor = `rgba(4,7,18,${dark})`; x.shadowBlur = 5 * k * scale; for (let i = 0; i < 3; i++) x.fillText(name, a, b); x.shadowBlur = 0; x.shadowColor = 'transparent'; };          // a soft dark behind the letters, no hard edge
   const beside = (m, H, sure) => {
     const w = x.measureText(m.name).width, g_ = m.r + 4 * k, [a, b] = m.at;
-    for (const [l, t] of [[a + g_, b - H / 2], [a - g_ - w, b - H / 2], [a - w / 2, b - g_ - H], [a - w / 2, b + g_], [a + g_ * .7, b - g_ * .7 - H], [a + g_ * .7, b + g_ * .7], [a - g_ * .7 - w, b - g_ * .7 - H], [a - g_ * .7 - w, b + g_ * .7]]) { const box = [l - k, t, l + w + k, t + H]; if (free(box)) { taken.push(box); word(m.name, l, t + H / 2, m.colour); return; } }
+    for (const [l, t] of [[a + g_, b - H / 2], [a - g_ - w, b - H / 2], [a - w / 2, b - g_ - H], [a - w / 2, b + g_], [a + g_ * .7, b - g_ * .7 - H], [a + g_ * .7, b + g_ * .7], [a - g_ * .7 - w, b - g_ * .7 - H], [a - g_ * .7 - w, b + g_ * .7]]) { const box = [l - k, t, l + w + k, t + H]; if (free(box)) { taken.push(box); word(m.name, l, t + H / 2, m.colour); return true; } }
     // no room beside it (planets close to the Sun): a line or more higher or lower, joined to its mark by a thin line
     if (sure) for (const strict of [true, false]) for (const n of [0, 1.4, 2.5, 3.6, 4.7]) for (const up of n ? [-1, 1] : [1]) for (const l of n ? [a + g_, a - g_ - w, a - w / 2, a + g_ + 22 * k, a - g_ - w - 22 * k] : [a + g_ + 22 * k, a - g_ - w - 22 * k, a - g_ - w - 48 * k]) {
       const t = b + up * n * H - H / 2, box = [l - k, t, l + w + k, t + H]; if (!free(box)) continue;
       // the thin line runs to the nearest point of the word, and at first only where it crosses nothing that has a name
       const X = Math.max(l, Math.min(l + w, a)), Y = n ? (up > 0 ? t : t + H) : b, far = Math.hypot(X - a, Y - b), c = (X - a) / far, d_ = (Y - b) / far;
       if (strict && marks.some(o => { if (o === m) return false; const u = Math.max(0, Math.min(far, (o.at[0] - a) * c + (o.at[1] - b) * d_)); return Math.hypot(a + u * c - o.at[0], b + u * d_ - o.at[1]) < o.r; })) continue;
-      taken.push(box, [Math.min(a, X) - k, Math.min(b, Y) - 2 * k, Math.max(a, X) + k, Math.max(b, Y) + 2 * k]); x.strokeStyle = m.colour; x.lineWidth = 0.8 * k; x.beginPath(); x.moveTo(a + c * m.r, b + d_ * m.r); x.lineTo(X - c * 2 * k, Y - d_ * 2 * k); x.stroke(); word(m.name, l, t + H / 2, m.colour); return;
+      taken.push(box, [Math.min(a, X) - k, Math.min(b, Y) - 2 * k, Math.max(a, X) + k, Math.max(b, Y) + 2 * k]); x.strokeStyle = m.colour; x.lineWidth = 0.8 * k; x.beginPath(); x.moveTo(a + c * m.r, b + d_ * m.r); x.lineTo(X - c * 2 * k, Y - d_ * 2 * k); x.stroke(); word(m.name, l, t + H / 2, m.colour); return true;
     }
+    return false;
   };
-  x.font = `600 ${13 * k}px ${css('--sans')}`; for (const m of marks) beside(m, 15 * k, true);
-  x.font = `500 ${11.5 * k}px ${css('--sans')}`; let left = art ? 4 : 7;
-  for (const o of bright) { if (!left) break; const p = turn(M, o.v); if (p[2] < 0.12) continue; left--; beside({ at: put(p), r: 3.2 * K, name: o.name, colour: '#dfe8fa' }, 13 * k, false); }
-  x.font = `400 ${10.5 * k}px ${css('--sans')}`;
-  if (!art) for (const o of labels) { const p = turn(M, o.v); if (p[2] < 0.2) continue; const [a, b] = put(p), w = x.measureText(o.name).width, box = [a - w / 2 - 3 * k, b - 7 * k, a + w / 2 + 3 * k, b + 7 * k]; if (free(box)) { taken.push(box); word(o.name, a - w / 2, b, 'rgba(150,180,232,.88)', 0.5); } }
+  const face = (size, weight) => (art ? `italic 400 ${size * 1.28 * k}px ${css('--serif')}` : `${weight} ${size * k}px ${css('--sans')}`);
+  x.font = face(13, 600); for (const m of marks) beside(m, 15 * k, true);
+  x.font = face(11.5, 500); let left = art ? (all ? 9 : 5) : 9;
+  for (const o of bright) { if (!left) break; const p = turn(M, o.v); if (p[2] < 0.06) continue; if (beside({ at: put(p), r: 3.2 * K, name: o.name, colour: '#dfe8fa' }, 13 * k, false)) left--; }
+  x.font = art ? `400 ${(all === true ? 8.6 : all) * k}px ${css('--sans')}` : `400 ${10.5 * k}px ${css('--sans')}`; if (art) spaced(x, 1.6 * k);
+  if (!art || all) for (const o of labels) { const p = turn(M, o.v); if (p[2] < 0.2) continue; const t = art ? caps(o.name) : o.name, [a, b] = put(p), w = x.measureText(t).width, box = [a - w / 2 - 3 * k, b - 7 * k, a + w / 2 + 3 * k, b + 7 * k]; if (free(box)) { taken.push(box); word(t, a - w / 2, b, art ? 'rgba(172,196,240,.62)' : 'rgba(150,180,232,.88)', 0.5); } }
+  spaced(x, 0);
   x.restore();
 }
 
 // ---- the page's own drawing: the sky turns back to the moment asked for, then the names come up
-let shown = null, pair = null, run = 0;          // shown: the night on the page; pair: a second one beside it, or null
+let shown = null, pair = null, run = 0, aimed = null;          // shown: the night on the page; pair: a second one beside it, or null
 function paint(opt, id) {
   for (const [name, it] of [['map', shown], ['map2', pair]]) {
-    const c = $(name), w = c.clientWidth, dpr = Math.min(3, window.devicePixelRatio || 1); if (!w || !it || (id && id !== name)) continue;
+    const c = $(name), w = c.clientWidth, dpr = Math.min(opt?.quick ? 1.5 : 3, window.devicePixelRatio || 1); if (!w || !it || (id && id !== name)) continue;
     const px = Math.round(w * dpr); if (c.width !== px) c.width = c.height = px;
-    const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, w); draw(x, w / 2, w / 2, w / 2 - 21, Math.max(1, Math.min(1.25, w / 420)), it.s, opt);
+    const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, w); draw(x, w / 2, w / 2, w / 2 - 21, Math.max(1, Math.min(1.25, w / 420)), it.s, { mark: it === shown ? aimed?.v : null, ...opt });
   }
 }
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -424,7 +505,7 @@ function wind(id) {
   const step = now => {
     if (mine !== run) return;
     const t = Math.min(1, Math.max(0, (now - t0) / LONG));
-    if (t < 1) { paint({ words: 0, spin: back * 300 * (1 - t) ** 3 + 0.001, fine: 220 }, id); return requestAnimationFrame(step); }
+    if (t < 1) { paint({ words: 0, spin: back * 300 * (1 - t) ** 3 + 0.001, trail: back * Math.min(40, 300 * ((1 - t + 0.07) ** 3 - (1 - t) ** 3)), fine: 220, quick: true }, id); return requestAnimationFrame(step); }
     const c = $(id); paint({ words: 0, dark: true }, id); const still = copyOf(c);          // the sky without names, kept: the names (and the light of day) fade in over it
     paint({}, id); const full = copyOf(c), t1 = performance.now();
     const fade = n => { if (mine !== run) return; const a = Math.min(1, Math.max(0, (n - t1) / 600)), x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.drawImage(still, 0, 0); x.globalAlpha = a; x.drawImage(full, 0, 0); x.globalAlpha = 1; if (a < 1) requestAnimationFrame(fade); else { x.clearRect(0, 0, c.width, c.height); x.drawImage(full, 0, 0); } };
@@ -441,65 +522,140 @@ const COLON = lang === 'fr' ? '\u00a0:' : ':';
 const lower = t => t[0].toLocaleLowerCase(lang) + t.slice(1);          // "Im Osten" within a line: "im Osten"
 const country = cc => { try { return new Intl.DisplayNames([lang], { type: 'region' }).of(cc); } catch { return cc; } };
 const many = a => { try { return new Intl.ListFormat(lang, { type: 'conjunction' }).format(a); } catch { return a.join(', '); } };
-const inSky = it => { const up = it.s.planets.filter(p => p.alt > 0); return up.length ? `${T.upNow}${COLON} ${many(up.map(p => T.names[p.id]))}` : ''; };
+/** What a night is called and the line under it. Beside a second night, one without a title of its own goes by its date. */
+const called = it => (pair && (it.name === T.title || it.name === T.titleDay) ? [it.date, `${it.clock} · ${it.at[0]}`] : [it.name, `${it.date} · ${it.clock} · ${it.at[0]}`]);
+/** What lies between the two nights, by the calendar: "25 years, 4 months, 9 days"; nothing on one and the same day. */
+function apart() {
+  const [a, b] = [shown, pair].map(o => [o.y, o.m, o.d]).sort((p, q) => p[0] - q[0] || p[1] - q[1] || p[2] - q[2]), on = k => { const m = a[1] - 1 + k, last = new Date(Date.UTC(a[0], m + 1, 0)).getUTCDate(); return Date.UTC(a[0], m, Math.min(a[2], last)); };
+  const end = Date.UTC(b[0], b[1] - 1, b[2]); let k = (b[0] - a[0]) * 12 + b[1] - a[1]; if (on(k) > end) k--;
+  const all = [['year', Math.floor(k / 12)], ['month', k % 12], ['day', Math.round((end - on(k)) / DAY)]].filter(o => o[1]).map(([unit, v]) => new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: 'long' }).format(v));
+  return all.length ? new Intl.ListFormat(lang, { type: 'unit', style: 'long' }).format(all) : '';
+}
+const air = () => (pair || shown.s.sun.alt < -12 ? T.clear : shown.s.sun.alt > -0.8 ? T.day : T.dusk);          // what the eye makes of it at this hour
 function say() {
   const { s, y, name } = shown, up = s.planets.filter(p => p.alt > 0), rows = [];
-  for (const [n, it] of [['', shown], ['2', pair]]) if (it) { $(`name${n}`).textContent = it.name; $(`when${n}`).textContent = `${it.date} · ${it.clock} · ${it.at[0]}`; $(`map${n}`).setAttribute('aria-label', `${it.name}. ${$(`when${n}`).textContent}`); }
-  $('two').hidden = $('drop').hidden = !pair; $('maps').classList.toggle('both', !!pair); $('second').textContent = pair ? T.change : T.second; $('video').hidden = !config || !!pair;
-  $('light').hidden = !!pair || s.sun.alt < -12; $('light').textContent = s.sun.alt > -0.8 ? T.day : T.dusk;
-  $('hold').textContent = $('light').hidden ? `${T.hold} ${T.clear}` : T.hold; looks();
+  for (const [n, it] of [['', shown], ['2', pair]]) if (it) { const [a, b] = called(it); $(`name${n}`).textContent = $('turns').children[n ? 1 : 0].textContent = a; $(`when${n}`).textContent = b; $(`say${n}`).textContent = it.say; $(`map${n}`).setAttribute('aria-label', `${a}. ${b}`); }
+  const theirs = document.body.classList.contains('guest'), gap = pair ? apart() : ''; if (pair) halt(); document.body.classList.toggle('pair', !!pair); $('maps').classList.toggle('both', !!pair);
+  $('two').hidden = $('turns').hidden = !pair; $('drop').hidden = $('edit1').hidden = $('edit2').hidden = !pair || theirs; $('second').hidden = $('facts').hidden = $('hours').hidden = $('star').hidden = !!pair; $('video').hidden = !config || !!pair;
+  $('apart').hidden = !gap; $('apart').firstChild.textContent = T.between; $('apart').lastChild.textContent = gap; $('yours').hidden = !!pair && !theirs; $('yours').textContent = theirs ? T.yours : T.again;
+  $('note').textContent = exact(shown.at) || (pair && exact(pair.at)) ? T.noteSpot : T.note; $('hold').textContent = `${T.hold} ${air()}`; looks();
   const row = (h, b, p) => rows.push(`<div><h2>${esc(h)}</h2><b>${esc(b)}</b>${p ? `<p>${p}</p>` : ''}</div>`);
-  if (pair) {          // two nights: what lies between them, and the main things of each
-    row(T.between, fill(T.daysLeft || T.days, { d: num(Math.round(Math.abs(pair.s.ms - s.ms) / DAY)) }));
-    for (const it of [shown, pair]) row(`${it.name} · ${it.date}`, phase(it.s.moon), esc(inSky(it)));
-    $('facts').innerHTML = rows.join(''); return;
-  }
+  if (pair) return;
   row(T.moon, phase(s.moon), esc(`${fill(T.lit, { p: Math.round(s.moon.lit * 100) })} ${s.moon.alt > 0 ? `${where(s.moon)}.` : T.down}`));
-  row(T.planets, up.length ? up.map(p => T.names[p.id]).join(', ') : T.none, up.map(p => esc(`${T.names[p.id]}${COLON} ${lower(where(p))}`)).join('<br>'));
-  const days = (Date.now() - s.ms) / DAY, turns = Math.floor(days / 365.2422), far = days / 365.2422 * 0.9397;          // the Earth's orbit: 939.9 million km round
-  if (days >= 1) row(s.sun.alt > -0.8 ? T.sinceDay : T.since, fill(T.days, { d: num(Math.floor(days)) }), turns >= 2 ? esc(fill(T.turns, { n: num(turns), k: num(far, far < 10 ? 1 : 0) })) : '');
+  if (up.length < 2) row(T.planets, up.length ? T.names[up[0].id] : T.none, up.length ? esc(`${where(up[0])}.`) : '');
+  else rows.push(`<div><h2>${esc(T.planets)}</h2>${up.map(p => `<p><b>${esc(T.names[p.id])}</b> ${esc(lower(where(p)))}</p>`).join('')}</div>`);
+  const days = (Date.now() - s.ms) / DAY;
+  if (days >= 1) row(s.sun.alt > -0.8 ? T.sinceDay : T.since, fill(T.days, { d: num(Math.floor(days)) }), '');
   else if (days <= -1) row(s.sun.alt > -0.8 ? T.untilDay : T.until, fill(T.daysLeft || T.days, { d: num(Math.ceil(-days)) }));
   const st = birth && birth.find(b => b.y === y);
   if (st) row(T.star, st.n, `${esc(fill(T.starSay, { y }))} <a href="star.html?lang=${lang}">${esc(T.starMore)}</a>`);
   $('facts').innerHTML = rows.join('');
 }
-/** A night: a date and a clock time at a place [name, country, lat, lon, zone], under a title of its own or the page's. */
-function night(y, m, d, time, at, name) {
+/** A night: a date and a clock time at a place [name, country, lat, lon, zone], under a title of its own or the page's, with a note or none. */
+function night(y, m, d, time, at, name, say) {
   const s = scene(moment(y, m, d, time, at[4]), at[2], at[3]), day = new Date(Date.UTC(y, m - 1, d, 12));
   const date = new Intl.DateTimeFormat(T.loc, { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(day);
   const clock = new Intl.DateTimeFormat(lang, { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' }).format(new Date(Date.UTC(2000, 0, 1, ...time.split(':').map(Number))));
-  return { s, y, m, d, time, date, clock, at, own: name || '', name: name || (s.sun.alt > -0.8 ? T.titleDay : T.title) };
+  return { s, y, m, d, time, date, clock, at, own: name || '', say: say || '', name: name || (s.sun.alt > -0.8 ? T.titleDay : T.title) };
 }
-let adding = false;          // the next night chosen goes beside the one on the page
+let slot = 0;          // where the next night chosen goes: 0 alone on the page, 1 in place of the first of two, 2 in place of the second or beside the only one
 function show(it) {
-  const id = adding ? 'map2' : 'map'; if (adding) pair = it; else { shown = it; pair = null; }
-  pickSecond(false); noFilm(); say();
-  if (innerWidth < 900) $(id === 'map' ? 'answer' : 'two').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
-  wind(id);
+  const second = slot === 2; if (second) pair = it; else { shown = it; if (!slot) pair = null; }
+  halt(); point(null); choose(0); noFilm(); document.body.classList.add('set'); hours(); say(); front(second ? 1 : 0);
+  if (innerWidth < 900 || pair) $('answer').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+  wind(second ? 'map2' : 'map');
 }
-function pickSecond(on) { adding = on; $('pick').hidden = !on; $('show').textContent = on ? T.showTwo : T.show; }
-$('second').onclick = () => { home(); pickSecond(true); $('own').value = ''; $('form').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); };
-$('cancel').onclick = () => pickSecond(false);
-$('drop').onclick = () => { pair = null; say(); run++; paint(); $('answer').scrollIntoView({ block: 'start' }); };
+/** On a phone one of the two skies is in view at a time, under a button for each. */
+function front(n) { $('maps').dataset.on = n; [...$('turns').children].forEach((b, i) => b.setAttribute('aria-pressed', i === n)); }
+[...$('turns').children].forEach((b, i) => { b.onclick = () => { if (+$('maps').dataset.on === i) return; front(i); wind(i ? 'map2' : 'map'); }; });
+const tidy = (v, n) => v.replace(/\s+/g, ' ').trim().slice(0, n), wrote = it => { $('own').value = it?.own || ''; $('note1').value = it?.say || ''; };          // the title and the note in the form
+function choose(n) { slot = n; $('pick').hidden = !n; $('pickwords').textContent = n === 1 ? T.change1 : pair ? T.change : T.pick; $('show').textContent = n ? T.showTwo : T.show; }
+function ask(n) {          // the form, for one of two nights
+  home(); const it = n === 1 ? shown : pair; if (it) set(it.y, it.m, it.d, it.time, it.at); wrote(it);
+  document.body.classList.remove('set'); choose(n); run++; paint(); $('form').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+}
+$('edit1').textContent = $('edit2').textContent = T.edit; $('edit1').setAttribute('aria-label', T.change1); $('edit2').setAttribute('aria-label', T.change);
+$('second').onclick = $('edit2').onclick = () => ask(2); $('edit1').onclick = () => ask(1);
+$('cancel').onclick = () => { choose(0); set(shown.y, shown.m, shown.d, shown.time, shown.at); wrote(shown); document.body.classList.add('set'); run++; paint(); $('answer').scrollIntoView({ block: 'start' }); };
+$('drop').onclick = () => { pair = null; front(0); set(shown.y, shown.m, shown.d, shown.time, shown.at); wrote(shown); hours(); say(); run++; paint(); $('answer').scrollIntoView({ block: 'start' }); };
 
 // ---- the link: the night stands behind the #, a part of an address that a browser keeps to itself and sends to no server
-const KEYS = ['d', 't', 'la', 'lo', 'z', 'c', 'p', 'n'];
+const KEYS = ['d', 't', 'la', 'lo', 'z', 'c', 'p', 'n', 'm'];
 function link() {
   const h = new URLSearchParams();
-  [shown, pair].forEach((it, i) => { if (it) [`${it.y}-${String(it.m).padStart(2, '0')}-${String(it.d).padStart(2, '0')}`, it.time, it.at[2], it.at[3], it.at[4], it.at[1], it.at[0], it.own].forEach((v, k) => { if (v !== '') h.set(KEYS[k] + (i ? '2' : ''), v); }); });
+  [shown, pair].forEach((it, i) => { if (it) [`${it.y}-${String(it.m).padStart(2, '0')}-${String(it.d).padStart(2, '0')}`, it.time, it.at[2], it.at[3], it.at[4], it.at[1], it.at[0], it.own, it.say].forEach((v, k) => { if (v !== '') h.set(KEYS[k] + (i ? '2' : ''), v); }); });
   return `${new URL(lang === 'en' ? 'that-night.html' : `${lang}/that-night.html`, location.href).href.split(/[?#]/)[0]}#${h}`;          // each language has an address of its own, so that the preview speaks it
 }
 function read(n) {
-  const h = new URLSearchParams(location.hash.slice(1)), [d, t, la, lo, z, c, p, own] = KEYS.map(k => h.get(k + n) || ''), D = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d);
+  const h = new URLSearchParams(location.hash.slice(1)), [d, t, la, lo, z, c, p, own, say] = KEYS.map(k => h.get(k + n) || ''), D = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d);
   if (!D || !/^([01]\d|2[0-3]):[0-5]\d$/.test(t) || !la || !lo || !(Math.abs(la) <= 90) || !(Math.abs(lo) <= 180) || +D[1] < FIRST || +D[1] > LAST) return null;
   const day = new Date(`${d}T12:00:00Z`); if (Number.isNaN(+day) || day.getUTCDate() !== +D[3]) return null;
-  try { return night(+D[1], +D[2], +D[3], t, [p.slice(0, 60) || `${num(+la, 1)}°, ${num(+lo, 1)}°`, /^[A-Z]{2}$/.test(c) ? c : '', +la, +lo, z], own.slice(0, 40)); } catch { return null; }          // a zone nobody knows
+  try { return night(+D[1], +D[2], +D[3], t, [p.slice(0, 60) || `${num(+la, 1)}°, ${num(+lo, 1)}°`, /^[A-Z]{2}$/.test(c) ? c : '', +la, +lo, z], tidy(own, 40), tidy(say, 100)); } catch { return null; }          // a zone nobody knows
 }
 /** Somebody's night, opened by their link: it comes first, with a button to one's own. */
-function guest() { const a = read(''); if (!a) return false; shown = a; pair = read('2'); document.body.classList.add('guest'); $('yours').hidden = false; return true; }
-function home() { if (!document.body.classList.contains('guest')) return; document.body.classList.remove('guest'); $('yours').hidden = true; history.replaceState(history.state, '', location.pathname + location.search); }
-$('yours').onclick = () => { home(); $('ask').scrollIntoView({ block: 'start' }); };
-window.addEventListener('hashchange', () => { if (guest()) { pickSecond(false); noFilm(); say(); scrollTo(0, 0); wind('map'); } });
+function guest() { const a = read(''); if (!a) return false; shown = a; pair = read('2'); document.body.classList.add('guest', 'set'); set(a.y, a.m, a.d, a.time, a.at); wrote(a); hours(); return true; }
+function home() { if (!document.body.classList.contains('guest')) return; document.body.classList.remove('guest'); $('yours').textContent = T.again; history.replaceState(history.state, '', location.pathname + location.search); }
+$('yours').onclick = () => {          // a guest begins with an empty form, the maker of a night with the night as it is
+  if (document.body.classList.contains('guest')) { set(now.getFullYear(), now.getMonth() + 1, now.getDate(), '21:00', T.home); wrote(); }
+  home(); document.body.classList.remove('set'); $('ask').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+};
+
+// ---- the hours: the same place from noon to noon round the moment shown; the sky turns under the finger, and the form keeps in step
+let first = 0, going = 0, turning = 0;          // first: the noon the bar begins at
+const local = (ms, zone) => new Date(ms + offset(ms, zone));
+const two_ = v => String(v).padStart(2, '0');
+function hours() {
+  const z = shown.at[4], l = local(shown.s.ms, z); if (l.getUTCHours() < 12) l.setUTCDate(l.getUTCDate() - 1);
+  first = moment(l.getUTCFullYear(), l.getUTCMonth() + 1, l.getUTCDate(), '12:00', z); const v = Math.round((shown.s.ms - first) / 6e4), c = $('clock');
+  c.min = v % 5; c.max = 1439; c.value = v; const h = new Intl.DateTimeFormat(lang, { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' }), at = n => h.format(new Date(Date.UTC(2000, 0, 1, n)));
+  [...$('hours').querySelectorAll('span')].forEach((o, i) => { o.textContent = at(i === 1 ? 0 : 12); }); tellClock();
+  // the colour of the sky at each half hour, by how high the Sun stands
+  const SKY = [[-18, [9, 16, 38]], [-12, [18, 34, 76]], [-5, [58, 84, 146]], [0, [222, 150, 104]], [6, [122, 170, 218]], [90, [138, 186, 232]]];
+  const colour = a => { let i = 1; while (i < SKY.length - 1 && a > SKY[i][0]) i++; const [p, P] = SKY[i - 1], [q_, Q] = SKY[i], t = Math.max(0, Math.min(1, (a - p) / (q_ - p))); return `rgb(${P.map((n, k) => Math.round(n + (Q[k] - n) * t)).join()})`; };
+  c.style.setProperty('--sky', `linear-gradient(90deg, ${Array.from({ length: 73 }, (_, i) => { const ms = first + i * 12e5; return `${colour(seen(frame(ms, shown.at[2], shown.at[3]), planet('sun', ms)).alt)} ${(i / 0.72).toFixed(1)}%`; }).join()})`);
+}
+function tellClock() { $('clock').setAttribute('aria-label', T.time); $('clock').setAttribute('aria-valuetext', `${shown.date} ${shown.clock}`); }
+function toHour(v, done) {
+  const l = local(first + v * 6e4, shown.at[4]), y = l.getUTCFullYear(); if (y < FIRST || y > LAST) return;
+  const it = night(y, l.getUTCMonth() + 1, l.getUTCDate(), `${two_(l.getUTCHours())}:${two_(l.getUTCMinutes())}`, shown.at, shown.own, shown.say);
+  if (shown.today) { it.today = true; if (it.s.sun.alt <= -0.8) it.name = T.tonight; }
+  shown = it; run++; if (slot !== 2) set(it.y, it.m, it.d, it.time, it.at); tellClock();
+  $('name').textContent = it.name; $('when').textContent = `${it.date} · ${it.clock} · ${it.at[0]}`; $('hold').textContent = `${T.hold} ${air()}`; if (aimed) point(aimed);
+  if (done) { noFilm(); say(); paint(); } else turning ||= requestAnimationFrame(() => { turning = 0; paint({ fine: 200, quick: true }, 'map'); });
+}
+function halt() { if (!going) return; cancelAnimationFrame(going); going = 0; $('play').setAttribute('aria-pressed', 'false'); }
+$('clock').oninput = () => { halt(); toHour(+$('clock').value); };
+$('clock').onchange = () => { cancelAnimationFrame(turning); turning = 0; toHour(+$('clock').value, true); };
+$('play').setAttribute('aria-label', T.play);
+$('play').onclick = () => {          // the whole day and night in about twenty seconds
+  if (going) { halt(); return toHour(+$('clock').value, true); }
+  let was = performance.now(), v = +$('clock').value; if (v > 1430) v = 0; $('play').setAttribute('aria-pressed', 'true');
+  const step = t => { v += Math.min(100, t - was) * 0.072; was = t; $('clock').value = Math.min(1439, v); toHour(Math.min(1439, Math.round(v))); if (v >= 1439) { halt(); toHour(1439, true); } else going = requestAnimationFrame(step); };
+  going = requestAnimationFrame(step);
+};
+
+// ---- a press on the sky: what stands there
+let known = [];          // the stars that have a name: { name, v, far }
+function point(o) {
+  const was = aimed; aimed = o; if (!o) { $('star').textContent = T.tap; if (was) paint(); return; }
+  const s = shown.s, body = o.id && (o.id === 'moon' ? s.moon : o.id === 'sun' ? s.sun : s.planets.find(p => p.id === o.id)); if (body) o.v = vec(body.ra, body.dec);
+  const up = turn(s.M, o.v), at = { alt: Math.asin(Math.max(-1, Math.min(1, up[2]))) / RAD, az: (Math.atan2(up[0], up[1]) / RAD + 360) % 360 };
+  const words = o.id ? [o.id === 'moon' ? phase(s.moon) : o.id === 'sun' ? '' : T.aPlanet] : [fill(T.inCon, { c: o.con }), o.far ? fill(T.away, { n: num(o.far, o.far < 20 ? 1 : 0) }) : ''];
+  $('star').innerHTML = `<b>${esc(o.name)}</b>${esc([...words, at.alt <= 0 ? T.down.split(/[,.]/)[0] : !o.id ? '' : words[0] ? lower(where(at)) : where(at)].filter(Boolean).join(' · '))}`;
+}
+$('map').onclick = e => {
+  if (pair) return; const c = $('map'), b = c.getBoundingClientRect(), w = b.width, R = w / 2 - 21, X = e.clientX - b.left - w / 2, Y = e.clientY - b.top - w / 2, M = shown.s.M; if (Math.hypot(X, Y) > R + 8) return;
+  const off = v => { const [e_, n, u] = turn(M, v); if (u < -0.01) return 1e9; const z = Math.acos(Math.min(1, u)) / (Math.PI / 2) * R, h = Math.hypot(e_, n) || 1e-9; return Math.hypot(-e_ / h * z - X, -n / h * z - Y); };
+  // the Moon and the planets first, then the stars that have a name, then any the eye can see; the brighter one of two that are close
+  const s = shown.s, near = [];
+  for (const o of [['moon', s.moon], ['sun', s.sun], ...s.planets.map(p => [p.id, p])]) if (o[1].alt > 0) near.push({ d: off(vec(o[1].ra, o[1].dec)) - 9, o: { id: o[0], name: o[0] === 'sun' ? T.sun : T.names[o[0]] } });
+  for (const o of known) near.push({ d: off(o.v) - (o.m < 3 ? 6 : 1), o });
+  for (const o of stars || []) { if (o.m > 5) break; near.push({ d: off(o.v) + 2, o: { ...o, name: T.aStar } }); }
+  near.sort((a, b_) => a.d - b_.d); if (!near.length || near[0].d > 20) return point(null);
+  const o = near[0].o; if (!o.id && !o.con) { const ra = (Math.atan2(o.v[1], o.v[0]) / RAD + 360) % 360, dec = Math.asin(o.v[2]) / RAD; try { o.con = Names.constellation(ra, dec, lang); const en = Names.constellation(ra, dec, 'en'); o.con = CON[lang]?.[en] || o.con; } catch { o.con = ''; } }
+  halt(); run++; point(o); paint();
+};
+window.addEventListener('hashchange', () => { if (guest()) { halt(); point(null); choose(0); noFilm(); say(); scrollTo(0, 0); wind('map'); } });
 
 // ---- the form
 let chosen = T.home;
@@ -519,7 +675,7 @@ $('month').onchange = $('year').onchange = days;
 const fold = s => s.toLowerCase().replace(/ı/g, 'i').replace(/ł/g, 'l').replace(/ß/g, 'ss').replace(/ø/g, 'o').replace(/đ/g, 'd').replace(/æ/g, 'ae').normalize('NFD').replace(/[^a-z0-9]/g, '');
 const town = s => fold(s.split(',')[0]);          // "Divriği, Sivas" is looked for as Divriği
 let loading = null;
-const loadCities = () => (loading ||= fetch('data/cities.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { cities = d.cities.map(c => ({ c: [c[0], c[1], c[2] / 100, c[3] / 100, d.zones[c[4]]], f: town(c[0]), o: c[5] ? c[5].split('|').map(n => [n, fold(n)]) : [] })); }).catch(e => { loading = null; throw e; }));
+const loadCities = () => (loading ||= fetch('data/cities.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { cities = d.cities.map(c => ({ c: [c[0], c[1], c[2] / 100, c[3] / 100, d.zones[c[4]]], v: vec(c[3] / 100, c[2] / 100), f: town(c[0]), o: c[5] ? c[5].split('|').map(n => [n, fold(n)]) : [] })); }).catch(e => { loading = null; throw e; }));
 /** Up to six places whose name, in any language the list knows, begins with what is typed; the largest first, one called exactly that before all. */
 function match(text) {
   const t = town(text), more = fold(text.split(',')[1] || ''); if (!t || !cities) return [];
@@ -552,92 +708,179 @@ $('place').onblur = () => setTimeout(() => { close(); if (!chosen && !$('place')
 $('mine').onclick = async () => {
   $('mine').disabled = true; const p = await place().catch(() => null); await loadCities().catch(() => null); $('mine').disabled = false;
   if (!p) { $('bad').textContent = T.noPlace; $('bad').hidden = false; return; }
-  // the nearest city lends its name and, where it is near, its time zone; the sky is that of the place itself
-  let best = null, near = 9e9; const v = vec(p.lon, p.lat);
-  for (const { c } of cities || []) { const w = vec(c[3], c[2]), a = 1 - (v[0] * w[0] + v[1] * w[1] + v[2] * w[2]); if (a < near) { near = a; best = c; } }
-  const km = Math.acos(Math.max(-1, 1 - near)) * 6371;
-  take(best && km < 80 ? [best[0], best[1], p.lat, p.lon, best[4]] : [`${num(p.lat, 1)}°, ${num(p.lon, 1)}°`, '', p.lat, p.lon, best && km < 300 ? best[4] : Intl.DateTimeFormat().resolvedOptions().timeZone]);
+  const { c, km } = nearest(p.lat, p.lon);
+  take(c && km < 80 ? [c[0], c[1], p.lat, p.lon, c[4]] : [`${num(p.lat, 1)}°, ${num(p.lon, 1)}°`, '', p.lat, p.lon, zoneAt(p.lat, p.lon)]);
 };
+/** The nearest place of the list, and how far it is. */
+function nearest(lat, lon) {
+  const v = vec(lon, lat); let c = null, most = -2; for (const o of cities || []) { const a = v[0] * o.v[0] + v[1] * o.v[1] + v[2] * o.v[2]; if (a > most) { most = a; c = o.c; } }
+  return { c, km: Math.acos(Math.max(-1, Math.min(1, most))) * 6371 };
+}
+/** The clock kept at a spot: the nearest place's, or far out at sea the ships' own, by the longitude. */
+function zoneAt(lat, lon) { const { c, km } = nearest(lat, lon), h = Math.round(lon / 15); return c && km < 300 ? c[4] : h ? `Etc/GMT${h > 0 ? '-' : '+'}${Math.abs(h)}` : 'Etc/GMT'; }
+/** An exact spot as a place: called by the nearest place's name only when it is right there, else "near" it, else by its degrees. */
+function spotPlace(lat, lon) {
+  const v = vec(lon, lat), near = nearest(lat, lon), u = start && vec(start[3], start[2]), still = u && Math.acos(Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2])) * 6371 <= 3;          // still at the place the map opened over: its name as the page has it (Warszawa)
+  const { c, km } = still ? { c: start, km: 0 } : near, la = +lat.toFixed(5), lo = +lon.toFixed(5), zone = zoneAt(lat, lon);
+  return c && km <= 3 ? [c[0], c[1], la, lo, zone] : c && km <= 50 ? [fill(T.near, { p: c[0] }), '', la, lo, zone] : [`${num(la, 1)}°, ${num(lo, 1)}°`, '', la, lo, zone];
+}
+// ---- the Earth to choose an exact spot on (js/earth.js); beside it, the sky over that spot at the date and time of the form
+let world = null, aim = null, due = 0, own_ = false, start = null;          // start: the place the map opened over; own_: the visitor has given the spot a name
+function over() {
+  due = 0; if (!aim) return; const at = spotPlace(...aim), c = $('over'), d = Math.min(3, window.devicePixelRatio || 1); c.width = c.height = 92 * d; const x = c.getContext('2d'); x.scale(d, d);
+  draw(x, 46, 46, 45, 1, scene(moment(+$('year').value, +$('month').value, +$('day').value, $('time').value || '21:00', at[4]), at[2], at[3]), { fine: 150, bare: true });
+  if (!own_) $('spotname').value = at[0]; $('spotat').textContent = spot(at).trim();
+}
+function leave() { $('earth').hidden = true; world?.remove(); world = null; aim = null; document.body.style.overflow = ''; if (history.state?.earth) history.back(); $('globe').focus(); }
+$('globe').onclick = async () => {
+  $('bad').hidden = true; $('globe').disabled = true; const from = chosen || T.home;
+  try {
+    await loadCities(); const { earth } = await import('./js/earth.js');
+    $('earth').hidden = false; $('world').classList.remove('moved', 'ready'); own_ = false; document.body.style.overflow = 'hidden'; history.pushState({ earth: true }, ''); start = from; aim = [from[2], from[3]]; over();
+    world = await earth($('ball'), { lang, lat: from[2], lon: from[3], calm: calm(), moved: (la, lo) => { aim = [la, lo]; due ||= requestAnimationFrame(over); } });
+    if ($('earth').hidden) { world.remove(); world = null; } else $('here').focus({ preventScroll: true });
+  } catch { if (!$('earth').hidden) leave(); $('bad').textContent = T.noMap; $('bad').hidden = false; }
+  $('globe').disabled = false;
+};
+$('spotname').oninput = () => { own_ = !!$('spotname').value.trim(); };
+$('here').onclick = () => { if (aim) { const at = spotPlace(...aim); if (own_) { at[0] = $('spotname').value.trim(); at[1] = ''; } take(at); } leave(); };
+$('leave').onclick = leave;
+window.addEventListener('popstate', () => { if (!$('earth').hidden) leave(); });
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('earth').hidden) leave(); });
 $('form').onsubmit = async e => {
   e.preventDefault();
   if (!chosen) { await loadCities().catch(() => null); const m = match($('place').value); if (m.length && town(m[0][0]) === town($('place').value)) take(m[0]); }
   if (!chosen) { $('bad').textContent = T.bad; $('bad').hidden = false; $('place').focus(); return; }
   close(); document.activeElement?.blur?.();
-  home(); show(night(+$('year').value, +$('month').value, +$('day').value, $('time').value || '21:00', chosen, $('own').value.trim()));
+  home(); show(night(+$('year').value, +$('month').value, +$('day').value, $('time').value || '21:00', chosen, tidy($('own').value, 40), tidy($('note1').value, 100)));
 };
+// titles many will want: one press writes it, and the date is next
+$('titles').innerHTML = T.names_.map(w => `<button type="button">${esc(w)}</button>`).join('');
+$('titles').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('own').value = b.textContent; $('day').focus(); };
 $('ideas').innerHTML = Object.entries(T.ideas).map(([k, w]) => `<button type="button" data-k="${k}">${esc(w)}</button>`).join('');
-$('ideas').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (!k) return; const [y, m, d, t, at] = IDEAS[k]; $('own').value = ''; set(y, m, d, t, at || T.home); home(); show(night(y, m, d, t, at || T.home, T.ideas[k].replace(/, \d{4}$/, ''))); };
+$('ideas').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (!k) return; const [y, m, d, t, at] = IDEAS[k]; wrote(); set(y, m, d, t, at || T.home); home(); show(night(y, m, d, t, at || T.home, T.ideas[k].replace(/, \d{4}$/, ''))); };
 
 // ---- the pictures to keep
-async function ready() { try { await document.fonts.load(`400 40px ${css('--serif')}`); await document.fonts.ready; } catch { /* the fallback faces will do */ } }
-function lines(x, text, cx, y, width, size, step, face, colour, most = 9) {          // centred, in as many lines as it needs
-  x.font = `400 ${size}px ${css(face)}`; x.fillStyle = colour; x.textAlign = 'center';
+async function ready() { try { await Promise.all(['', 'italic '].map(i => document.fonts.load(`${i}400 40px ${css('--serif')}`))); await document.fonts.ready; } catch { /* the fallback faces will do */ } }
+function lines(x, text, cx, y, width, size, step, face, colour, most = 9, slant = false) {          // centred, in as many lines as it needs; smaller letters where that is more than `most`
   const wrap = most_ => { const all = []; let line = ''; for (const w of text.split(' ')) { if (line && x.measureText(`${line} ${w}`).width > most_) { all.push(line); line = w; } else line = line ? `${line} ${w}` : w; } return [...all, line]; };
-  let out = wrap(width); if (out.length > 1) for (let w = width - 20; w > width / 2; w -= 20) { const l = wrap(w); if (l.length > out.length || l.some(t => x.measureText(t).width > w)) break; out = l; }          // lines of about one length, no lone last word
+  let out; x.fillStyle = colour; x.textAlign = 'center'; const full = size;
+  do { x.font = `${slant ? 'italic ' : ''}400 ${size}px ${css(face)}`; out = wrap(width); } while ((out.length > most || out.some(l => x.measureText(l).width > width)) && (size *= 0.95) > full / 4);
+  step *= size / full; if (out.length > 1) for (let w = width - 20; w > width / 2; w -= 20) { const l = wrap(w); if (l.length > out.length || l.some(t => x.measureText(t).width > w)) break; out = l; }          // lines of about one length, no lone last word
   out.slice(0, most).forEach((l, i) => x.fillText(l, cx, y + i * step)); return y + Math.min(most, out.length) * step;
 }
 const canvas = (W, H) => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; return [cv, cv.getContext('2d')]; };
-const CW = 1080, CH = 1920;
-/** The two colours of the pictures: a dark ground, and cream paper with the same night sky on it. */
+const CW = 1080; let CH = 1920;
+/** The pictures' and the film's shapes, 1080 wide: the sky's middle and radius, how large its words are, the title's line and size, the site's name; `low`: smaller words, for the lower pictures. */
+const SHAPES = {
+  story: { H: 1920, cy: 742, R: 464, k: 2.2, y: 1406, size: 122, url: 1706 },
+  post: { H: 1350, cy: 472, R: 404, k: 2, y: 1050, size: 108, url: 1298, low: true },
+  /* a phone's own screen: the clock and the widgets stand over the sky, the buttons under the words; no address on it */
+  wall: { H: 2340, cy: 1268, R: 448, k: 2.1, y: 1880, size: 92, url: 2130, wall: true },
+  square: { H: 1080, cy: 382, R: 322, k: 1.7, y: 846, size: 86, url: 1038, low: true },
+};
+let G = SHAPES.story;
+const dry = () => canvas(1, 1)[1];          // to try out how much room words take
+/** The shape chosen, with room for the words: where they would come too near the address, the sky gives way. */
+function room() { G = SHAPES[wish.shape]; if (pair) return; const over = head(dry()) - (G.url - (G.low ? 58 : 80)); if (over > 0) G = { ...G, y: G.y - over, cy: G.cy - over / 2, R: G.R - over / 2 }; }
+const inNames = kind => wish.names === 'all' || (wish.names === 'poster' && kind === 'poster');          // whether the constellations are named
+/** The colours of the pictures: a dark ground, or cream paper with the same sky on it. */
 const LOOKS = {
-  night: { ground: '#080c17', ink: '#f3efe6', soft: '#a9b2c4', faint: '#7f89a0', ring: 'rgba(214,190,138,.75)', line: 'rgba(214,190,138,.55)' },
-  paper: { ground: '#f4eee2', ink: '#1b2338', soft: '#565d70', faint: '#7d7a72', ring: 'rgba(120,96,52,.75)', line: 'rgba(150,122,70,.6)' },
+  night: { ground: '#080c17', sign: '#ff7b39', ink: '#f3efe6', soft: '#a9b2c4', faint: '#7f89a0', ring: 'rgba(214,190,138,.75)', line: 'rgba(214,190,138,.55)' },
+  paper: { ground: '#f4eee2', sign: '#c94f12', ink: '#1b2338', soft: '#565d70', faint: '#7d7a72', ring: 'rgba(120,96,52,.75)', line: 'rgba(150,122,70,.6)' },
 };
 let look = 'night';
-/** Where it was, in degrees; a place found by the visitor's own location is only known to a tenth, and said so. */
+/** Where it was: a spot chosen on the Earth to the second, a city to the minute; a place found by the visitor's own location is only known to a tenth of a degree, and said so. */
+const exact = at => [at[2], at[3]].some(v => Math.abs(v * 100 - Math.round(v * 100)) > 1e-6);
 function spot(at) {
-  const [n, e, so, w] = T.dirs.split(',');
-  const rough = [at[2], at[3]].every(v => Math.abs(v * 10 - Math.round(v * 10)) < 1e-6);
-  const one = (v, plus, minus) => { const a = Math.abs(v); if (rough) return `${num(a, 1)}° ${v < 0 ? minus : plus}`; let g = Math.floor(a), m = Math.round((a - g) * 60); if (m === 60) { g++; m = 0; } return `${g}° ${String(m).padStart(2, '0')}′ ${v < 0 ? minus : plus}`; };
+  const [n, e, so, w] = T.dirs.split(','), rough = [at[2], at[3]].every(v => Math.abs(v * 10 - Math.round(v * 10)) < 1e-6), two = v => String(v).padStart(2, '0');
+  const one = (v, plus, minus) => {
+    const a = Math.abs(v), side = v < 0 ? minus : plus; if (rough) return `${num(a, 1)}° ${side}`;
+    if (exact(at)) { const t = Math.round(a * 3600); return `${Math.floor(t / 3600)}° ${two(Math.floor(t / 60) % 60)}′ ${two(t % 60)}″ ${side}`; }
+    const t = Math.round(a * 60); return `${Math.floor(t / 60)}° ${two(t % 60)}′ ${side}`;
+  };
   return `${one(at[2], n, so)}   ${one(at[3], e, w)}`;
 }
 const caps = t => t.toLocaleUpperCase(lang);
 const spaced = (x, v) => { if ('letterSpacing' in x) x.letterSpacing = `${v}px`; };
 function ground(x, L = LOOKS[look]) { x.fillStyle = L.ground; x.fillRect(0, 0, CW, CH); x.textBaseline = 'alphabetic'; }
-/** Under the sky of a phone story: the title, when, where, and the site's name. A story's own buttons cover the top and the bottom, so everything stands between. */
-function head(x, L = LOOKS[look]) {
-  const long = shown.name.length > 24; let y = lines(x, shown.name, CW / 2, long ? 1290 : 1310, CW - 150, long ? 78 : 104, 82, '--serif', L.ink, 2) + (long ? 0 : 8);
-  y -= long ? 14 : 2;
-  spaced(x, 4); fit(x, caps(`${shown.date} · ${shown.clock}`), CW / 2, y, CW - 150, 33, '--sans', L.soft); y += 48; fit(x, caps(label(shown.at)), CW / 2, y, CW - 150, 33, '--sans', L.soft); spaced(x, 0);
+/** Under the sky of a phone story: the title, when, where. A story's own buttons cover the top and the bottom, so everything stands between. `alphas`: how far each has come up; `rise`: how far below its place the title still is. */
+function head(x, L = LOOKS[look], alphas = [1, 1], rise = 0) {
+  const long = shown.name.length > 22, z = G.size / 116; x.globalAlpha = alphas[0]; let y = lines(x, shown.name, CW / 2, G.y - (long ? 18 : 0) + rise, CW - 150, (long ? 80 : 116) * z, 84 * z, '--serif', L.ink, 2) - rise; const under = y - 84 * z; x.globalAlpha = alphas[1];
+  y -= (long ? 14 : 4) + (1 - z) * 20;
+  if (shown.say) y = lines(x, shown.say, CW / 2, Math.max(y + 2, under + (G.low ? 70 : 80)), CW - 170, G.low ? 42 : 48, G.low ? 48 : 55, '--serif', L.ink, 2, true) + (G.low ? 14 : 20);
+  spaced(x, 4); fit(x, caps(`${shown.date} · ${shown.clock}`), CW / 2, y, CW - 150, G.low ? 29 : 32, '--sans', L.soft); y += G.low ? 42 : 48; fit(x, caps(label(shown.at)), CW / 2, y, CW - 150, G.low ? 29 : 32, '--sans', L.soft); if (exact(shown.at)) { y += G.low ? 38 : 44; fit(x, spot(shown.at), CW / 2, y, CW - 150, 27, '--sans', L.faint); } spaced(x, 0); x.globalAlpha = 1;
   return y;
 }
-const cardLines = () => [shown.s.moon.alt <= 0 ? T.moonDown : lang === 'tr' ? phase(shown.s.moon) : `${T.moon}${COLON} ${lang === 'de' ? phase(shown.s.moon) : lower(phase(shown.s.moon))}`, shown.s.sun.alt > -0.8 ? T.dayLine : inSky(shown)];          // what the picture itself shows: no phase of a Moon that is not on it
-function under(x, top, alphas = [1, 1], L = LOOKS[look]) {          // `top`: where the words above end
-  x.globalAlpha = Math.min(...alphas); x.fillStyle = L.line; x.fillRect(CW / 2 - 40, top + 44, 80, 2);
-  let y = top + 108; cardLines().forEach((l, i) => { if (!l) return; x.globalAlpha = alphas[i]; fit(x, l, CW / 2, y, CW - 130, 44, '--serif', L.ink); y += 56; }); x.globalAlpha = 1;
-  x.globalAlpha = alphas[1]; fit(x, 'chronospherex.com/that-night', CW / 2, 1712, CW - 200, 28, '--sans', L.faint); x.globalAlpha = 1;
+/** The site's logo, a ring and an orange disc over it, and beside it the address; together in the middle of `cx`. */
+function sign(x, words, cx, y, size, L) {
+  x.font = `500 ${size}px ${css('--sans')}`; const r = size * 0.42, wide = r * 3.05, gap = size * 0.55, left = cx - (wide + gap + x.measureText(words).width) / 2, my = y - size * 0.34;
+  x.strokeStyle = L.ink; x.lineWidth = r * 0.27; x.beginPath(); x.arc(left + r * 1.13, my + r * 0.2, r, 0, 2 * Math.PI); x.stroke(); x.fillStyle = '#ff7b39'; x.beginPath(); x.arc(left + r * 1.98, my - r * 0.2, r, 0, 2 * Math.PI); x.fill();
+  x.textAlign = 'left'; x.fillStyle = L.sign; x.fillText(words, left + wide + gap, y); x.textAlign = 'center';
 }
-const sky_ = (x, opt, L = LOOKS[look]) => { x.textBaseline = 'middle'; draw(x, CW / 2, 720, 440, 2.2, shown.s, { art: L, ...opt }); x.textBaseline = 'alphabetic'; };
+const site = (x, alpha = 1, L = LOOKS[look]) => { if (G.wall) return; x.globalAlpha = alpha; sign(x, 'chronospherex.com/that-night', CW / 2, G.url, G.low ? 27 : 32, L); x.globalAlpha = 1; };
+const sky_ = (x, opt, L = LOOKS[look]) => { x.textBaseline = 'middle'; draw(x, CW / 2, G.cy, G.R, G.k, shown.s, { art: L, all: inNames('story') && 11, ...opt }); x.textBaseline = 'alphabetic'; };
 /** One line that must fit: the letters get smaller until it does. */
-function fit(x, words, cx, y, width, size, face, colour) { x.textAlign = 'center'; x.fillStyle = colour; do x.font = `400 ${size}px ${css(face)}`; while (x.measureText(words).width > width && (size -= 2) > 14); x.fillText(words, cx, y); }
+function fit(x, words, cx, y, width, size, face, colour, slant) { x.textAlign = 'center'; x.fillStyle = colour; do x.font = `${slant ? 'italic ' : ''}400 ${size}px ${css(face)}`; while (x.measureText(words).width > width && (size -= 2) > 14); x.fillText(words, cx, y); }
 /** A phone story, 1080 by 1920: the sky, when and where, and two lines about it; or two skies, one under the other. */
 function story(x, L = LOOKS[look], fine = 1100) {
-  ground(x, L);
+  room(); ground(x, L);
   if (pair) {
+    // one under the other in a story, side by side in the other shapes; a note under each night takes its room from the skies
+    const beside = !!(G.low || G.wall), noted = shown.say || pair.say, gap = apart(), note = (c, it, cx, y) => lines(c, it.say, cx, y, beside ? 460 : CW - 170, beside ? 32 : 36, beside ? 37 : 40, '--serif', L.ink, beside ? 3 : 2, true);
+    let R = beside ? 236 : 250, Y = G.wall ? 1130 : CH / 2 - (noted ? 190 : 150), step = 680, low = 0;
+    if (noted && beside) { const end = Math.max(...[shown, pair].map(it => (it.say ? note(dry(), it, 0, Y + R + 224) : 0))) + 84, over = Math.max(0, end - (G.url - 66)); R -= over / 2; Y -= over / 2; }
+    if (noted && !beside) { const [a, b] = [shown, pair].map(it => (it.say ? 148 + note(dry(), it, 0, 0) : 152)); R = Math.min(250, (1288 - a - b) / 4); Y = 242 + R; step = 2 * R + a + 54; }
     [shown, pair].forEach((it, i) => {
-      const y = 460 + i * 782; x.textBaseline = 'middle'; draw(x, CW / 2, y, 278, 1.6, it.s, { art: L, fine }); x.textBaseline = 'alphabetic';
-      fit(x, it.name, CW / 2, y + 384, CW - 150, 66, '--serif', L.ink); spaced(x, 2); fit(x, caps(`${it.date} · ${it.clock} · ${it.at[0]}`), CW / 2, y + 432, CW - 130, 27, '--sans', L.soft); spaced(x, 0);
+      const [name, line] = called(it), cx = beside ? 280 + i * 520 : CW / 2, y = beside ? Y : (noted ? Y : 490) + i * step, w = beside ? 480 : CW - 150; x.textBaseline = 'middle'; draw(x, cx, y, R, beside ? 1.35 : 1.5, it.s, { art: L, fine, all: inNames('story') && 11 }); x.textBaseline = 'alphabetic';
+      fit(x, name, cx, y + R + (beside ? 96 : 98), w, beside ? 54 : 66, '--serif', L.ink); spaced(x, 2); const cut = beside ? line.lastIndexOf(' · ') : -1;
+      if (cut > 0) { fit(x, caps(line.slice(0, cut)), cx, y + R + 142, w, 23, '--sans', L.soft); fit(x, caps(line.slice(cut + 3)), cx, y + R + 176, w, 23, '--sans', L.soft); } else fit(x, caps(line), cx, y + R + 142, w, 27, '--sans', L.soft);
+      spaced(x, 0); if (it.say) low = Math.max(low, note(x, it, cx, y + R + (beside ? 224 : 190)));
     });
-    fit(x, 'chronospherex.com/that-night', CW / 2, 1752, CW - 200, 28, '--sans', L.faint);
-  } else { sky_(x, { fine }, L); under(x, head(x, L), [1, 1], L); }
+    if (gap) { const y = beside ? Math.max(Y + R + 268, low + 34) : noted ? 1636 : 1610; fit(x, T.between, CW / 2, y, CW - 150, 25, '--sans', L.faint); fit(x, gap, CW / 2, y + 50, CW - 150, 48, '--serif', L.ink); }
+    if (!G.wall) sign(x, 'chronospherex.com/that-night', CW / 2, G.low ? G.url : 1752, G.low ? 27 : 32, L);
+  } else { sky_(x, { fine }, L); head(x, L); site(x, 1, L); }
 }
-async function card() { const [cv, x] = canvas(CW, CH); await ready(); story(x); return new Promise(done => cv.toBlob(done, 'image/png')); }
-/** A poster, 50 by 70 cm at 150 dots to the inch: the sky, the words, nothing else. With two nights it lies on its side. */
+const wish = { shape: 'story', names: 'poster', pic: 'png', film: 'hd', size: '50x70', file: 'jpg' };          // how the files are made; chosen under "Size and file type"
+/** The picture to share, twice as fine as a phone's screen asks for. */
+async function card() { const [cv, x] = canvas(CW * 2, CH * 2); x.scale(2, 2); await ready(); story(x, LOOKS[look], 1500); return new Promise(done => cv.toBlob(done, wish.pic === 'png' ? 'image/png' : 'image/jpeg', 0.95)); }
+/** Papers, in centimetres. */
+const PAPERS = { '50x70': [50, 70, '50 × 70 cm'], '30x40': [30, 40, '30 × 40 cm'], a3: [29.7, 42, 'A3'], a4: [21, 29.7, 'A4'], ...(lang === 'en' ? { '18x24': [45.72, 60.96, '18 × 24 in'] } : {}) };
+/** One JPEG on one page of just the paper's size: what a print shop asks for. */
+async function pdf(jpg, w, h, cw, ch) {
+  const enc = new TextEncoder(), parts = [], at = []; let n = 0; const put = v => { const b = typeof v === 'string' ? enc.encode(v) : v; parts.push(b); n += b.length; }, obj = v => { at.push(n); put(`${at.length} 0 obj\n`); v(); put('\nendobj\n'); };
+  const data = new Uint8Array(await jpg.arrayBuffer()), [pw, ph] = [cw, ch].map(v => (v / 2.54 * 72).toFixed(2)), body = `q ${pw} 0 0 ${ph} 0 0 cm /I Do Q`;
+  put('%PDF-1.4\n'); obj(() => put('<< /Type /Catalog /Pages 2 0 R >>')); obj(() => put('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'));
+  obj(() => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /I 4 0 R >> >> /Contents 5 0 R >>`));
+  obj(() => { put(`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${data.length} >>\nstream\n`); put(data); put('\nendstream'); });
+  obj(() => put(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`));
+  const x = n; put(`xref\n0 ${at.length + 1}\n0000000000 65535 f \n${at.map(v => `${String(v).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size ${at.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+/** A poster: the sky, the words, nothing else; 300 dots to the inch, or as fine as a phone's memory allows. With two nights it lies on its side. Drawn on a sheet 2952 wide (pair: high). */
 async function sheet() {
-  const [W, H] = pair ? [4134, 2952] : [2952, 4134], [cv, x] = canvas(W, H), L = LOOKS[look]; await ready();
-  x.fillStyle = L.ground; x.fillRect(0, 0, W, H); x.strokeStyle = L.line; x.lineWidth = 4; x.strokeRect(120, 120, W - 240, H - 240);
-  if (pair) [shown, pair].forEach((it, i) => {
-    const cx = i ? 3017 : 1117; x.textBaseline = 'middle'; draw(x, cx, 1160, 780, 3.4, it.s, { fine: 1500, art: L }); x.textBaseline = 'alphabetic';
-    fit(x, it.name, cx, 2310, 1700, 190, '--serif', L.ink); spaced(x, 9); fit(x, caps(`${it.date} · ${it.clock}`), cx, 2440, 1700, 60, '--sans', L.soft); fit(x, caps(label(it.at)), cx, 2535, 1700, 60, '--sans', L.soft); spaced(x, 0);
-  });
-  else {
-    x.textBaseline = 'middle'; draw(x, W / 2, 1610, 1130, 4.1, shown.s, { fine: 1800, art: L }); x.textBaseline = 'alphabetic';
-    const long = shown.name.length > 22; let y = lines(x, shown.name, W / 2, long ? 3120 : 3230, W - 560, long ? 190 : 260, 200, '--serif', L.ink, 2) + 10;
-    x.fillStyle = L.line; x.fillRect(W / 2 - 110, y - 80, 220, 4); y += 45;
-    spaced(x, 10); fit(x, caps(`${shown.date} · ${shown.clock}`), W / 2, y, W - 600, 70, '--sans', L.soft); fit(x, caps(label(shown.at)), W / 2, y + 108, W - 600, 70, '--sans', L.soft); fit(x, spot(shown.at), W / 2, y + 216, W - 600, 56, '--sans', L.faint); spaced(x, 0);
+  const [a, b] = PAPERS[wish.size], long = Math.round(2952 * b / a), [W, H] = pair ? [long, 2952] : [2952, long], most = matchMedia('(pointer: coarse)').matches ? 16.5e6 : 50e6;
+  const z = Math.min(a / 2.54 * 300 / 2952, Math.sqrt(most / (W * H))), [cv, x] = canvas(Math.round(W * z), Math.round(H * z)), L = LOOKS[look], off = pair ? 0 : H - 4134; await ready(); x.scale(z, z);
+  x.fillStyle = L.ground; x.fillRect(0, 0, W + 2, H + 2);
+  const all = inNames('poster');
+  if (pair) {
+    const say = (y, it, cx, y0) => (it.say ? lines(y, it.say, cx, y0, 1600, 80, 92, '--serif', L.ink, 2, true) : y0 - 92), gap = apart(), up = Math.max(0, Math.max(...[shown, pair].map(it => say(dry(), it, 0, 2504))) - 2394);          // what the notes need, the skies give
+    [shown, pair].forEach((it, i) => {
+      const [name, line] = called(it), cx = W * (i ? 0.73 : 0.27), cut = line.lastIndexOf(' · '); x.textBaseline = 'middle'; draw(x, cx, 1070 - up / 2, 780 - up / 2, 3.4, it.s, { fine: 1500, art: L, all }); x.textBaseline = 'alphabetic';
+      fit(x, name, cx, 2170 - up, 1700, 190, '--serif', L.ink); spaced(x, 9); fit(x, caps(line.slice(0, cut)), cx, 2292 - up, 1700, 56, '--sans', L.soft); fit(x, caps(label(it.at)), cx, 2380 - up, 1700, 56, '--sans', L.soft); spaced(x, 0); say(x, it, cx, 2504 - up);
+    });
+    if (gap) { fit(x, T.between, W / 2, 2500, 1700, 46, '--sans', L.faint); fit(x, gap, W / 2, 2598, 1700, 100, '--serif', L.ink); }
+  } else {
+    const wide = shown.name.length > 22, words = (c, y) => {
+      y = lines(c, shown.name, W / 2, y, W - 560, wide ? 200 : 300, 210, '--serif', L.ink, 2) - (wide ? 20 : 10); if (shown.say) y = lines(c, shown.say, W / 2, y + 6, W - 620, 124, 144, '--serif', L.ink, 2, true) + 44;
+      spaced(c, 11); fit(c, caps(`${shown.date} · ${shown.clock}`), W / 2, y, W - 600, 64, '--sans', L.soft); fit(c, caps(label(shown.at)), W / 2, y + 104, W - 600, 64, '--sans', L.soft); fit(c, spot(shown.at), W / 2, y + 204, W - 600, 50, '--sans', L.faint); spaced(c, 0); return y + 204;
+    };
+    const y0 = (wide ? 3180 : 3260) + off * 0.6, over = Math.max(0, words(dry(), y0) - (H - 195 - 185));          // a note needs room: the sky gives way
+    x.textBaseline = 'middle'; draw(x, W / 2, 1530 + off * 0.3 - over / 2, 1190 - over / 2, 3.9, shown.s, { fine: 1900, art: L, all }); x.textBaseline = 'alphabetic'; words(x, y0 - over);
   }
-  fit(x, 'chronospherex.com', W / 2, H - 195, W, 44, '--sans', L.faint);
-  return new Promise(done => cv.toBlob(done, 'image/jpeg', 0.93));
+  sign(x, 'chronospherex.com', W / 2, H - 195, 62, L);
+  const out = await new Promise(done => cv.toBlob(done, wish.file === 'png' ? 'image/png' : 'image/jpeg', 0.95)); if (!out) throw new Error('no picture');
+  return wish.file === 'pdf' ? pdf(out, cv.width, cv.height, ...(pair ? [b, a] : [a, b])) : out;
 }
 /** The two small pictures to choose the colour by: the story itself, small. */
 let looking = 0;
@@ -647,25 +890,52 @@ function looks() {
     for (const b of $('looks').children) { const c = b.querySelector('canvas'), z = 116 * Math.min(3, Math.max(2, window.devicePixelRatio || 1)) / CW; c.width = Math.round(CW * z); c.height = Math.round(CH * z); const x = c.getContext('2d'); x.scale(z, z); story(x, LOOKS[b.dataset.look], 300); }
   }, 60);
 }
-for (const b of $('looks').children) { b.querySelector('span').textContent = b.dataset.look === 'night' ? T.night_ : T.paper; b.onclick = () => { look = b.dataset.look; for (const o of $('looks').children) o.setAttribute('aria-checked', o === b); noFilm(); }; b.setAttribute('aria-checked', b.dataset.look === look); }
+function setLook(l) { if (l === look) return; look = l; for (const o of $('looks').children) o.setAttribute('aria-checked', o.dataset.look === l); noFilm(); }
+for (const b of $('looks').children) { b.querySelector('span').textContent = { night: T.night_, paper: T.paper }[b.dataset.look]; b.onclick = () => setLook(b.dataset.look); b.setAttribute('aria-checked', b.dataset.look === look); }
 $('looks').setAttribute('aria-label', T.look);
-// ---- the film, eight and a half seconds: the years run and the sky turns back with them, it stops at the night, the names come up, then the words
-const FPS = 30, SPIN = 3.4, LENGTH = 8.5;
+// ---- size and file type
+const FILMS = { hd: [1, 30], hd60: [1, 60], uhd: [2, 30] };          // times 1080, pictures a second
+const films = {};          // how this browser makes each of them, for the shape chosen
+async function filming() {
+  for (const k in FILMS) films[k] = window.ChronoApp ? null : await able(CW * FILMS[k][0], CH * FILMS[k][0], FILMS[k][1]);
+  if (!films[wish.film]) wish.film = 'hd';
+  for (const o of document.querySelectorAll('#setts input[name=film]')) { o.closest('label').hidden = !films[o.value]; o.checked = o.value === wish.film; }
+  config = films[wish.film]; const none = !config; $('video').hidden = none || !!pair; document.querySelector('#setts [data-of=film]').hidden = none;
+}
+{
+  const tell = (a, b) => `${a} <small>${esc(b)}</small>`, groups = [['names', T.oNames, ['poster', 'all', 'none'].map((v, i) => [v, esc(T.inNames[i])])], ['pic', T.oPic, [['png', tell('PNG', T.best)], ['jpg', tell('JPG', T.small)]]],
+    ['film', T.oVid, [['hd', '1080p'], ['hd60', tell('1080p 60', T.smooth)], ['uhd', tell('4K', T.longer)]]], ['size', T.oSize, Object.entries(PAPERS).map(([k, v]) => [k, v[2]])], ['file', T.oFile, [['jpg', tell('JPG', T.small)], ['png', tell('PNG', T.best)], ['pdf', tell('PDF', T.print)]]]];
+  $('setts').firstElementChild.textContent = T.setts;
+  $('setts').insertAdjacentHTML('beforeend', groups.filter(([k]) => !window.ChronoApp || k === 'names' || k === 'pic').map(([k, h, all]) => `<fieldset data-of="${k}"><legend>${esc(h)}</legend><div>${all.map(([v, w]) => `<label><input type="radio" name="${k}" value="${v}"${wish[k] === v ? ' checked' : ''}><span>${w}</span></label>`).join('')}</div></fieldset>`).join(''));
+  $('setts').onchange = e => {
+    const { name, value } = e.target; wish[name] = value;
+    if (name === 'names') { noFilm(); looks(); } else if (name === 'film') { config = films[value]; noFilm(); }
+  };
+  // the shape of the picture and the film
+  $('shapes').setAttribute('aria-label', T.oShape); $('shapes').innerHTML = ['story', 'post', 'square', 'wall'].map(k => `<button type="button" data-shape="${k}" aria-pressed="${k === wish.shape}">${esc(T[`${k}_`].replace(/ \d+:\d+$/, ''))}</button>`).join('');
+  $('shapes').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.shape === wish.shape) return; wish.shape = b.dataset.shape; for (const o of $('shapes').children) o.setAttribute('aria-pressed', o === b); G = SHAPES[wish.shape]; CH = G.H; noFilm(); looks(); filming(); };
+}
+// ---- the film, nine seconds: it begins inside the sky, which fills the picture and turns back through the years, its stars drawn out into arcs; it steps back until the whole sky
+// is there and stands still at the night; the names come up, then the title, then when and where
+const SPIN = 4.4, LENGTH = 9;
 let config = null, made = null, takes = 0;          // config: how this browser makes films (null: it cannot); made: the film of the night shown
 function noFilm() { takes++; made = null; const v = $('film'); if (v.src) URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.hidden = true; $('video').textContent = T.video; $('video').classList.remove('done'); $('video').disabled = false; }
 async function shoot(tell) {
-  const mine = ++takes, [cv, x] = canvas(CW, CH); await ready();
+  const mine = ++takes, [z, FPS] = FILMS[wish.film], [cv, x] = canvas(CW * z, CH * z); x.scale(z, z); await ready(); room();
   const from = Date.now(), to = shown.s.ms, back = to > from ? -1 : 1, near = Math.abs(to - from) < 730 * DAY, dm = new Intl.DateTimeFormat(T.loc, { day: 'numeric', month: 'long' });
-  const layer = opt => { const [c, y] = canvas(CW, CH); sky_(y, opt); return c; }, still = layer({ words: 0, dark: true }), full = layer({}), ramp = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  const layer = opt => { const [c, y] = canvas(CW * z, CH * z); y.scale(z, z); sky_(y, opt); return c; }, still = layer({ words: 0, dark: true }), full = layer({}), ramp = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  const L = LOOKS[look], soft = t => t * t * t * (t * (6 * t - 15) + 10), left = t => Math.max(0, 1 - t / SPIN) ** 2.4;
   return film(cv, config, Math.round(LENGTH * FPS), i => {
     const t = i / FPS; ground(x);
     if (t < SPIN) {
-      const rest = (1 - t / SPIN) ** 2.6; sky_(x, { words: 0, spin: back * 540 * rest + 0.001, fine: 420 });
-      const at = new Date(to + (from - to) * rest); x.textAlign = 'center'; x.fillStyle = LOOKS[look].ink; x.font = `400 ${near ? 120 : 180}px ${css('--serif')}`; x.fillText(near ? dm.format(at) : String(at.getFullYear()), CW / 2, 1385);
+      const rest = left(t), out = soft(ramp(t, 0.9, SPIN)), R0 = Math.hypot(CW, CH) * 0.535, R = R0 * (G.R / R0) ** out, cy = CH / 2 + (G.cy - CH / 2) * out, turned = 620 * rest;
+      x.textBaseline = 'middle'; draw(x, CW / 2, cy, R, G.k, shown.s, { art: L, words: 0, dark: true, spin: back * turned + 0.001, trail: back * Math.min(46, 620 * (left(t - 0.16) - rest)), fine: 560, thick: G.R / 170 * (1 + 0.5 * (1 - out)) }); x.textBaseline = 'alphabetic';
+      // the year, in the middle of the sky
+      const at = new Date(to + (from - to) * rest); x.globalAlpha = 1 - ramp(t, SPIN - 0.45, SPIN - 0.05); x.textAlign = 'center'; x.fillStyle = '#f7f3ea'; x.shadowColor = 'rgba(4,7,18,.85)'; x.shadowBlur = 46; x.font = `400 ${near ? 130 : 250 - 70 * out}px ${css('--serif')}`; for (let n = 0; n < 2; n++) x.fillText(near ? dm.format(at) : String(at.getFullYear()), CW / 2, cy + (near ? 40 : 76 - 22 * out)); x.shadowBlur = 0; x.shadowColor = 'transparent'; x.globalAlpha = 1;
       return;
     }
-    x.drawImage(still, 0, 0); x.globalAlpha = ramp(t, SPIN, SPIN + 0.7); x.drawImage(full, 0, 0); x.globalAlpha = ramp(t, SPIN, SPIN + 0.5); const end = head(x); x.globalAlpha = 1;
-    under(x, end, [ramp(t, 4.6, 5), ramp(t, 5.2, 5.6)]);
+    x.drawImage(still, 0, 0, CW, CH); x.globalAlpha = ramp(t, SPIN, SPIN + 0.8); x.drawImage(full, 0, 0, CW, CH); x.globalAlpha = 1;
+    const a = soft(ramp(t, 4.9, 5.7)), b = ramp(t, 5.5, 6.1); head(x, L, [a, b], 26 * (1 - a)); site(x, ramp(t, 6, 6.6));
   }, tell, () => mine !== takes);
 }
 $('video').onclick = async () => {
@@ -684,21 +954,24 @@ $('video').onclick = async () => {
   } catch { b.hidden = true; config = null; }          // this device cannot after all
   b.disabled = false;
 };
-if (!window.ChronoApp) able(CW, CH, FPS).then(c => { config = c; $('video').hidden = !c || !!pair; });          // the app's window keeps no files
+filming();          // the app's window keeps no files
 const save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); };
 const told = (id, words, then) => { $(id).textContent = words; setTimeout(() => { $(id).textContent = then; }, 2500); };
+// a phone hands the picture on; a desk that cannot saves it, and the button says so
+const shares = (() => { try { return !!navigator.canShare?.({ files: [new File(['.'], 'a.png', { type: 'image/png' })] }) || !!(navigator.share && window.ChronoApp); } catch { return false; } })();
+$('share').textContent = shares ? T.share : T.savePic;
 $('share').onclick = async () => {
   const text = T.shareText, url = link();
   try {
-    const file = new File([await card()], 'chronospherex-that-night.png', { type: 'image/png' });
+    const file = new File([await card()], `chronospherex-that-night.${wish.pic}`, { type: wish.pic === 'png' ? 'image/png' : 'image/jpeg' });
     if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file], text: `${text} ${url}` });
     if (navigator.share && window.ChronoApp) return await navigator.share({ text, url });
-    save(file, file.name); told('share', T.saved, T.share);          // a desk: the picture is saved
+    save(file, file.name); told('share', T.saved, T.savePic);          // a desk: the picture is saved
   } catch { /* the visitor closed the sheet */ }
 };
 $('poster').onclick = async () => {
   $('poster').disabled = true; $('poster').textContent = T.making; await new Promise(r => setTimeout(r, 60));          // the words first: the drawing takes a moment
-  try { save(await sheet(), 'chronospherex-poster.jpg'); told('poster', T.saved, T.posterBtn); } catch { $('poster').textContent = T.posterBtn; }
+  try { save(await sheet(), `chronospherex-poster.${wish.file}`); told('poster', T.saved, T.posterBtn); } catch { $('poster').textContent = T.posterBtn; }
   $('poster').disabled = false;
 };
 
@@ -708,12 +981,12 @@ $('copy').onclick = async () => {
 };
 
 // ---- to begin with: tonight at nine over the language's own capital, so that the page opens with a sky
-{ const t = [now.getFullYear(), now.getMonth() + 1, now.getDate(), '21:00']; set(...t, T.home); if (!guest()) shown = night(...t, T.home, T.tonight); say(); paint(); }
+{ const t = [now.getFullYear(), now.getMonth() + 1, now.getDate(), '21:00']; set(...t, T.home); if (!guest()) { shown = night(...t, T.home); shown.today = true; if (shown.s.sun.alt <= -0.8) shown.name = T.tonight; hours(); } point(null); say(); paint(); }
 document.fonts?.ready.then(() => paint());
 const got = () => { say(); paint(); looks(); };
 fetch('data/nightstars.json').then(r => r.json()).then(({ stars: f }) => { stars = []; for (let i = 0; i < f.length; i += 4) stars.push({ v: vec(f[i] / 100, f[i + 1] / 100), m: f[i + 2] / 10, c: tint(f[i + 3] / 10) }); if (document.body.classList.contains('guest')) wind('map'); else paint(); looks(); }).catch(() => null);
 Promise.all([Names.load(), fetch('data/conlines.json').then(r => r.json())]).then(([sky, d]) => {
-  bright = sky.stars.slice(0, 24).map(([name, ra, dec]) => ({ name, v: vec(ra, dec) }));
+  bright = sky.stars.slice(0, 30).map(([name, ra, dec]) => ({ name, v: vec(ra, dec) })); known = [...sky.stars.map(([name, ra, dec, m, , far]) => ({ name, m, far, v: vec(ra, dec) })), ...known];
   figures = d.lines.map(l => { const o = []; for (let i = 0; i < l.length; i += 2) o.push(vec(l[i], l[i + 1])); return o; });
   // a constellation's name stands in the middle of its figure
   const mid = {}, own = {}; d.lines.forEach((l, i) => { const c = Names.constellation(l[0], l[1], 'en'); own[c] = Names.constellation(l[0], l[1], lang); if (SHOWN.includes(c)) for (const v of figures[i]) { mid[c] ||= [0, 0, 0]; v.forEach((n, j) => { mid[c][j] += n; }); } });
@@ -721,11 +994,13 @@ Promise.all([Names.load(), fetch('data/conlines.json').then(r => r.json())]).the
   got();
 }).catch(() => null);
 const pic = new Image(); pic.onload = () => { const c = document.createElement('canvas'); c.width = pic.width; c.height = pic.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(pic, 0, 0); way = x.getImageData(0, 0, c.width, c.height); paint(); looks(); }; pic.src = 'img/milkyway.webp';
+{ const m = new Image(); m.onload = () => { luna = m; paint(); looks(); }; m.src = 'img/moon.webp'; }
 // the star whose light of today set out in a year (data/birthstars.json, as on star.html): the best known of those whose distance names the year outright
 fetch('data/birthstars.json').then(r => r.json()).then(d => {
   const y0 = now.getFullYear() + (now - new Date(now.getFullYear(), 0, 1)) / (365.25 * DAY), by = {};
-  for (const [n, , , far, e, , w] of d.stars) { const y = Math.floor(y0 - far); if (e <= 0.34 && (!by[y] || w < by[y].w)) by[y] = { n, y, w }; }
-  birth = Object.values(by); say();
+  for (const [n, , , far, e, , w, , told] of d.stars) { const y = Math.floor(y0 - far); if (e <= 0.34 && (!by[y] || w < by[y].w)) by[y] = { n, y, w, told }; }          // `told`: it has a name of its own besides its letter, as Vega has
+  birth = Object.values(by).filter(b => b.told); say();
+  known.push(...d.stars.filter(o => o[5] < 5.5 && !known.some(k => k.name === o[0])).map(([name, ra, dec, far, , m]) => ({ name, m, far, v: vec(ra, dec) })));
 }).catch(() => null);
 </script>
 </body>

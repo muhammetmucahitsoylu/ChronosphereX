@@ -36,12 +36,12 @@ export function mp4(samples, { width, height, fps, avcC }) {
   return new Blob([new Uint8Array(type), new Uint8Array(head(at)), new Uint8Array([...u32(size + 8), ...text('mdat')]), ...samples.map(s => s.data)], { type: 'video/mp4' });
 }
 
-const CODECS = ['avc1.640028', 'avc1.4d0028', 'avc1.420028', 'avc1.42e028'];
+const CODECS = ['28', '2a', '33', '34'].flatMap(level => ['6400', '4d00', '4200', '42e0'].map(profile => `avc1.${profile}${level}`));          // the lowest level that holds the size: every phone plays it
 /** The settings with which this browser can make a film of that size, or null. */
 export async function able(width, height, fps = 30) {
   if (!('VideoEncoder' in window) || !('VideoFrame' in window)) return null;
   for (const codec of CODECS) {
-    const c = { codec, width, height, framerate: fps, bitrate: 9e6, avc: { format: 'avc' } };
+    const c = { codec, width, height, framerate: fps, bitrate: Math.min(6e7, Math.round(18e6 * (width * height / 2073600) ** 0.75 * (fps / 30) ** 0.6)), avc: { format: 'avc' } };
     try { if ((await VideoEncoder.isConfigSupported(c)).supported) return c; } catch { /* the next */ }
   }
   return null;

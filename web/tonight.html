@@ -31,7 +31,6 @@
   .wrap { max-width: 640px; margin: 0 auto; padding: 14px 16px 40px; }
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .logo { font: 26px/1 var(--serif); font-style: italic; text-decoration: none; display: inline-flex; align-items: center; gap: 9px; }
-  .logo i { width: 15px; height: 15px; border-radius: 50%; background: var(--ember); display: inline-block; }
   select { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; font: 14px var(--sans); }
   h1 { font: 400 38px/1.08 var(--serif); margin: 22px 0 4px; }
   .when { color: var(--ink-2); font: 500 13.5px var(--mono); letter-spacing: .03em; margin: 0 0 6px; }
@@ -81,7 +80,7 @@
 <body>
 <div class="wrap">
   <header>
-    <a class="logo" href="./"><i></i>ChronosphereX</a>
+    <a class="logo" href="./"><svg viewBox="4 5 24 21" width="25" height="22" aria-hidden="true"><circle cx="13" cy="17" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="19" cy="14" r="8" fill="#ff7b39"/></svg>ChronosphereX</a>
     <select id="lang" aria-label="Language"><option value="en">English</option><option value="tr">Türkçe</option><option value="es">Español</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="pl">Polski</option></select>
   </header>
   <main>
@@ -109,7 +108,7 @@ import { place, gmst, precession } from './js/point.js';
 // planets when the phone is held up to the sky (js/ephem.js: JPL's mean elements, the Astronomical Almanac's Moon).
 // The place: the one kept from "Point at the sky", or asked for with a press; it never leaves the device.
 const STR = {
-  en: { title: 'Tonight', other: 'See the sky of another night', otherSay: 'Your birth, a wedding, any date from 1900 to 2050.', lede: 'What is in the sky tonight where you are, worked out on this device from the orbits of the planets and the Moon.',
+  en: { title: 'Tonight', other: 'See the sky of another night', otherSay: 'You can choose any date from 1900 to 2050.', lede: 'What is in the sky tonight where you are, worked out on this device from the orbits of the planets and the Moon.',
     ask: 'To say when things rise and set, the page needs to know roughly where you are. Your place stays on this device.', askBtn: 'Use my location',
     noPlace: 'Without your place the times cannot be worked out. The Moon and the meteor showers are below all the same.',
     sun: 'The Sun', sunset: 'Sunset', dark: 'Dark sky', sunrise: 'Sunrise', noSet: 'The Sun does not set tonight.',
@@ -122,12 +121,12 @@ const STR = {
     tool: 'Open the whole tool', dirs: 'N,NE,E,SE,S,SW,W,NW', dateLoc: 'en-GB',
     names: { mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', moon: 'Moon' },
     showerNames: { gem: 'Geminids', urs: 'Ursids', qua: 'Quadrantids', lyr: 'Lyrids', eta: 'Eta Aquariids', sda: 'Southern Delta Aquariids', per: 'Perseids', ori: 'Orionids' } },
-  tr: { title: 'Bu gece', other: 'Başka bir gecenin gökyüzüne bak', otherSay: 'Doğduğun gece, bir düğün, 1900 ile 2050 arasında istediğin tarih.', lede: 'Bulunduğun yerde bu gece gökyüzünde neler var? Hepsi bu cihazda, gezegenlerin ve Ay’ın yörüngelerinden hesaplanır.',
+  tr: { title: 'Bu gece', other: 'Başka bir gecenin gökyüzüne bak', otherSay: '1900 ile 2050 arasında istediğin tarihi seçebilirsin.', lede: 'Bulunduğun yerde bu gece gökyüzünde neler var? Hepsi bu cihazda, gezegenlerin ve Ay’ın yörüngelerinden hesaplanır.',
     ask: 'Neyin ne zaman doğup battığını söylemek için kabaca nerede olduğunu bilmek gerekiyor. Konumun bu cihazdan çıkmaz.', askBtn: 'Konumumu kullan',
     noPlace: 'Konum olmadan saatler hesaplanamıyor. Ay ve meteor yağmurları yine de aşağıda.',
     sun: 'Güneş', sunset: 'Gün batımı', dark: 'Hava kararır', sunrise: 'Gün doğumu', noSet: 'Güneş bu gece batmıyor.',
     moon: 'Ay', lit: '%{p} aydınlık', rises: 'Doğuş {t}', sets: 'Batış {t}', upNow: 'Şu an gökte',
-    phases: ['Yeni Ay', 'Büyüyen hilal', 'İlk dördün', 'Dolunaya doğru büyüyen Ay', 'Dolunay', 'Dolunaydan sonra küçülen Ay', 'Son dördün', 'Küçülen hilal'],
+    phases: ['Yeni Ay', 'Büyüyen hilal', 'İlk dördün', 'Büyüyen Ay', 'Dolunay', 'Küçülen Ay', 'Son dördün', 'Küçülen hilal'],
     planets: 'Gezegenler', best: 'En iyi saat {t}: {dir}, ufkun {alt}° üstü', span: 'Görünür: {a}–{b}', notTonight: 'Bu gece görünmüyor: {why}', nearSun: 'Güneş’e çok yakın', down: 'gece boyunca ufkun altında',
     stars: 'Şu an gökyüzündeki parlak yıldızlar', starsAt: 'Hava karardıktan sonra ({t}) gökyüzündeki parlak yıldızlar', up: '{dir}, ufkun {alt}° üstü', find: 'Bul', evAsk: 'O gece hatırlat', evOn: 'Hatırlatılacak · Kapat', evTitle: '{name} meteor yağmuru bu gece', evText: 'Karanlık bir yer bul, gözünü yirmi dakika karanlığa alıştır ve göğün geniş bir parçasına bak.', evNo: 'Telefon bildirimlere izin vermedi. Ayarlardan ChronosphereX’in bildirimlerini açabilirsin.',
     showers: 'Meteor yağmurları', peak: 'En iyi gecesi {date}', rate: 'karanlık bir gökyüzünde saatte yaklaşık {r} meteor', moonThen: 'O gece Ay %{p} aydınlık',
@@ -135,7 +134,7 @@ const STR = {
     tool: 'Aracın tamamını aç', dirs: 'K,KD,D,GD,G,GB,B,KB', dateLoc: 'tr',
     names: { mercury: 'Merkür', venus: 'Venüs', mars: 'Mars', jupiter: 'Jüpiter', saturn: 'Satürn', moon: 'Ay' },
     showerNames: { gem: 'Geminid', urs: 'Ursid', qua: 'Kuadrantid', lyr: 'Lirid', eta: 'Eta Akuarid', sda: 'Güney Delta Akuarid', per: 'Perseid', ori: 'Orionid' } },
-  de: { title: 'Heute Nacht', other: 'Den Himmel einer anderen Nacht sehen', otherSay: 'Eine Geburt, eine Hochzeit, jedes Datum von 1900 bis 2050.', lede: 'Was heute Nacht dort am Himmel steht, wo Sie sind, auf diesem Gerät berechnet aus den Bahnen der Planeten und des Mondes.',
+  de: { title: 'Heute Nacht', other: 'Den Himmel einer anderen Nacht sehen', otherSay: 'Jedes Datum von 1900 bis 2050 ist möglich.', lede: 'Was heute Nacht dort am Himmel steht, wo Sie sind, auf diesem Gerät berechnet aus den Bahnen der Planeten und des Mondes.',
     ask: 'Um zu sagen, wann etwas auf- und untergeht, braucht die Seite Ihren ungefähren Ort. Er bleibt auf diesem Gerät.', askBtn: 'Meinen Standort verwenden',
     noPlace: 'Ohne Ihren Ort lassen sich die Zeiten nicht berechnen. Mond und Meteorströme stehen trotzdem unten.',
     sun: 'Die Sonne', sunset: 'Untergang', dark: 'Dunkelheit', sunrise: 'Aufgang', noSet: 'Die Sonne geht heute Nacht nicht unter.',
@@ -148,7 +147,7 @@ const STR = {
     tool: 'Das ganze Werkzeug öffnen', dirs: 'N,NO,O,SO,S,SW,W,NW', dateLoc: 'de',
     names: { mercury: 'Merkur', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', moon: 'Mond' },
     showerNames: { gem: 'Geminiden', urs: 'Ursiden', qua: 'Quadrantiden', lyr: 'Lyriden', eta: 'Eta-Aquariiden', sda: 'Südliche Delta-Aquariiden', per: 'Perseiden', ori: 'Orioniden' } },
-  fr: { title: 'Cette nuit', other: 'Voir le ciel d’une autre nuit', otherSay: 'Une naissance, un mariage, toute date de 1900 à 2050.', lede: 'Ce que montre le ciel cette nuit là où vous êtes, calculé sur cet appareil à partir des orbites des planètes et de la Lune.',
+  fr: { title: 'Cette nuit', other: 'Voir le ciel d’une autre nuit', otherSay: 'Toutes les dates de 1900 à 2050 sont possibles.', lede: 'Ce que montre le ciel cette nuit là où vous êtes, calculé sur cet appareil à partir des orbites des planètes et de la Lune.',
     ask: 'Pour dire quand les astres se lèvent et se couchent, la page doit savoir à peu près où vous êtes. Votre position reste sur cet appareil.', askBtn: 'Utiliser ma position',
     noPlace: 'Sans votre position, les heures ne peuvent pas être calculées. La Lune et les étoiles filantes sont tout de même ci-dessous.',
     sun: 'Le Soleil', sunset: 'Coucher', dark: 'Nuit noire', sunrise: 'Lever', noSet: 'Le Soleil ne se couche pas cette nuit.',
@@ -161,7 +160,7 @@ const STR = {
     tool: 'Ouvrir l’outil complet', dirs: 'N,NE,E,SE,S,SO,O,NO', dateLoc: 'fr',
     names: { mercury: 'Mercure', venus: 'Vénus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturne', moon: 'Lune' },
     showerNames: { gem: 'Géminides', urs: 'Ursides', qua: 'Quadrantides', lyr: 'Lyrides', eta: 'Êta Aquarides', sda: 'Delta Aquarides du Sud', per: 'Perséides', ori: 'Orionides' } },
-  pl: { title: 'Dziś w nocy', other: 'Zobacz niebo innej nocy', otherSay: 'Narodziny, ślub, dowolna data od 1900 do 2050 roku.', lede: 'Co jest dziś w nocy na niebie tam, gdzie jesteś, obliczone na tym urządzeniu z orbit planet i Księżyca.',
+  pl: { title: 'Dziś w nocy', other: 'Zobacz niebo innej nocy', otherSay: 'Można wybrać dowolną datę od 1900 do 2050 roku.', lede: 'Co jest dziś w nocy na niebie tam, gdzie jesteś, obliczone na tym urządzeniu z orbit planet i Księżyca.',
     ask: 'Aby podać, kiedy co wschodzi i zachodzi, strona musi znać twoje przybliżone położenie. Zostaje ono na tym urządzeniu.', askBtn: 'Użyj mojej lokalizacji',
     noPlace: 'Bez położenia nie da się obliczyć godzin. Księżyc i roje meteorów są poniżej mimo to.',
     sun: 'Słońce', sunset: 'Zachód', dark: 'Zmrok', sunrise: 'Wschód', noSet: 'Słońce tej nocy nie zachodzi.',
@@ -174,7 +173,7 @@ const STR = {
     tool: 'Otwórz całe narzędzie', dirs: 'N,NE,E,SE,S,SW,W,NW', dateLoc: 'pl',
     names: { mercury: 'Merkury', venus: 'Wenus', mars: 'Mars', jupiter: 'Jowisz', saturn: 'Saturn', moon: 'Księżyc' },
     showerNames: { gem: 'Geminidy', urs: 'Ursydy', qua: 'Kwadrantydy', lyr: 'Lirydy', eta: 'Eta Akwarydy', sda: 'Południowe Delta Akwarydy', per: 'Perseidy', ori: 'Orionidy' } },
-  es: { title: 'Esta noche', other: 'Ver el cielo de otra noche', otherSay: 'Un nacimiento, una boda, cualquier fecha de 1900 a 2050.', lede: 'Lo que hay en el cielo esta noche donde estás, calculado en este dispositivo a partir de las órbitas de los planetas y de la Luna.',
+  es: { title: 'Esta noche', other: 'Ver el cielo de otra noche', otherSay: 'Puedes elegir cualquier fecha de 1900 a 2050.', lede: 'Lo que hay en el cielo esta noche donde estás, calculado en este dispositivo a partir de las órbitas de los planetas y de la Luna.',
     ask: 'Para decir cuándo sale y se pone cada cosa, la página necesita saber más o menos dónde estás. Tu ubicación se queda en este dispositivo.', askBtn: 'Usar mi ubicación',
     noPlace: 'Sin tu ubicación no se pueden calcular las horas. La Luna y las lluvias de estrellas están abajo de todos modos.',
     sun: 'El Sol', sunset: 'Puesta', dark: 'Anochece', sunrise: 'Salida', noSet: 'El Sol no se pone esta noche.',
