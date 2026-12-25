@@ -567,9 +567,12 @@ function render() {
   P = precession(now);
   $('when').textContent = new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long', timeZone: zone() }).format(now);
   // ---- the Moon: its phase needs no place; its rising and setting do
-  const m = moon(now, place_?.lat ?? null, place_?.lon ?? null), growing = moon(now + 12 * HOUR).lit > m.lit;
-  $('moonphase').textContent = phaseName(m.lit, growing);
-  $('moonlit').textContent = fill(T.lit, { p: Math.round(m.lit * 100) });
+  const moonSay = t => {
+    const m = moon(t, place_?.lat ?? null, place_?.lon ?? null);
+    $('moonphase').textContent = phaseName(m.lit, moon(t + 12 * HOUR).lit > m.lit);
+    $('moonlit').textContent = fill(T.lit, { p: Math.round(m.lit * 100) });
+  };
+  moonSay(now);
   coming(now);
   if (!place_) { drawMoon(now, null); $('ask').hidden = waiting; $('sun').hidden = $('planets').hidden = $('comets').hidden = $('stars').hidden = true; $('moontimes').textContent = ''; $('moonfind').hidden = true; return; }
   $('ask').hidden = true;
@@ -586,6 +589,7 @@ function render() {
   const rise = sets.find(e => e.up && e.t > Math.max(after, now));
   const dusk = darkNow ? { t: now } : civil.find(e => !e.up && e.t > after - 1), dawn = civil.find(e => e.up && e.t > Math.max(after, now));
   const darkSky = naut.find(e => !e.up && e.t > after - 1);
+  if (!inNight && nightStart) moonSay((dusk || nightStart).t);          // by day: as it will be this evening, not as it is now
   $('sun').hidden = false;
   $('suntimes').innerHTML = nightStart || rise
     ? [[T.sunset, nightStart], [T.dark, darkSky], [T.sunrise, rise]].map(([w, e]) => `<div><b>${e ? hm(e.t) : '—'}</b><span>${esc(w)}</span></div>`).join('')

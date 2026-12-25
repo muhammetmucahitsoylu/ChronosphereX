@@ -392,6 +392,20 @@ export function saturatedMask(img, n, thresh) {
       }
     }
   }
+  // The brightest stars of all (Betelgeuse) leave a hole so wide that the light at its rim is under that threshold:
+  // a closed hole whose rim is the brightest light of the picture is such a star too.
+  const seen = Uint8Array.from(m), lit = img.filter(v => v === v).sort();
+  const bright = lit.length ? lit[Math.floor(0.9 * (lit.length - 1))] : Infinity;
+  for (let s = 0; s < n * n; s++) {
+    if (seen[s] || img[s] === img[s]) continue;
+    const hole = [s], rim = []; let open = false; seen[s] = 1;
+    for (let k = 0; k < hole.length; k++) {
+      const p = hole[k], i = p % n, j = (p / n) | 0;
+      if (!i || !j || i === n - 1 || j === n - 1) { open = true; continue; }
+      for (const q of [p - 1, p + 1, p - n, p + n]) { if (img[q] === img[q]) rim.push(img[q]); else if (!seen[q]) { seen[q] = 1; hole.push(q); } }
+    }
+    if (!open && hole.length > 20 && rim.sort((x, y) => x - y)[rim.length >> 1] > bright) for (const p of hole) m[p] = 1;
+  }
   return m;
 }
 

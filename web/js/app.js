@@ -190,7 +190,7 @@ async function go({ ra, dec, size, target = null, track = null, det, mode, info 
     const opening = $('app').dataset.panel !== 'open';
     // A visitor who has zoomed in closer than the usual view of an object and clicks a star stays that close.
     // A star picked by its name on the sky above is shown from farther off (mapFov, degrees): see pointOpen.
-    const zoomNow = Sky.fov(), width = w => mapFov || (keepZoom ? clamp(zoomNow, 0.12, Sky.objectFov(S.size, w)) : Sky.objectFov(S.size, w));
+    const zoomNow = Sky.fov(), width = w => mapFov || (!keepZoom && Names.brightAt(ra, dec) ? 2.2 : 0) || (keepZoom ? clamp(zoomNow, 0.12, Sky.objectFov(S.size, w)) : Sky.objectFov(S.size, w));
     // Which card this object opens as decides the height of a phone's map: settled within the same move.
     const layout = opening ? () => { syncCard(); openPanel(); } : cardFlips() && !isSide() ? syncCard : null;
     if (fly) Sky.flyTo(ra, dec, width, { layout });
@@ -3381,6 +3381,9 @@ async function search(text, called = '', mapFov = 0) {
   }
   const preset = q.length > 2 && S.targets.find(t => !t.follow && [t.label, t.slug, t.query, nameOf(t)].some(s => { const v = plain(s); return v.includes(q) || q.includes(v); }));
   if (preset && size === preset.size) return openTarget(preset);
+  // a bright star by its name: the site's own list knows where it is, and it is shown from farther off (pointOpen)
+  const bright = !mapFov && !preset && Names.fixed(Lang.lang).find(o => o.kind === 'star' && [o.name, o.query].some(s => s && plain(s) === q));
+  if (bright) return pointOpen(bright);
   // "asteroid Iris", "(433) Eros", "2P/Encke": a body of the solar system is asked for outright
   const outright = Bodies.saysBody(text);
   if (outright && await openBody(text)) return;
@@ -3390,7 +3393,7 @@ async function search(text, called = '', mapFov = 0) {
   // have not answered four seconds after the orbit service has.
   const tok = ++S.openTok, ask = new AbortController();
   let orbitsFailed = false;          // a name no star has and Miriade could not be asked: "could not be reached", not "not found"
-  const body = outright ? Promise.resolve(null) : Bodies.lookup(text, SURVEY0, surveyDays(), ask.signal, () => { if (tok === S.openTok) note(orbitsSlow()); })
+  const body = outright || mapFov ? Promise.resolve(null) : Bodies.lookup(text, SURVEY0, surveyDays(), ask.signal, () => { if (tok === S.openTok) note(orbitsSlow()); })
     .catch(e => { if (e.name !== 'AbortError') orbitsFailed = true; return null; });
   const star = resolveName(text).then(r => ({ r, reached: true }), () => ({ r: null, reached: false }));
   const first = await Promise.race([star, body.then(b => (b ? nap(4000).then(() => ({ slow: true })) : star))]);
@@ -4694,7 +4697,7 @@ async function showConstellation(con) {
   if ($('app').dataset.panel === 'open') closePanel();
   $('welcome').hidden = true;
   S.busyUntil = performance.now() + 9000; Sky.flyTo(con.ra, con.dec, con.fov);
-  note(G`${con.name}: a constellation, one of the 88 regions the sky is divided into. Lines join its brightest stars; press any spot of the map to see how it changes over time.`, 16000);
+  note(T('note.dive', { con: con.name }), 14000);
   drawConstellation(con);
 }
 /** Its lines, and more quietly those of its neighbours, over the map; they go when the map is wide again. */
@@ -4922,7 +4925,7 @@ async function pointStart() {
   $('findstop').onclick = () => { findTok++; dropFound(); note(''); };
   // while the phone is held up, the search box finds things in the sky above, and suggests the names on the list
   const placeholder = $('q').placeholder, suggestions = $('suggest').innerHTML;
-  $('q').placeholder = T('find.placeholder');
+  $('q').placeholder = T(isNarrow() ? 'search.short' : 'find.placeholder');
   $('suggest').innerHTML = [...new Set([...all.filter(t => t.kind !== 'target').map(t => t.name), ...Names.constellations(Lang.lang)])].map(n => `<option value="${esc(n)}">`).join('');
   $('q').setAttribute('list', 'suggest'); Finder.hide();
   if (findLater) { const w = findLater; findLater = ''; pointFind(w); }
@@ -5591,7 +5594,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lookpa
   S.embed = q.has('embed');
   if (q.has('debug')) window.__app = { press: openAt, rguide, S, C, findComparisons, usable, gEpoch, scan: () => scanResult, specShape, cmpList: () => cmp, specOpt: () => specPlot.opt, specPts: () => specPlot.pts };      // for inspection from the console
   if (S.embed) document.body.classList.add('embed');
-  Lang.applyStatic();
+  Lang.applyStatic(); if (isNarrow()) $('q').placeholder = T('search.short');          // the long one is cut on a phone
   if (Lang.DEC !== '.') for (const el of document.querySelectorAll('.rulerticks span, .detticks span, #wavelabel')) el.textContent = el.textContent.replace(/(\d)\.(\d)/, `$1${Lang.DEC}$2`);          // the wavelength scales of the HTML: 0,75 µm in the languages that write a comma
   document.title = HOME_TITLE;
   const pick = $('lang');
@@ -5635,6 +5638,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lookpa
   const t = S.targets.find(x => x.slug === q.get('target'));
   if (t) return go({ ra: t.ra, dec: t.dec, size: t.size, target: t, info: t.info || null, ...(t.view || {}), ...(det ? { det } : {}), ...(mode ? { mode } : {}) });
   if (q.has('ra') && q.has('dec')) {
+    await Promise.race([Names.load().catch(() => null), nap(900)]);          // whether it is one of the bright stars decides how far off it is shown
     const st = (q.get('star') || '').split(',').map(Number), track = st.length === 5 && st.every(v => v === v)
       ? { ra2000: st[0], dec2000: st[1], pmra: st[2], pmdec: st[3], plx: st[4] || null, name: q.get('name') || '' } : null;
     return go({ ra: +q.get('ra'), dec: +q.get('dec'), size: +(q.get('fov') || q.get('size') || 5), det, mode, ...(track ? { track } : { press: pressOf(q) }) });

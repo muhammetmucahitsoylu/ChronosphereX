@@ -10,8 +10,8 @@ const L6 = (en, tr, de, fr, es, pl) => ({ en, tr, de, fr, es, pl });
 
 /** The words of the search's list itself. */
 export const WORDS = {
-  ask: L6('What would you like to see?', 'Ne görmek istersiniz?', 'Was möchten Sie sehen?', 'Que voulez-vous voir ?', '¿Qué quieres ver?', 'Co chcesz zobaczyć?'),
-  hint: L6('Or type a name: Andromeda, Betelgeuse, Ceres, M31…', 'Ya da bir ad yazın: Andromeda, Betelgeuse, Ceres, M31…', 'Oder geben Sie einen Namen ein: Andromeda, Beteigeuze, Ceres, M31 …',
+  ask: L6('What would you like to see?', 'Ne görmek istersin?', 'Was möchten Sie sehen?', 'Que voulez-vous voir ?', '¿Qué quieres ver?', 'Co chcesz zobaczyć?'),
+  hint: L6('Or type a name: Andromeda, Betelgeuse, Ceres, M31…', 'Ya da bir ad yaz: Andromeda, Betelgeuse, Ceres, M31…', 'Oder geben Sie einen Namen ein: Andromeda, Beteigeuze, Ceres, M31 …',
     'Ou tapez un nom : Andromède, Bételgeuse, Cérès, M31…', 'O escribe un nombre: Andrómeda, Betelgeuse, Ceres, M31…', 'Albo wpisz nazwę: Andromeda, Betelgeza, Ceres, M31…'),
   back: L6('All topics', 'Bütün konular', 'Alle Themen', 'Tous les thèmes', 'Todos los temas', 'Wszystkie tematy'),
   searchFor: L6('Search the archives for “{q}”', 'Arşivlerde ara: “{q}”', 'In den Archiven suchen: „{q}“', 'Chercher « {q} » dans les archives', 'Buscar «{q}» en los archivos', 'Szukaj w archiwach: „{q}”'),
@@ -136,7 +136,7 @@ export const ITEMS = {
     words: ['red dwarf', 'kırmızı cüce', 'roter zwerg', 'naine rouge', 'enana roja', 'czerwony karzeł'],
     note: L6('Barnard’s Star and Epsilon Indi B', 'Barnard Yıldızı ve Epsilon Indi B', 'Barnards Pfeilstern und Epsilon Indi B', 'Étoile de Barnard et Epsilon Indi B', 'Estrella de Barnard y Epsilon Indi B', 'Gwiazda Barnarda i Epsilon Indi B'),
     tell: L6('Look at the dips: in the brown dwarf, water vapour carves deep hollows at 1.4 and 1.9 µm and methane holds its light down around 3.3 µm, then the light leaps up near 4 µm. The red dwarf’s spectrum falls away smoothly.',
-      'Çukurlara bakın: kahverengi cücede su buharı 1,4 ve 1,9 µm’de derin çukurlar açar, metan 3,3 µm civarında ışığı bastırır, sonra ışık 4 µm yakınında birden yükselir. Kırmızı cücenin spektrumu ise düzgünce iner.',
+      'Çukurlara bak: kahverengi cücede su buharı 1,4 ve 1,9 µm’de derin çukurlar açar, metan 3,3 µm civarında ışığı bastırır, sonra ışık 4 µm yakınında birden yükselir. Kırmızı cücenin spektrumu ise düzgünce iner.',
       'Achten Sie auf die Senken: Beim Braunen Zwerg gräbt Wasserdampf bei 1,4 und 1,9 µm tiefe Mulden, und Methan drückt das Licht um 3,3 µm nieder; nahe 4 µm steigt es dann steil an. Das Spektrum des Roten Zwergs fällt gleichmäßig ab.',
       'Regardez les creux : dans la naine brune, la vapeur d’eau creuse de profondes dépressions à 1,4 et 1,9 µm et le méthane écrase la lumière vers 3,3 µm, puis elle remonte d’un coup près de 4 µm. Le spectre de la naine rouge, lui, descend régulièrement.',
       'Fíjate en los valles: en la enana marrón, el vapor de agua abre huecos profundos en 1,4 y 1,9 µm y el metano hunde la luz hacia 3,3 µm; luego sube de golpe cerca de 4 µm. El espectro de la enana roja baja de forma suave.',
