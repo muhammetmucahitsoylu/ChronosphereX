@@ -609,7 +609,7 @@ function render() {
   const win = dusk && dawn && dawn.t > dusk.t ? { from: dusk.t, to: dawn.t } : null;
   const eve = darkNow ? [...civil].reverse().find(e => !e.up && e.t <= now)?.t ?? now : dusk?.t, along = t => 100 * (t - eve) / (dawn.t - eve);          // the whole night, for the bars
   if (win) clouds(darkNow ? now : dusk.t, dawn.t); else { cloudRun++; $('clouds').hidden = true; }
-  $('planets').hidden = !win;
+  $('planets').hidden = !win; if (win && location.hash === '#planets' && !render.went) { render.went = true; setTimeout(() => $('planets').scrollIntoView({ block: 'start' }), 60); }          // asked for from a planet's page
   if (win) {
     const rows = PLANETS.map(id => {
       let best = null, first = null, last = null;

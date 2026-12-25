@@ -368,11 +368,11 @@ function onData(det) {
   const D = S.dets[det];
   D.frames.sort((a, b) => a.mjd - b.mjd);
   if (det === S.det) {
-    setStatus(D.done ? '' : simpleCard() ? G`Loading the pictures (${D.frames.length} of ${D.total})` : G`Loading detector ${det}: ${D.frames.length} of ${D.total} exposures`, D.done ? 0 : D.frames.length / Math.max(1, D.total));
+    setStatus(D.done ? '' : simpleCard() || S.track?.body ? G`Loading the pictures (${D.frames.length} of ${D.total})` : G`Loading detector ${det}: ${D.frames.length} of ${D.total} exposures`, D.done ? 0 : D.frames.length / Math.max(1, D.total));
     rebuild();
   } else if ((S.mode === 'bands' || S.mode === 'trail') && D.done) { rebuild();
   } else if (!S.dets[S.det]?.loading) {
-    setStatus(D.done ? '' : simpleCard() ? G`Loading the rest of the measurements (${D.frames.length} of ${D.total})` : G`Loading detector ${det} for the spectrum: ${D.frames.length} of ${D.total}`, D.done ? 0 : D.frames.length / Math.max(1, D.total));
+    setStatus(D.done ? '' : simpleCard() || S.track?.body ? G`Loading the rest of the measurements (${D.frames.length} of ${D.total})` : G`Loading detector ${det} for the spectrum: ${D.frames.length} of ${D.total}`, D.done ? 0 : D.frames.length / Math.max(1, D.total));
   }
   renderDets();
   refreshPlots();
@@ -2455,7 +2455,7 @@ function renderAbout() {
   const gloss = t ? G((simpleCard() && PLAIN_BLURB[t.slug]) || t.blurb)
     : top ? [topicSay(top.kind),          // then what is measured in the middle, unless it is the same kind of thing (the Pleiades: an open cluster)
       i.type && !(TOPIC_CODE[top.kind] && Info.gloss(i.otype, i.sptype) === Info.gloss(TOPIC_CODE[top.kind])) ? G`Measured in the middle of the field: ${G(i.type)}.` : ''].filter(Boolean).join(' ')
-    : i ? i.gloss || Info.gloss(i.otype, i.sptype)
+    : i ? i.gloss || (k?.body ? T('body.say') : Info.gloss(i.otype, i.sptype))
     : mv ? G`${mv.name} was at this spot in the year 2000, which is where catalogues still list it. It moves ${fx(mvPm, 1)}″ a year and is now ${fx((mv.dist / 60), 1)}′ away.`
       : S.infoState === 'failed' ? G`The catalogue that names objects could not be reached just now, so this spot is not identified.`
         : S.infoState === 'done' ? G`No catalogue lists an object exactly here. SPHEREx still has images of this patch: what do you see?` : '';
@@ -2521,7 +2521,7 @@ function renderAbout() {
   const head = plain ? G(i.type) : name;
   const say = plain ? [gloss && gloss.length > 40 ? gloss : '', T('panel.noname', { id: name })].filter(Boolean).join(' ') : gloss;
   el.innerHTML = `<div class="toprow">
-      <div class="idblock"><p class="kind">${kindLine}</p><h1>${esc(head)}</h1>${say ? `<p class="gloss">${esc(say)}</p>` : ''}${mv ? G`<p class="gomoved"><button type="button" class="cta" id="gomoved">Go to where it is now</button></p>` : ''}</div>
+      <div class="idblock"><p class="kind">${kindLine}</p><h1>${esc(head)}</h1>${say ? `<p class="gloss">${esc(say)}${/^(Mars|Jupiter|Saturn)$/.test(k?.body?.name) ? ` <a href="tonight.html#planets">${esc(T('note.tonightLink'))}</a>` : ''}</p>` : ''}${mv ? G`<p class="gomoved"><button type="button" class="cta" id="gomoved">Go to where it is now</button></p>` : ''}</div>
       ${thumb}<div class="headbtns"><button type="button" class="close" id="closepanel" title="${G`Close and return to the map`}" aria-label="${G`Close`}">×</button>
         <button type="button" class="roundbtn ic ic-facts factsbtn" id="factsbtn" lang="${Lang.lang}" aria-expanded="${open}" aria-controls="factsbody" title="${esc(T('panel.facts'))}" aria-label="${esc(T('panel.facts'))}"></button>
         ${S.embed ? '' : `<button type="button" class="roundbtn ic ic-howread howto" id="howto" lang="${Lang.lang}" title="${esc(T('coach.openTitle'))}" aria-label="${esc(T('coach.open'))}"></button>`}</div>
@@ -3454,7 +3454,7 @@ async function openBody(text, when = null, view = {}, known = null) {
   } catch (e) { console.error(e); say(orbitsDown(), 9000); return true; }
   if (tok !== S.openTok) return true;
   const at = Bodies.pathAt(fine.rows), p0 = at(v.from), p1 = at(v.to), dwarf = Info.bodyName(o) === Info.localName(b.name) && o.num;
-  const body = { number: o.num, id: o.num || b.code || b.name, code: b.code, kind: b.kind, query: text, mag: v.v, sun: v.sun, earth: v.delta, from: v.from, to: v.to,
+  const body = { name: b.name, number: o.num, id: o.num || b.code || b.name, code: b.code, kind: b.kind, query: text, mag: v.v, sun: v.sun, earth: v.delta, from: v.from, to: v.to,
     moved: p0 && p1 ? sepArcsec(p0.ra, p0.dec, p1.ra, p1.dec) : 0, source: 'Miriade (IMCCE)', visits: visits.map(x => ({ mjd: x.mjd, t0: x.from, t1: x.to, stops: x.inField })) };
   const wiki = b.kind === 'planet' ? [`${b.name} (planet)`, b.name] : b.kind === 'comet' ? [b.name, `Comet ${b.name.replace(/^\S+\//, '')}`] : dwarf ? [`${b.name} (dwarf planet)`, b.name] : o.num ? [`${o.num} ${b.name}`] : [b.name];
   say(''); $('q').value = name;
@@ -4955,7 +4955,7 @@ async function pointStart() {
     if (told[key]) return told[key];
     const c = Names.findConstellation(key, Lang.lang), star = Names.brightest(key); if (!c) return '';
     const top = 90 - Math.abs(here.lat - c.dec), low = Math.abs(here.lat + c.dec) - 90, day = ((c.ra / 15 - 9 + 24) % 24) / 24 * 365.25;          // at nine in the evening the Sun stands nine hours west of the south; it was at right ascension 0 on 20 March
-    const seen = top < 12 ? T('con.never') : low > 8 && c.dec * here.lat > 0 ? T('con.always') : T('con.best', { m: month.format(Date.UTC(2027, 2, 20) + day * 86400000) });
+    const seen = top + c.fov / 2.8 < 3 ? T('con.never') : top < 12 ? T('con.part') : low > 8 && c.dec * here.lat > 0 ? T('con.always') : T('con.best', { m: month.format(Date.UTC(2027, 2, 20) + day * 86400000) });
     return told[key] = [star && T('con.bright', { n: star }), seen].filter(Boolean).join(' · ');
   };
   pointPress = (x, y) => { const c = outlook.nameAt(x, y); if (!c) return false; picked = c; pickedTill = performance.now() + 9000; saidAt = 0; return true; };
