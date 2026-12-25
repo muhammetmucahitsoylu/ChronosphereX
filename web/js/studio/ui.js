@@ -242,7 +242,7 @@ function buildKinds() {
   const desc = r => T[`r_${r}_d_${S.tel}`] || T[`r_${r}_d`];
   $('kind').innerHTML = kindsOf(S.tel).map(r => `<button type="button" role="radio" data-r="${r}"${r === 'own' ? ' class="proonly"' : ''}><i class="sw ${r}"></i><b>${T['r_' + r]}</b><span>${desc(r)}</span></button>`).join('');
   $('kind2').innerHTML = kindsOf(S.doc?.tel || S.tel).map(r => `<button type="button" data-r="${r}"${r === 'own' ? ' class="proonly"' : ''}>${T['r_' + r]}</button>`).join('');
-  $('kind2').hidden = $('h_kind2').hidden = kindsOf(S.doc?.tel || S.tel).length < 2;          // DSS: one kind only, nothing to choose
+  $('kind2').hidden = $('h_kind2').hidden = kindsOf(S.doc?.tel || S.tel).filter(r => r !== 'own' || S.mode === 'pro').length < 2;          // one kind only (DSS, and WISE in Simple): nothing to choose
 }
 /** The ready places: the telescope's own where it has only a few (Roman), else the list for all. */
 function buildPlaces() { $('places').innerHTML = PLACES.map((p, i) => ((p[7] === S.tel || !p[7]) && !!p[7] === !!TELS[S.tel].fields ? `<button type="button" class="chip" data-p="${i}">${T[p[0]]}</button>` : '')).join(''); }
@@ -703,15 +703,16 @@ const log = (lo, hi) => ({ to: v => Math.log(v / lo) / Math.log(hi / lo), from: 
 
 function buildBasic() {
   const host = $('basic'), d = S.doc, base = baseOf(d), lk = { ...DEFAULT_LOOK, ...(base?.look || {}) }; host.innerHTML = '';
+  const grey = d.layers.every(L => L.on === false || (L.color[0] === L.color[1] && L.color[1] === L.color[2]));          // a black-and-white picture (DSS) has no colour to turn up or to smooth
   slider(host, T.bright, -2, 2, 0.02, () => d.look.bright ?? 0, v => { d.look.bright = v; }, v => (v > 0 ? '+' : '') + num(v, 1), true, '', lk.bright);
   slider(host, T.contrast, -0.6, 0.9, 0.02, () => d.look.contrast ?? 0, v => { d.look.contrast = v; }, v => (v > 0 ? '+' : '') + num(v, 1), true, '', lk.contrast);
-  slider(host, T.colour, 0, 2.4, 0.02, () => d.look.sat ?? 1, v => { d.look.sat = v; }, v => num(v, 1), true, '', lk.sat);
+  if (!grey) slider(host, T.colour, 0, 2.4, 0.02, () => d.look.sat ?? 1, v => { d.look.sat = v; }, v => num(v, 1), true, '', lk.sat);
   // faint detail: the strength of every layer's curve, as a multiple of the recipe's own
   const k0 = L => base?.layers.find(x => x.id === L.id)?.k ?? 8, s0 = base?.stretch?.k ?? 10;
   const now = () => (d.blend === 'ratio' ? Math.log2((d.stretch?.k ?? s0) / s0) / 2 : (d.layers[0] ? Math.log2(d.layers[0].k / k0(d.layers[0])) / 2 : 0));
   slider(host, T.faint, -1.5, 1.5, 0.02, now, v => { const m = Math.pow(4, v); for (const L of d.layers) L.k = clamp(k0(L) * m, 0.3, 400); if (d.stretch) d.stretch.k = clamp(s0 * m, 0.3, 400); }, v => (v > 0 ? '+' : '') + num(v, 1), true, 'faint', 0);
   slider(host, T.sharp, 0, 1.6, 0.02, () => d.look.sharpen ?? 0, v => { d.look.sharpen = v; }, v => num(v, 1), true, '', lk.sharpen);
-  slider(host, T.speckle, 0, 6, 0.1, () => d.look.chroma ?? 0, v => { d.look.chroma = v; }, v => num(v, 1), true, '', lk.chroma);
+  if (!grey) slider(host, T.speckle, 0, 6, 0.1, () => d.look.chroma ?? 0, v => { d.look.chroma = v; }, v => num(v, 1), true, '', lk.chroma);
 }
 
 const rgbHex = c => '#' + c.map(v => Math.round(clamp(v, 0, 1) * 255).toString(16).padStart(2, '0')).join('');
