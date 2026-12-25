@@ -91,7 +91,7 @@ export function moonFace(x, at, r, sunward, north, lit, { day = 0, alpha = 1, K 
 }
 /** Draw the sky on `x` around (cx, cy) with radius R. `k`: how large the words are. `words`: 0 to 1, how far the names have come up. `spin`: degrees the sky is still turned by. `dark`: without the light of day.
  *  `art`: for a picture to keep, its colours (see LOOKS): a ring of degrees round the sky, and only the names of the Moon, the planets and a few stars. `bare`: without any words. `trail`: the stars drawn as the arcs they went through in the last so many degrees, as on a long exposure. `thick`: how large the stars are, where not as the sky. `all`: the constellations' names too. `mark`: a direction with a ring round it. `quick`: for a sky that moves: no stars below the fifth magnitude, plainer words. */
-export function draw(x, cx, cy, R, k, s, { words = 1, spin = 0, fine = 1100, dark = false, art = null, bare = false, trail = 0, thick = 0, all = false, mark = null, quick = false } = {}) {
+export function draw(x, cx, cy, R, k, s, { words = 1, spin = 0, fine = 1100, dark = false, art = null, bare = false, trail = 0, thick = 0, all = false, mark = null, quick = false, sides = null } = {}) {
   const M = spin ? frame(s.ms, s.lat, s.lon, spin) : s.M, K = thick || R / 170, scale = x.getTransform().a || 1;
   const put = ([e, n, u]) => { const z = Math.acos(u > 1 ? 1 : u < -1 ? -1 : u), h = Math.hypot(e, n) || 1e-9, r = z / (Math.PI / 2) * R; return [cx - e / h * r, cy - n / h * r]; };
   const disc = new Path2D(); disc.arc(cx, cy, R, 0, 2 * Math.PI);
@@ -166,7 +166,7 @@ export function draw(x, cx, cy, R, k, s, { words = 1, spin = 0, fine = 1100, dar
   // ---- the names. Moon, Sun and planets first, then the brightest stars, then the constellations where there is room.
   x.save(); x.globalAlpha = words;
   const taken = marks.map(m => [m.at[0] - m.r, m.at[1] - m.r, m.at[0] + m.r, m.at[1] + m.r]);
-  const free = b => taken.every(t => b[0] > t[2] || b[2] < t[0] || b[1] > t[3] || b[3] < t[1]) && [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].every(([u, v]) => Math.hypot(u - cx, v - cy) < R - 1.5 * k);
+  const free = b => taken.every(t => b[0] > t[2] || b[2] < t[0] || b[1] > t[3] || b[3] < t[1]) && [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].every(([u, v]) => Math.hypot(u - cx, v - cy) < R - 1.5 * k && (!sides || (u > 4 * k && v > 4 * k && u < sides[0] - 4 * k && v < sides[1] - 4 * k)));          // sides: those of a picture smaller than the sky's circle
   const word = (name, a, b, colour, dark = 0.9) => { x.textAlign = 'left'; if (quick) { x.strokeStyle = 'rgba(4,7,18,.6)'; x.lineWidth = 2.5 * k; x.lineJoin = 'round'; x.strokeText(name, a, b); x.fillStyle = colour; x.fillText(name, a, b); return; } x.fillStyle = colour; x.shadowColor = `rgba(4,7,18,${dark})`; x.shadowBlur = 5 * k * scale; for (let i = 0; i < 3; i++) x.fillText(name, a, b); x.shadowBlur = 0; x.shadowColor = 'transparent'; };          // a soft dark behind the letters, no hard edge
   const beside = (m, H, sure) => {
     const w = x.measureText(m.name).width, g_ = m.r + 4 * k, [a, b] = m.at;
@@ -182,7 +182,7 @@ export function draw(x, cx, cy, R, k, s, { words = 1, spin = 0, fine = 1100, dar
     return false;
   };
   const face = (size, weight) => (art ? `italic 400 ${size * 1.28 * k}px ${css('--serif')}` : `${weight} ${size * k}px ${css('--sans')}`);
-  x.font = face(13, 600); for (const m of marks) beside(m, 15 * k, true);
+  x.font = face(13, 600); for (const m of marks) if (!sides || (m.at[0] > 0 && m.at[1] > 0 && m.at[0] < sides[0] && m.at[1] < sides[1])) beside(m, 15 * k, true);
   x.font = face(11.5, 500); let left = art ? (all ? 9 : 5) : 9;
   for (const o of bright) { if (!left) break; const p = turn(M, o.v); if (p[2] < 0.06) continue; if (beside({ at: put(p), r: 3.2 * K, name: o.name, colour: '#dfe8fa' }, 13 * k, false)) left--; }
   x.font = art ? `400 ${(all === true ? 8.6 : all) * k}px ${css('--sans')}` : `400 ${10.5 * k}px ${css('--sans')}`; if (art) spaced(x, 1.6 * k);

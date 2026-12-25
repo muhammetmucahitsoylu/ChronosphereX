@@ -28,7 +28,7 @@ function paint(at = num('at') ?? Date.now()) {
   if (!place) return;
   const k = devicePixelRatio || 1, w = Math.round(innerWidth * k), h = Math.round(innerHeight * k); if (c.width !== w) c.width = w; if (c.height !== h) c.height = h;
   const x = c.getContext('2d'), R = Math.hypot(w, h) * 0.53; x.textBaseline = 'middle';
-  draw(x, w / 2, h / 2, R, Math.max(1, h / 820), scene(at, place.lat, place.lon), { art: LOOK, words: q.get('names') === '0' ? 0 : 1, dark: true, fine: 2200, thick: h / 520 });
+  draw(x, w / 2, h / 2, R, Math.max(1, h / 820), scene(at, place.lat, place.lon), { art: LOOK, words: q.get('names') === '0' ? 0 : 1, dark: true, fine: 2200, thick: h / 520, sides: [w, h] });
 }
 const parts = new Set(), all = new Promise(done => load(p => { parts.add(p); if (['stars', 'names', 'way', 'moon'].every(k => parts.has(k))) done(); }));
 place = num('lat') !== null && num('lon') !== null ? { lat: num('lat'), lon: num('lon') } : await where(lang).catch(() => null) || { lat: 39.9, lon: 32.9 };

@@ -7,11 +7,18 @@
 <script src="js/tabs.js"></script>
 <meta name="theme-color" content="#0a0d13">
 <script src="js/look.js"></script>
-<title>The light's fingerprint · ChronosphereX</title>
-<meta name="description" content="A game played on real NASA SPHEREx spectra: every substance swallows its own colours of light. Find the traces of water, methane, carbon dioxide and carbon monoxide, then work out what the object is.">
+<title>The light’s fingerprint: a game about what stars are made of · ChronosphereX</title>
+<meta name="description" content="Every substance swallows its own colours of light. Find water, methane, carbon dioxide and carbon monoxide in the light of real objects measured by NASA’s SPHEREx, then work out what each one is.">
 <link rel="canonical" href="https://chronospherex.com/fingerprint.html">
-<meta property="og:title" content="The light's fingerprint · ChronosphereX">
-<meta property="og:description" content="Real SPHEREx spectra. Find the traces of water, methane, carbon dioxide and carbon monoxide, then work out what it is.">
+<link rel="alternate" hreflang="en" href="https://chronospherex.com/fingerprint.html">
+<link rel="alternate" hreflang="tr" href="https://chronospherex.com/tr/fingerprint.html">
+<link rel="alternate" hreflang="es" href="https://chronospherex.com/es/fingerprint.html">
+<link rel="alternate" hreflang="de" href="https://chronospherex.com/de/fingerprint.html">
+<link rel="alternate" hreflang="fr" href="https://chronospherex.com/fr/fingerprint.html">
+<link rel="alternate" hreflang="pl" href="https://chronospherex.com/pl/fingerprint.html">
+<link rel="alternate" hreflang="x-default" href="https://chronospherex.com/fingerprint.html">
+<meta property="og:title" content="The light’s fingerprint: a game about what stars are made of">
+<meta property="og:description" content="Every substance swallows its own colours of light. Find water, methane, carbon dioxide and carbon monoxide in the light of real objects measured by NASA’s SPHEREx, then work out what each one is.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chronospherex.com/fingerprint.html">
 <meta property="og:image" content="https://chronospherex.com/share.jpg">
@@ -253,12 +260,12 @@ const STR = {
     loading: 'Cargando…', failed: 'No se pudieron cargar los objetos. Comprueba la conexión.', dec: ',' },
 };
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
-let lang = q.get('lang');
+let lang = q.get('lang') || (document.querySelector('base') && document.documentElement.lang);          // web/tr/ and the others: that language's own address (scripts/build_sky_pages.mjs)
 try { lang = lang || localStorage.getItem('chrono-lang'); } catch { /* private mode */ }
 if (!STR[lang]) lang = (navigator.languages || [navigator.language || 'en']).map(l => l.slice(0, 2).toLowerCase()).find(l => STR[l]) || 'en';
 const T = STR[lang], fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
-document.documentElement.lang = lang; $('lang').value = lang;
-$('lang').onchange = () => { try { localStorage.setItem('chrono-lang', $('lang').value); } catch { /* private mode */ } q.set('lang', $('lang').value); location.search = q.toString(); };
+const own = document.documentElement.lang === lang; document.documentElement.lang = lang; $('lang').value = lang;          // own: the head already speaks this language
+$('lang').onchange = () => { try { localStorage.setItem('chrono-lang', $('lang').value); } catch { /* private mode */ } q.set('lang', $('lang').value); location.href = new URL(`fingerprint.html?${q}`, document.baseURI); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const SUBS = ['h2o', 'ch4', 'co2', 'co'], F = { h2o: 'H₂O', ch4: 'CH₄', co2: 'CO₂', co: 'CO' };
 const COL = { h2o: '#4cc9f0', ch4: '#ff7b39', co2: '#c9a0ff', co: '#f2c14e' };
@@ -267,7 +274,7 @@ const book = new Set(store('chrono-fp-book') || []);          // what has been w
 let POOL = [], obj = null, spec = null, step = -1, n = store('chrono-fp-n') || 0, picks = new Set(), phase = 'ask';
 $('from').textContent = { en: 'Sources', tr: 'Kaynaklar', de: 'Quellen', fr: 'Sources', pl: 'Źródła', es: 'Fuentes' }[lang];
 for (const [id, k] of [['title', 'title'], ['lede', 'lede'], ['again', 'again'], ['credit', 'credit'], ['moresum', 'moreSum'], ['moretext', 'moreText'], ['cap', 'cap']]) $(id).textContent = T[k];
-document.title = `${T.title} · ChronosphereX`;
+if (!own) document.title = `${T.title} · ChronosphereX`;
 
 /** Which of the four kinds the traces alone tell: methane → very cold; water without methane → a cool dwarf; ice → behind a cloud; none at all → hotter. */
 function kindOf(o) {

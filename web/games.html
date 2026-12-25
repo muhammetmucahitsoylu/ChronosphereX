@@ -7,11 +7,18 @@
 <script src="js/tabs.js"></script>
 <meta name="theme-color" content="#0a0d13">
 <script src="js/look.js"></script>
-<title>Games · ChronosphereX</title>
-<meta name="description" content="Games played on real telescope data: find the dot that moved across the years, and read the traces of water, methane and ice in the light of real objects measured by NASA's SPHEREx.">
+<title>Space games with real telescope data · ChronosphereX</title>
+<meta name="description" content="Free space games in the browser, played on real telescope data: find the dot that moved between two pictures of the sky, and read what an object is made of from its light.">
 <link rel="canonical" href="https://chronospherex.com/games.html">
-<meta property="og:title" content="Games · ChronosphereX">
-<meta property="og:description" content="Find the dot that moved. Read the fingerprints in starlight. Real telescope data.">
+<link rel="alternate" hreflang="en" href="https://chronospherex.com/games.html">
+<link rel="alternate" hreflang="tr" href="https://chronospherex.com/tr/games.html">
+<link rel="alternate" hreflang="es" href="https://chronospherex.com/es/games.html">
+<link rel="alternate" hreflang="de" href="https://chronospherex.com/de/games.html">
+<link rel="alternate" hreflang="fr" href="https://chronospherex.com/fr/games.html">
+<link rel="alternate" hreflang="pl" href="https://chronospherex.com/pl/games.html">
+<link rel="alternate" hreflang="x-default" href="https://chronospherex.com/games.html">
+<meta property="og:title" content="Space games with real telescope data">
+<meta property="og:description" content="Free space games in the browser, played on real telescope data: find the dot that moved between two pictures of the sky, and read what an object is made of from its light.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chronospherex.com/games.html">
 <meta property="og:image" content="https://chronospherex.com/share.jpg">
@@ -108,12 +115,13 @@ const STR = {
     from: 'Imágenes: NASA WISE, NEOWISE y SPHEREx, de NASA/IPAC (IRSA).', fine: 'Lo que resuelvas se queda en este dispositivo.' },
 };
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
-let lang = q.get('lang');
+let lang = q.get('lang') || (document.querySelector('base') && document.documentElement.lang);          // web/tr/ and the others: that language's own address (scripts/build_sky_pages.mjs)
 try { lang = lang || localStorage.getItem('chrono-lang'); } catch { /* private mode */ }
 if (!STR[lang]) lang = (navigator.languages || [navigator.language || 'en']).map(l => l.slice(0, 2).toLowerCase()).find(l => STR[l]) || 'en';
 const T = STR[lang], fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
-document.documentElement.lang = lang; $('lang').value = lang; document.title = `${T.title} · ChronosphereX`;
-$('lang').onchange = () => { try { localStorage.setItem('chrono-lang', $('lang').value); } catch { /* private mode */ } q.set('lang', $('lang').value); location.search = q.toString(); };
+$('lang').value = lang;
+if (document.documentElement.lang !== lang) { document.documentElement.lang = lang; document.title = `${T.title} · ChronosphereX`; }
+$('lang').onchange = () => { try { localStorage.setItem('chrono-lang', $('lang').value); } catch { /* private mode */ } q.set('lang', $('lang').value); location.href = new URL(`games.html?${q}`, document.baseURI); };
 $('from').textContent = { en: 'Sources', tr: 'Kaynaklar', de: 'Quellen', fr: 'Sources', pl: 'Źródła', es: 'Fuentes' }[lang]; $('source').textContent = T.from;
 for (const k of ['title', 'lede', 'dailyt', 'dailys', 'movert', 'movers', 'fpt', 'fps', 'fine']) $(k).textContent = T[k];
 const get = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
@@ -125,7 +133,7 @@ let played = false; try { played = !!localStorage.getItem('chrono-played'); } ca
 $('movere').textContent = played ? T.moverDone : '';
 const fpBook = (get('chrono-fp-book') || []).length;
 $('fpe').textContent = fpBook ? fill(T.fpBook, { n: fpBook }) : T.fpNew;
-for (const a of document.querySelectorAll('a.card')) { const u = new URL(a.getAttribute('href'), location.href); u.searchParams.set('lang', lang); a.href = u.pathname.split('/').pop() + u.search; }
+for (const a of document.querySelectorAll('a.card')) { const u = new URL(a.getAttribute('href'), document.baseURI); u.searchParams.set('lang', lang); a.href = u.pathname.split('/').pop() + u.search; }
 </script>
 </body>
 </html>

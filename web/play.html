@@ -7,11 +7,18 @@
 <script src="js/tabs.js"></script>
 <meta name="theme-color" content="#0a0d13">
 <script src="js/look.js"></script>
-<title>Find the dot that moved · ChronosphereX</title>
-<meta name="description" content="A game played on real telescope images: two pictures of the same patch of sky, taken years apart by NASA's WISE, flip back and forth. One dot has moved. Find it, the way Pluto was found in 1930. Ten levels, each harder than the last.">
+<title>Find the dot that moved: a game with real pictures of the sky · ChronosphereX</title>
+<meta name="description" content="Two real pictures of the same patch of sky, taken years apart by NASA’s WISE telescope. One dot has moved: can you find it? Ten levels, and a new patch of sky every day.">
 <link rel="canonical" href="https://chronospherex.com/play.html">
-<meta property="og:title" content="Find the dot that moved · ChronosphereX">
-<meta property="og:description" content="Two real images of the same sky, years apart. One dot has moved. Can you find it? Ten levels, each harder.">
+<link rel="alternate" hreflang="en" href="https://chronospherex.com/play.html">
+<link rel="alternate" hreflang="tr" href="https://chronospherex.com/tr/play.html">
+<link rel="alternate" hreflang="es" href="https://chronospherex.com/es/play.html">
+<link rel="alternate" hreflang="de" href="https://chronospherex.com/de/play.html">
+<link rel="alternate" hreflang="fr" href="https://chronospherex.com/fr/play.html">
+<link rel="alternate" hreflang="pl" href="https://chronospherex.com/pl/play.html">
+<link rel="alternate" hreflang="x-default" href="https://chronospherex.com/play.html">
+<meta property="og:title" content="Find the dot that moved: a game with real pictures of the sky">
+<meta property="og:description" content="Two real pictures of the same patch of sky, taken years apart by NASA’s WISE telescope. One dot has moved: can you find it? Ten levels, and a new patch of sky every day.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chronospherex.com/play.html">
 <meta property="og:image" content="https://chronospherex.com/share.jpg">
@@ -129,7 +136,7 @@
   <main>
     <h1 id="title">Find the dot that moved</h1>
     <p class="lede" id="intro"></p>
-    <p class="dailygo"><a id="dailylink" href="?daily=1"></a></p>
+    <p class="dailygo"><a id="dailylink" href="play.html?daily=1"></a></p>
     <!-- in the Android app: a reminder every evening for today's board (the app's own notification) -->
     <p class="remind" id="remindrow" hidden><button type="button" id="remindbtn" aria-pressed="false"></button><span id="remindsay" hidden></span></p>
     <div id="game">
@@ -151,7 +158,7 @@
       <div class="btns">
         <button type="button" class="go" id="share"></button>
         <button type="button" id="again"></button>
-        <a class="btn" id="todaybtn" href="?daily=1"></a>
+        <a class="btn" id="todaybtn" href="play.html?daily=1"></a>
         <a class="btn" id="tool" href="./"></a>
       </div>
     </section>
@@ -232,9 +239,9 @@ const STR = {
       proxima: 'Gwiazda najbliższa Słońcu.', epsindib: 'Dwa brązowe karły, które wyglądają jak jeden punkt.', luhman16: 'Najbliższa para brązowych karłów.', wise0855: 'Najchłodniejszy znany brązowy karzeł.', 'barnard-1yr': 'Żadna gwiazda nie przemierza naszego nieba szybciej, a mimo to w ciągu roku przesunęła się tylko tyle.', 'wise0855-2yr': 'Znów najchłodniejszy brązowy karzeł, w odstępie dwóch lat. Właśnie tak znaleziono go w 2014 roku: słaby punkt, który się przesunął.', ugps0722: 'Brązowy karzeł odległy o 13 lat świetlnych, odkryty dopiero w 2010 roku.', wise1639: 'Brązowy karzeł odległy o 16 lat świetlnych, jeden z najchłodniejszych znanych.', twomass0415: 'Brązowy karzeł odległy o 19 lat świetlnych, odkryty w 2002 roku.', wise1506: 'Brązowy karzeł odległy o 16,8 roku świetlnego, odkryty w 2011 roku na zdjęciach WISE NASA.', twomass0939: 'Brązowy karzeł odległy o 16,6 roku świetlnego, odkryty w 2005 roku.', wise1741: 'Brązowy karzeł odległy o 18,5 roku świetlnego, odkryty w 2011 roku na zdjęciach WISE NASA.', wise0254: 'Brązowy karzeł odległy o 17,6 roku świetlnego, odkryty w 2011 roku na zdjęciach WISE NASA.', wise0410: 'Brązowy karzeł odległy o 21,6 roku świetlnego: jeden z pierwszych karłów typu Y, najzimniejszego rodzaju, odkryty w 2011 roku.' } },
 };
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
-let lang = q.get('lang');
+let lang = q.get('lang') || (document.querySelector('base') && document.documentElement.lang);          // web/tr/ and the others: that language's own address (scripts/build_sky_pages.mjs)
 try { lang = lang || localStorage.getItem('chrono-lang'); } catch { /* private mode */ }          // the language picked on the main page
-try { if (q.get('lang') && STR[q.get('lang')]) localStorage.setItem('chrono-lang', q.get('lang')); } catch { /* private mode */ }          // a language in the address is a choice, as on the main page (the app's first start from a shortcut brings one)
+try { if ((q.get('lang') || document.querySelector('base')) && STR[lang]) localStorage.setItem('chrono-lang', lang); } catch { /* private mode */ }          // a language in the address is a choice, as on the main page (the app's first start from a shortcut brings one)
 if (!STR[lang]) lang = (navigator.languages || [navigator.language || 'en']).map(l => l.slice(0, 2).toLowerCase()).find(l => STR[l]) || 'en';
 const T = STR[lang], fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
 // What a wrong tap says: the first what to look for, the second (one try left) that the ring holds the dot.
@@ -247,8 +254,8 @@ const TIPS = {
   pl: ['Szukaj jedynego punktu, który nie stoi w miejscu: skacze tam i z powrotem między dwoma obrazami.', 'Ostatnia próba: punkt, który się przesunął, jest w żółtym pierścieniu.'],
 }[lang] || null;
 const secs = ms => (ms / 1000).toFixed(1).replace('.', T.dec);
-document.documentElement.lang = lang; document.title = `${T.title} · ChronosphereX`;
-$('lang').value = lang; $('lang').onchange = e => { location.search = `?lang=${e.target.value}`; };
+if (document.documentElement.lang !== lang) { document.documentElement.lang = lang; document.title = `${T.title} · ChronosphereX`; }
+$('lang').value = lang; $('lang').onchange = e => { location.href = new URL(`play.html?lang=${e.target.value}`, document.baseURI); };
 $('from').textContent = { en: 'Sources', tr: 'Kaynaklar', de: 'Quellen', fr: 'Sources', pl: 'Źródła', es: 'Fuentes' }[lang];
 for (const [id, key] of [['title', 'title'], ['intro', 'intro'], ['cardtitle', 'cardTitle'], ['cardbody', 'cardBody'], ['cardgo', 'cardGo'], ['show', 'show'], ['how', 'how'], ['credit', 'credit'], ['share', 'share'], ['again', 'again'], ['tool', 'tool']]) $(id).textContent = T[key];
 $('tool').href = `./?lang=${lang}`; document.querySelector('.logo').href = `./?lang=${lang}`;
@@ -287,7 +294,7 @@ function todays(d) {
 }
 if (daily) { document.body.classList.add('daily'); $('title').textContent = `${T.daily} #${TODAY.no}`; $('intro').textContent = T.dailyIntro; document.title = `${T.daily} #${TODAY.no} · ChronosphereX`; }
 $('dailylink').textContent = daily ? `${T.levelsGo} →` : `★ ${T.daily} #${TODAY.no}${kept().days?.[TODAY.key] ? ' ✓' : ''} →`;
-$('dailylink').href = `?daily=${daily ? 0 : 1}&lang=${lang}`;
+$('dailylink').href = `play.html?daily=${daily ? 0 : 1}&lang=${lang}`;
 // In the Android app: today's board can be the phone's own reminder, every day at 20:00, unless it has been played by
 // then. The notification is the app's; nothing about it leaves the phone. A browser shows nothing of this.
 {
@@ -304,8 +311,8 @@ $('dailylink').href = `?daily=${daily ? 0 : 1}&lang=${lang}`;
     if (kept().days?.[TODAY.key]) try { A.dailyDone?.(TODAY.key); } catch { /* an older app */ }
   }
 }
-$('todaybtn').textContent = `★ ${T.daily} #${TODAY.no}`; $('todaybtn').href = `?daily=1&lang=${lang}`;
-$('other').textContent = T.levelsGo; $('other').onclick = () => { location.search = `?daily=0&lang=${lang}`; };
+$('todaybtn').textContent = `★ ${T.daily} #${TODAY.no}`; $('todaybtn').href = `play.html?daily=1&lang=${lang}`;
+$('other').textContent = T.levelsGo; $('other').onclick = () => { location.href = new URL(`play.html?daily=0&lang=${lang}`, document.baseURI); };
 /** The line under a finished daily board: the days in a row, and when the next one comes (at midnight, by the device's clock). */
 function dailyLine() {
   const n = new Date(), mins = Math.ceil((new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n) / 60000);

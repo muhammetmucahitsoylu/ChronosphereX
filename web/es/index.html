@@ -126,25 +126,25 @@ try { var L = new URLSearchParams(location.search).get('lang') || (location.path
       <a class="ic ic-book-ember navtour" id="tourlink" href="./" data-t="nav.tour">Recorrido por el mapa</a>
       <!-- inside the Android app: the guide shown on its first opening, once more (js/appguide.js) -->
       <a class="ic ic-book navtour navappguide" id="appguidelink" href="./" data-t="nav.appguide">Cómo funciona la app</a>
-      <a class="ic ic-image-gold navgame navstudio" href="studio.html" data-t="hero.studio">Crear una imagen</a>
+      <a class="ic ic-image-gold navgame navstudio" href="es/studio.html" data-t="hero.studio">Crear una imagen</a>
       <!-- desks: the studio and What is SPHEREx? in the bar; the rest open from the menu button, in one panel (.navmore) -->
-      <a class="ic ic-image navpage" href="studio.html" data-t="nav.studio">Estudio de imágenes</a>
+      <a class="ic ic-image navpage" href="es/studio.html" data-t="nav.studio">Estudio de imágenes</a>
       <a href="what-is-spherex.html" data-sheet="spherex" class="ic ic-spherex barpage">What is SPHEREx?</a>
       <div class="navmore" id="navmore">
         <!-- the things to do, under one heading that opens and closes (27 Nov 2026: "çok fazla şey var") -->
         <details class="navgroup" id="navgroup" name="menugroup"><summary class="ic ic-activities"><span data-t="nav.activities">Actividades</span></summary>
-          <a class="ic ic-daily-gold navgame" href="games.html" data-t="hero.play">Jugar</a>
-          <a class="ic ic-star-gold navgame navstar" href="star.html" data-t="hero.star">La estrella de tu año</a>
+          <a class="ic ic-daily-gold navgame" href="es/games.html" data-t="hero.play">Jugar</a>
+          <a class="ic ic-star-gold navgame navstar" href="es/star.html" data-t="hero.star">La estrella de tu año</a>
           <a class="ic ic-point navgame navdesk" id="desksky" href="?point=1" data-t="desk.btn">El cielo sobre mí</a>
-          <a class="ic ic-tonight-gold navgame navtonight" href="tonight.html" data-t="nav.tonight">El cielo esta noche</a>
-          <a class="ic ic-night-gold navgame navthatnight" href="that-night.html" data-t="nav.thatnight">El cielo de aquella noche</a>
+          <a class="ic ic-tonight-gold navgame navtonight" href="es/tonight.html" data-t="nav.tonight">El cielo esta noche</a>
+          <a class="ic ic-night-gold navgame navthatnight" href="es/that-night.html" data-t="nav.thatnight">El cielo de aquella noche</a>
         </details>
         <!-- what there is to read, under a heading of its own (24 Dec 2026) -->
         <details class="navgroup" id="navlearn" name="menugroup"><summary class="ic ic-book"><span data-t="nav.learn">Aprender</span></summary>
           <a href="what-is-spherex.html" data-sheet="spherex" class="ic ic-spherex menupage">What is SPHEREx?</a>
           <a href="planet-x.html" data-sheet="planetx" data-t="tour.px.title" class="ic ic-planet">El Planeta X</a>
           <!-- comet Encke, seen in January 2027; the page's code takes the line away once it has passed the Sun -->
-          <a href="comet-encke.html" id="navencke" data-t="nav.encke" class="ic ic-activities">El cometa Encke</a>
+          <a href="es/comet-encke.html" id="navencke" data-t="nav.encke" class="ic ic-activities">El cometa Encke</a>
           <a href="how-it-works.html" data-sheet="how" class="ic ic-layers">How it works</a>
           <!-- the glossary: the words of the sky, each in a sentence or two (js/glossary.js) -->
           <a href="#glossary" id="navgloss" class="ic ic-howread" data-t="nav.glossary">Glosario</a>
@@ -186,7 +186,7 @@ try { var L = new URLSearchParams(location.search).get('lang') || (location.path
         <button type="button" id="zoomin" aria-label="Zoom in" title="Zoom in">+</button>
         <button type="button" id="zoomout" aria-label="Zoom out" title="Zoom out">−</button>
         <!-- to the picture studio, with what the map shows now -->
-        <a id="studiobtn" href="studio.html" aria-label="Crear una imagen de esta vista" title="Make a picture of this view" data-t-label="hero.studio.here"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 16.2l4.6-4.4 3.6 3.4 2.6-2.4 5 4.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="15.6" cy="9.4" r="1.3" fill="currentColor"/></svg></a>
+        <a id="studiobtn" href="es/studio.html" aria-label="Crear una imagen de esta vista" title="Make a picture of this view" data-t-label="hero.studio.here"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 16.2l4.6-4.4 3.6 3.4 2.6-2.4 5 4.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="15.6" cy="9.4" r="1.3" fill="currentColor"/></svg></a>
         <output id="fovlabel" title="Width of the view" aria-label="Width of the view"></output>
       </div>
       <!-- phones with a compass: the map follows where the phone is pointed (the page's code shows this button where that can work) -->
@@ -208,21 +208,21 @@ try { var L = new URLSearchParams(location.search).get('lang') || (location.path
         <h1><span class="notphone" data-t="hero.title">El cielo no está quieto.</span><span class="forphone" data-t="hero.map">Mapa del cielo</span></h1>
         <p class="mapsay forphone" data-t="hero.mapSay">Vea qué hay en el cielo esta noche y qué había la noche en que nació.</p>
         <div class="ways forphone">
-          <a class="way" href="tonight.html"><img src="img/moon.webp" width="56" height="56" alt=""><span><b data-t="way.tonight">Esta noche</b><span data-t="way.tonightSay">La Luna, los planetas, las estrellas brillantes</span></span></a>
-          <a class="way" href="that-night.html"><svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#0d1a3a" stroke="#7f95c8" stroke-width="1.4"/><path d="M13 24l9-7 11 4 10-5M33 21l-3 13 12 7M30 34l-10 5" fill="none" stroke="#9fb2dd" stroke-width="1"/><g fill="#fff"><circle cx="13" cy="24" r="1.8"/><circle cx="22" cy="17" r="2.2"/><circle cx="43" cy="16" r="1.7"/><circle cx="30" cy="34" r="2"/><circle cx="42" cy="41" r="2.3"/><circle cx="20" cy="39" r="1.6"/></g><circle cx="33" cy="21" r="3" fill="#ffc95c"/></svg><span><b data-t="nav.thatnight">El cielo de aquella noche</b><span data-t="way.thatSay">El día en que nació u otra fecha</span></span></a>
+          <a class="way" href="es/tonight.html"><img src="img/moon.webp" width="56" height="56" alt=""><span><b data-t="way.tonight">Esta noche</b><span data-t="way.tonightSay">La Luna, los planetas, las estrellas brillantes</span></span></a>
+          <a class="way" href="es/that-night.html"><svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#0d1a3a" stroke="#7f95c8" stroke-width="1.4"/><path d="M13 24l9-7 11 4 10-5M33 21l-3 13 12 7M30 34l-10 5" fill="none" stroke="#9fb2dd" stroke-width="1"/><g fill="#fff"><circle cx="13" cy="24" r="1.8"/><circle cx="22" cy="17" r="2.2"/><circle cx="43" cy="16" r="1.7"/><circle cx="30" cy="34" r="2"/><circle cx="42" cy="41" r="2.3"/><circle cx="20" cy="39" r="1.6"/></g><circle cx="33" cy="21" r="3" fill="#ffc95c"/></svg><span><b data-t="nav.thatnight">El cielo de aquella noche</b><span data-t="way.thatSay">El día en que nació u otra fecha</span></span></a>
         </div>
         <p class="lede"><span class="poem" data-t="hero.lede">Año tras año, la NASA fotografía el mismo cielo. Al poner las imágenes una junto a otra se ve: unas estrellas se han movido, otras se han apagado un poco.</span> <span data-t="hero.do">Elija un punto y vea qué ha cambiado allí.</span></p>
         <div class="herobtns">
           <button type="button" class="ic ic-sky-dark cta" id="hidewelcome"><span class="notphone" data-t="hero.explore">Explorar el cielo</span><span class="forphone" data-t="way.map">Abrir el mapa</span></button>
           <button type="button" class="ic ic-point ghost" id="pointbtn2" hidden data-t="point.btn">Apuntar al cielo</button>
           <!-- a desk: the two pages of the sky, which a phone has as cards above -->
-          <a class="ic ic-tonight-gold ghost notphone" href="tonight.html" data-t="way.tonight">Esta noche</a>
-          <a class="ic ic-night-gold ghost notphone" href="that-night.html" data-t="nav.thatnight">El cielo de aquella noche</a>
+          <a class="ic ic-tonight-gold ghost notphone" href="es/tonight.html" data-t="way.tonight">Esta noche</a>
+          <a class="ic ic-night-gold ghost notphone" href="es/that-night.html" data-t="nav.thatnight">El cielo de aquella noche</a>
           <button type="button" class="ic ic-phone ghost notphone" id="appbtn" data-t="nav.app">App para Android</button>
           <!-- phones: pick a year, meet the star whose light of tonight set out then (star.html) -->
-          <a class="ic ic-star ghost" id="starlink" href="star.html" data-t="hero.star">La estrella de tu año</a>
+          <a class="ic ic-star ghost" id="starlink" href="es/star.html" data-t="hero.star">La estrella de tu año</a>
           <!-- the picture studio has a card of its own (below); this button stands in only where no card can show: a narrow desk, a phone on its side (style.css) -->
-          <a class="ic ic-image ghost" id="studiolink" href="studio.html" data-t="hero.studio">Crear una imagen</a>
+          <a class="ic ic-image ghost" id="studiolink" href="es/studio.html" data-t="hero.studio">Crear una imagen</a>
         </div>
         <p class="startwith"><span data-t="hero.start">O empieza con</span> <!-- the test objects, written out so the text does not jump when data/targets.json arrives; the page's code replaces them with the same list. Links to their plain pages, for a search engine and a new tab: a plain press opens the object here. On a phone only what the tour does not visit is named, with what it is (class intour and startkind, style.css). --><span id="examples"><a href="3i-atlas.html">3I/ATLAS<span class="startkind"> · Interstellar comet</span></a><a class="intour" href="barnards-star.html">Barnard's Star</a><a class="intour" href="epsilon-indi-b.html">Epsilon Indi B</a><a class="intour" href="wise-0855.html">WISE 0855</a><a class="intour" href="rw-aurigae.html">RW Aurigae</a><a class="intour" href="r-draconis.html">R Draconis</a><a class="intour" href="pluto.html">Pluto</a><a class="intour" href="?target=bh3">Gaia BH3</a></span></p>
         <!-- what the title says, shown: the tool's own "Passing body" view of Pluto at 17 stops of the telescope, saved from the viewer's canvas; a press opens Pluto -->
@@ -237,7 +237,7 @@ try { var L = new URLSearchParams(location.search).get('lang') || (location.path
         <!-- the picture studio (studio.html): any patch of sky as an infrared picture of one's own. Its card plays the
              animation NASA's Astronomy Picture of the Day showed on 25 November 2026: the Galactic Centre swept through
              SPHEREx's colours (cut from the film that was sent in; a still where motion is not wanted, a small copy for phones) -->
-        <a class="heroshot studioshot" id="studioshot" href="studio.html">
+        <a class="heroshot studioshot" id="studioshot" href="es/studio.html">
           <picture><source media="(prefers-reduced-motion: reduce)" srcset="hero-apod.jpg"><source media="(max-width: 600px)" srcset="hero-apod-s.webp"><img src="hero-apod.webp" width="320" height="320" alt="" decoding="async" loading="lazy"></picture>
           <span class="shotcap"><b data-t="hero.studio.title">Crea tu propia imagen.</b> <span data-t="hero.studio.text">Esta animación fue la Imagen Astronómica del Día de la NASA el 25 de noviembre de 2026. Crea tu propia imagen de cualquier zona del cielo.</span> <span class="shotgo" data-t="hero.studio.go">Abrir el estudio</span><span class="shotshort" data-t="hero.studio">Crear una imagen</span></span>
         </a>

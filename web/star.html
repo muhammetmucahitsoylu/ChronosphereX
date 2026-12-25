@@ -7,11 +7,18 @@
 <script src="js/tabs.js"></script>
 <meta name="theme-color" content="#0a0d13">
 <script src="js/look.js"></script>
-<title>The star of your year · ChronosphereX</title>
-<meta name="description" content="Starlight takes years to reach us. Pick any year from 1 to today, and the page finds a star whose light, arriving tonight, set out that year. Distances from measured parallaxes.">
+<title>The star of your year: whose light left the year you were born? · ChronosphereX</title>
+<meta name="description" content="Pick a year, the year you were born or any other, and meet a star whose light, arriving tonight, set out that year. See how far away it is and find it on the sky map.">
 <link rel="canonical" href="https://chronospherex.com/star.html">
-<meta property="og:title" content="The star of your year · ChronosphereX">
-<meta property="og:description" content="Finds a star whose light, arriving tonight, set out in the year you choose.">
+<link rel="alternate" hreflang="en" href="https://chronospherex.com/star.html">
+<link rel="alternate" hreflang="tr" href="https://chronospherex.com/tr/star.html">
+<link rel="alternate" hreflang="es" href="https://chronospherex.com/es/star.html">
+<link rel="alternate" hreflang="de" href="https://chronospherex.com/de/star.html">
+<link rel="alternate" hreflang="fr" href="https://chronospherex.com/fr/star.html">
+<link rel="alternate" hreflang="pl" href="https://chronospherex.com/pl/star.html">
+<link rel="alternate" hreflang="x-default" href="https://chronospherex.com/star.html">
+<meta property="og:title" content="The star of your year: whose light left the year you were born?">
+<meta property="og:description" content="Pick a year, the year you were born or any other, and meet a star whose light, arriving tonight, set out that year. See how far away it is and find it on the sky map.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chronospherex.com/star.html">
 <meta property="og:image" content="https://chronospherex.com/share.jpg">
@@ -202,9 +209,9 @@ const STR = {
     shareText: '{name}: światło, które widzę dziś w nocy, opuściło ją w roku {y}.', fine: 'Odległości z paralaks zebranych w bazie SIMBAD (CDS, Strasburg); ta gwiazda: {d} ± {e} lat świetlnych. Obraz: Digitized Sky Survey, światło widzialne.', dec: ',' },
 };
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
-let lang = q.get('lang');
+let lang = q.get('lang') || (document.querySelector('base') && document.documentElement.lang);          // web/tr/ and the others: that language's own address (scripts/build_sky_pages.mjs)
 try { lang = lang || localStorage.getItem('chrono-lang'); } catch { /* private mode */ }          // the language picked on the main page
-try { if (q.get('lang') && STR[q.get('lang')]) localStorage.setItem('chrono-lang', q.get('lang')); } catch { /* private mode */ }          // a language in the address is a choice, as on the main page (the app's first start from a shortcut brings one)
+try { if ((q.get('lang') || document.querySelector('base')) && STR[lang]) localStorage.setItem('chrono-lang', lang); } catch { /* private mode */ }          // a language in the address is a choice, as on the main page (the app's first start from a shortcut brings one)
 if (!STR[lang]) lang = (navigator.languages || [navigator.language || 'en']).map(l => l.slice(0, 2).toLowerCase()).find(l => STR[l]) || 'en';
 const T = STR[lang], fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
 const num = (x, n = 1) => x.toFixed(n).replace('.', T.dec);
@@ -226,8 +233,8 @@ const CON_TR = { 'Andromeda': 'Andromeda', 'Antlia': 'Hava Pompası', 'Apus': 'C
   'Triangulum': 'Üçgen', 'Triangulum Australe': 'Güney Üçgeni', 'Tucana': 'Tukan', 'Ursa Major': 'Büyük Ayı', 'Ursa Minor': 'Küçük Ayı',
   'Vela': 'Yelken', 'Virgo': 'Başak', 'Volans': 'Uçan Balık', 'Vulpecula': 'Tilki' };
 const conName = c => { c = (c || '').trim(); return (lang === 'tr' && CON_TR[c]) || c; };
-document.documentElement.lang = lang; document.title = `${T.title} · ChronosphereX`;
-$('lang').value = lang; $('lang').onchange = e => { location.search = `?lang=${e.target.value}`; };
+if (document.documentElement.lang !== lang) { document.documentElement.lang = lang; document.title = `${T.title} · ChronosphereX`; }
+$('lang').value = lang; $('lang').onchange = e => { location.href = new URL(`star.html?lang=${e.target.value}`, document.baseURI); };
 for (const [id, key] of [['title', 'title'], ['intro', 'intro'], ['yearlabel', 'label'], ['go', 'go'], ['private', 'priv'], ['share', 'share'], ['map', 'map'], ['again', 'again'], ['tool', 'tool']]) $(id).textContent = T[key];
 $('tool').href = `./?lang=${lang}`; document.querySelector('.logo').href = `./?lang=${lang}`;
 

@@ -44,7 +44,7 @@
 
   var q = new URLSearchParams(location.search), path = location.pathname;
   var page = /\/(that-night|star)\.html$/.test(path) ? 'thatnight' : /\/(play|fingerprint|games)\.html$/.test(path) ? 'daily' : /\/tonight\.html$/.test(path) ? 'tonight' : /\/studio\.html$/.test(path) ? 'studio' : 'sky';          // the picture studio is none of the bar's places: from it every place is a link
-  var lang = q.get('lang') || (path.match(/\/(tr|es|de|fr|pl)\/(index\.html)?$/) || [])[1];
+  var lang = q.get('lang') || (path.match(/\/(tr|es|de|fr|pl)\//) || [])[1];
   try { lang = lang || localStorage.getItem('chrono-lang'); } catch (e) { /* private mode */ }
   var WORDS = {          // the sky, tonight, the phone held up, the sky of a date, the games (their objects are brown dwarfs: never "star")
     en: ['Map', 'Tonight', 'Point', 'That night', 'Games'], tr: ['Harita', 'Bu gece', 'Göğe tut', 'O gece', 'Oyunlar'], de: ['Karte', 'Heute Nacht', 'Ausrichten', 'Jene Nacht', 'Spiele'],

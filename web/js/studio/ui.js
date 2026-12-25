@@ -18,13 +18,13 @@ const D2R = Math.PI / 180, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const inApp = !!window.ChronoApp, narrow = matchMedia('(max-width: 599px), (max-width: 899px) and (min-height: 501px)').matches, phone = narrow || matchMedia('(pointer: coarse)').matches;
 
 // ------------------------------------------------------------------------------------------------------ language
-let lang = q0.get('lang');
+let lang = q0.get('lang') || (document.querySelector('base') && document.documentElement.lang);          // web/tr/ and the others: that language's own address (scripts/build_sky_pages.mjs)
 try { lang = lang || localStorage.getItem('chrono-lang'); } catch { /* private mode */ }
-try { if (q0.get('lang') && STR[q0.get('lang')]) localStorage.setItem('chrono-lang', q0.get('lang')); } catch { /* private mode */ }
+try { if ((q0.get('lang') || document.querySelector('base')) && STR[lang]) localStorage.setItem('chrono-lang', lang); } catch { /* private mode */ }
 if (!STR[lang]) lang = (navigator.languages || [navigator.language || 'en']).map(l => l.slice(0, 2).toLowerCase()).find(l => STR[l]) || 'en';
 const T = STR[lang], fill = (s, o = {}) => s.replace(/\{(\w+)\}/g, (_, k) => (o[k] ?? ''));
 const num = (x, n = 1) => (+x).toFixed(n).replace('.', T.dec);
-document.documentElement.lang = lang; document.title = `${T.title} · ChronosphereX`;
+if (document.documentElement.lang !== lang) { document.documentElement.lang = lang; document.title = `${T.title} · ChronosphereX`; }
 const count = (path, title) => { try { window.goatcounter?.count?.({ path: `studio-${path}`, title: title || path, event: true }); } catch { /* blocked: fine */ } };
 
 // ------------------------------------------------------------------------------------------------------ the state
@@ -1016,7 +1016,7 @@ async function readNeeded() {
 function settings() {
   Prefs.openSettings({ T, fill, lang, LANGS, set: SET, phone,
     onChange: () => { tell(); },
-    onLang: code => { const q = new URLSearchParams(location.search); q.set('lang', code); try { localStorage.setItem('chrono-lang', code); } catch { /* private mode */ } location.search = q.toString(); },
+    onLang: code => { const q = new URLSearchParams(location.search); q.set('lang', code); try { localStorage.setItem('chrono-lang', code); } catch { /* private mode */ } location.href = new URL(`studio.html?${q}`, document.baseURI); },
     onGuide: () => guide.menu() });
 }
 
