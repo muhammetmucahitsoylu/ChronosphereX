@@ -43,7 +43,7 @@
   try { if (A.insets) window.__chronoInsets.apply(null, String(A.insets()).split(',').map(Number)); } catch (e) { /* an older app: it keeps the page clear of the edges itself */ }
 
   var q = new URLSearchParams(location.search), path = location.pathname;
-  var page = /\/(that-night|star)\.html$/.test(path) ? 'thatnight' : /\/(play|fingerprint|games)\.html$/.test(path) ? 'daily' : /\/tonight\.html$/.test(path) ? 'tonight' : /\/studio\.html$/.test(path) ? 'studio' : 'sky';          // the picture studio is none of the bar's places: from it every place is a link
+  var page = /\/(that-night|star)\.html$/.test(path) ? 'thatnight' : /\/(play|fingerprint|games)\.html$/.test(path) ? 'daily' : /\/tonight\.html$/.test(path) ? 'tonight' : /\/studio\.html$/.test(path) ? 'studio' : /\/(index\.html)?$/.test(path) ? 'sky' : 'read';          // the picture studio and the pages to read (an article, the privacy page) are none of the bar's places: from them every place is a link
   var lang = q.get('lang') || (path.match(/\/(tr|es|de|fr|pl)\//) || [])[1];
   try { lang = lang || localStorage.getItem('chrono-lang'); } catch (e) { /* private mode */ }
   var WORDS = {          // the sky, tonight, the phone held up, the sky of a date, the games (their objects are brown dwarfs: never "star")
@@ -83,7 +83,7 @@
       '.placesbar a:active svg{transform:scale(.9)}' +
       '.placesbar a[aria-current]{color:#ff7b39}' +
       // the star's and the game's own pages: the bar says where one is and leads everywhere, so their top line (the name, the language) steps aside
-      'html.in-app .wrap>header,html.in-app #tool{display:none}' +
+      'html.in-app .wrap>header,html.in-app #tool,html.in-app .doctop{display:none}html.in-app .doc{padding-top:calc(14px + var(--sat,0px))}' +
       // the map's page: what the bar of places offers is not offered again, and the round button that points the map
       // where the phone looks gives its corner to the next
       'html.in-app #pointbtn2,html.in-app #starlink,html.in-app .pointbtn{display:none!important}' +
@@ -122,7 +122,7 @@
   var seat = function () {
     if (!document.body) return false;
     document.body.appendChild(bar); mark();
-    if (self) window.addEventListener('load', function () { window.__chronoPage = { name: page, lang: lang }; var s = document.createElement('script'); s.src = self.replace(/tabs\.js.*$/, 'appguide.js'); document.body.appendChild(s); });          // the first opening's guide
+    if (self && page !== 'read') window.addEventListener('load', function () { window.__chronoPage = { name: page, lang: lang }; var s = document.createElement('script'); s.src = self.replace(/tabs\.js.*$/, 'appguide.js'); document.body.appendChild(s); });          // the first opening's guide
     new MutationObserver(mark).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     return true;
   };

@@ -4603,7 +4603,7 @@ function openSheet(id, at = '') {
     sh.querySelectorAll('.docgo a').forEach(a => { a.onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); closeSheet(); rguide.start(); }; });
   };
   fill(SHEETS[id] ? SHEETS[id]() : '');
-  wrap.hidden = false; wrap.scrollTop = 0; sh.focus();
+  wrap.hidden = false; wrap.scrollTop = 0; sh.focus({ preventScroll: true });          /* the focus scrolled the sheet's top edge away, and in the app its close button under the notch */
   if (at) requestAnimationFrame(() => sh.querySelector(`#${at}`)?.scrollIntoView({ block: 'start' }));          // a link to one part of the page opens on that part
   if (!SHEETS[id]) pageWords(id).then(html => { if (tok === sheetTok && !wrap.hidden) fill(html); })
     .catch(() => { if (tok === sheetTok) location.href = pageAddress(id); });          // not to be had as a sheet: the page itself

@@ -22,7 +22,7 @@ export default {
     <h2>Filtre tekerleği olmadan 102 renk</h2>
     <p>Çoğu kamera bir seferde tek bir renk çeker. SPHEREx ise rengi bir kenarından ötekine yumuşakça değişen filtrelerin ardından bakar. Teleskop gökyüzünde adım adım ilerledikçe her yıldız her pozda filtrenin başka bir yerine düşer ve başka bir renkte kaydedilir.</p>
     ${figure}
-    <p>Bir yıldızın yeterince pozunu toplayınca bütün spektrumu elinizde olur. ChronosphereX’te zaman çizgisinde ilerlerken spektrumun da oluşması bu yüzden.</p>
+    <p>Bir yıldızın yeterince pozunu toplayınca bütün spektrumu elinde olur. ChronosphereX’te zaman çizgisinde ilerlerken spektrumun da oluşması bu yüzden.</p>
     <h2>Ne için yapıldı</h2>
     <ul>
       <li><b>Evrenin ilk anı.</b> 450 milyondan fazla galaksiyi üç boyutlu haritalayarak Büyük Patlama’dan sonraki ilk anda neler olduğuna dair düşünceleri sınar.</li>
@@ -36,18 +36,18 @@ export default {
     how: () => `
     <p class="eyebrow">Perde arkası</p>
     <h1>Nasıl çalışır?</h1>
-    <p class="lead">Gökyüzünde bir noktaya tıklarsınız. Birkaç saniye sonra SPHEREx’in o noktadan çektiği bütün görüntüler hizalanmış olarak oynar, yanında da neyin yerinden oynadığını ya da değiştiğini anlatan birkaç satır belirir. Spektrum ve diğer bütün ölçümler tek dokunuş ötede. Arada şunlar olur.</p>
+    <p class="lead">Gökyüzünde bir noktaya tıklarsın. Birkaç saniye sonra SPHEREx’in o noktadan çektiği bütün görüntüler hizalanmış olarak oynar, yanında da neyin yerinden oynadığını ya da değiştiğini anlatan birkaç satır belirir. Spektrum ve diğer bütün ölçümler tek dokunuş ötede. Arada şunlar olur.</p>
     <ol>
-      <li><b>Gökyüzü dizininde arama.</b> Herkese açık bütün SPHEREx pozlarının, yaklaşık 1,6 milyon pozun, küçük bir dizini hangilerinin sizin noktanızın yakınına bakmış olduğunu söyler. Dizin belirli aralıklarla NASA’nın arşivinden yeniden kurulur; böylece yeni veri sürümleri kimse koda dokunmadan görünür.</li>
-      <li><b>Yalnızca gereken pikselleri okuma.</b> Tam bir poz 60 megabayttan büyük bir dosyadır. Tarayıcınız dosyanın baş kısmını ve yalnızca noktanızın çevresindeki birkaç yüz kilobaytlık küçük piksel bloğunu, doğrudan NASA’nın buluttaki herkese açık verisinden okur.</li>
+      <li><b>Gökyüzü dizininde arama.</b> Herkese açık bütün SPHEREx pozlarının, yaklaşık 1,6 milyon pozun, küçük bir dizini hangilerinin senin noktanın yakınına bakmış olduğunu söyler. Dizin belirli aralıklarla NASA’nın arşivinden yeniden kurulur; böylece yeni veri sürümleri kimse koda dokunmadan görünür.</li>
+      <li><b>Yalnızca gereken pikselleri okuma.</b> Tam bir poz 60 megabayttan büyük bir dosyadır. Tarayıcın dosyanın baş kısmını ve yalnızca noktanın çevresindeki birkaç yüz kilobaytlık küçük piksel bloğunu, doğrudan NASA’nın buluttaki herkese açık verisinden okur.</li>
       <li><b>Görüntüleri hizalama.</b> Her poz başka bir açıyla çekilmiştir. Her blok, dosyada saklanan konum bilgisi kullanılarak kuzey yukarıda olacak biçimde aynı çerçeveye yeniden çizilir ve gökyüzü arka planının ışıması çıkarılır.</li>
-      <li><b>Her pikselin rengini bulma.</b> Her poz noktanızı başka bir dalga boyunda kaydeder. Bu dalga boyu her dosyanın içindeki bir tablodan okunur.</li>
-      <li><b>Hesabı sizin cihazınızda yapma.</b> Parlaklık, üst üste toplama, çıkarma, renkli görüntüler, ölçümler ve grafikler tarayıcınızda hesaplanır; her düğmenin anında yanıt vermesi bundandır.</li>
+      <li><b>Her pikselin rengini bulma.</b> Her poz noktanı başka bir dalga boyunda kaydeder. Bu dalga boyu her dosyanın içindeki bir tablodan okunur.</li>
+      <li><b>Hesabı senin cihazında yapma.</b> Parlaklık, üst üste toplama, çıkarma, renkli görüntüler, ölçümler ve grafikler tarayıcında hesaplanır; her düğmenin anında yanıt vermesi bundandır.</li>
       <li><b>Ne olduğunu söyleme.</b> SIMBAD kataloğuna o konumda ne bulunduğu sorulur. Kataloglar bir yıldızın 2000 yılında nerede olduğunu saklar; bu yüzden o zamandan beri yer değiştirmiş yakın yıldızlar eşleştirmeden önce bugünün tarihine taşınır.</li>
     </ol>
     <h2>Sunucu yok, internet olmadan da çalışır</h2>
-    <p>ChronosphereX’in kendi sunucusu yoktur. Sayfa bir dizi sabit dosyadan oluşur; geri kalan her şeyi tarayıcınız doğrudan NASA’nın herkese açık verisinden alır. Yani bizim tarafımızda çalışır durumda tutulacak ya da çökebilecek bir şey yok. Cihazınız son açtığınız beş yeri saklar. Rehberli turun tamamını da açılış sayfasındaki düğmeyle kaydedip internet olmadan kullanabilirsiniz.</p>
-    <h2>Gördüklerinizi nasıl okumalı</h2>
+    <p>ChronosphereX’in kendi sunucusu yoktur. Sayfa bir dizi sabit dosyadan oluşur; geri kalan her şeyi tarayıcın doğrudan NASA’nın herkese açık verisinden alır. Yani bizim tarafımızda çalışır durumda tutulacak ya da çökebilecek bir şey yok. Cihazın son açtığın beş yeri saklar. Rehberli turun tamamını da açılış sayfasındaki düğmeyle kaydedip internet olmadan kullanabilirsin.</p>
+    <h2>Gördüklerini nasıl okumalı</h2>
     <ul>
       <li><b>Gözlemler.</b> SPHEREx gökyüzünün çoğu bölümüne yaklaşık altı ayda bir geri gelir ve her gözlem birkaç günden birkaç haftaya kadar sürer. Her gözlem için üst üste toplanmış tek bir görüntü sırayla gösterilince küçük bir yer değişimi kolayca görülür. Güneş Sistemi düzleminin kutuplarına yakın yerlere neredeyse her yörüngede baktığı için orada görüntüler aylara göre gruplanır.</li>
       <li><b>Yer değişimi tablosu.</b> Hareket eden bir cisim için her gözlemde ölçülen konum, kataloğun öngördüğüyle karşılaştırılır: gökyüzündeki düzgün hareketi ve en yakın yıldızlar için Dünya’nın yörüngesinden kaynaklanan yıllık paralaks kayması. Hareket, cismi gören her dedektörde ayrı ayrı ölçülür ve dedektörler birbiriyle karşılaştırılır.</li>
@@ -57,9 +57,9 @@ export default {
       <li><b>Her yıldız kontrol edilir.</b> Görüntülerin altında, alandaki her net yıldız hiçbir katalog kullanılmadan hareket ve parlaklık değişimi açısından sınanır. Öne çıkan birkaçı listelenir ve bir baklava işaretiyle gösterilir. İşaret, bakmak için bir nedendir, bir bulgu değil.</li>
       <li><b>Yıllar.</b> SPHEREx gökyüzünü ancak bir buçuk yıldır izliyor: çoğu yıldızın yer değiştirmesine yetmeyecek kadar kısa. Yıllar görünümü daha eski teleskopları ekler: her yere 1997 ile 2001 arasında bir gece bakan 2MASS, 2010’da WISE ve NEOWISE adıyla 2014’ten 2024’e altı ayda bir. Beş test nesnesinde bu teleskopların kendi pozları SPHEREx görüntüleriyle aynı çerçevede hizalanır; başka her yerde 2MASS ve AllWISE gökyüzü haritaları. Katalogdaki bir yıldız her resimde bulunur ve hareketi bütün süre boyunca ölçülür: Barnard Yıldızı için yılda 10,42 yay saniyesi, katalogda 10,39. Yalnızca en uzun dalga boylarında görünen bir cisim, WISE 0855 gibi, soğuktur: bu tür dünyalar böyle bulunur.</li>
     </ul>
-    <h2>Bulunduğunuz yerin gökyüzü</h2>
-    <p>“Bu gece”, “O gece gökyüzü” ve “Göğe tut” cihazınızda hesaplanır: yerden, tarihten ve saatten Güneş’in, Ay’ın, gezegenlerin ve yıldızların nerede durduğu bulunur. Yalnızca bulut tahmini ve uyduların yörüngeleri indirilir. Tahmin on derecelik kareler halinde gelir, yani tam yeriniz gönderilmez.</p>
-    <h2 id="limits">Size söyleyemeyecekleri</h2>
+    <h2>Bulunduğun yerin gökyüzü</h2>
+    <p>“Bu gece”, “O gece gökyüzü” ve “Göğe tut” cihazında hesaplanır: yerden, tarihten ve saatten Güneş’in, Ay’ın, gezegenlerin ve yıldızların nerede durduğu bulunur. Yalnızca bulut tahmini ve uyduların yörüngeleri indirilir. Tahmin on derecelik kareler halinde gelir, yani tam yerin gönderilmez.</p>
+    <h2 id="limits">Sana söyleyemeyecekleri</h2>
     <ul>
       <li>Burada ölçülen hareket, bu sayfanın birkaç görüntüden yaptığı kendi tahminidir. Öğrenmek ve keşfetmek içindir. Bir katalog (Gaia, SIMBAD) değer veriyorsa esas alınacak olan odur. Sayfa katalog değerini kendi sayısının yanında gösterir ve kendi sayısının ne kadar şaşabileceğini söyler.</li>
       <li>Sayfanın kendi sayısının yanındaki ±, o sayının ne kadar şaşabileceğini gösterir. Yıllar görünümünde (2MASS, WISE, SPHEREx) sayfa, yıldızın her görüntüdeki konumundan düz bir çizgi geçirir: ± bu çizginin eğimindeki belirsizliktir ve tek bir görüntüdeki konum saçılmasının, ilk ve son görüntü arasındaki yıllara bölünmüş halinden küçük alınmaz. SPHEREx’in kendi gözlemlerinde ise konumların ilk ve son gözlem arasında ne kadar yakın çıktığına bakılır ve bu, aradaki süreye bölünür; birden çok dedektör ölçtüyse pay, dedektörlerin birbirinden farkından küçük alınmaz. Bu, saçılmadan çıkarılan basit bir tahmindir, tam bir hata analizi değildir: bir görüntüdeki her kusuru hesaba katmaz.</li>
@@ -76,9 +76,9 @@ export default {
     <p class="lead">ChronosphereX’i ${TEAM.name} takımı geliştiriyor. SPHEREx verisinden hazırladığımız galaksi merkezi animasyonu 25 Kasım 2026’da NASA’nın <a href="https://science.nasa.gov/image-article/apod-2026-november-25-spherex-seeing-through-dust/" target="_blank" rel="noopener">Günün Astronomi Fotoğrafı</a> (APOD) sayfasında yayımlandı.</p>
     <h2>Sitede neler var</h2>
     <ul>
-      <li><b><a href="${to('tonight.html')}">Bu gece</a>:</b> bulunduğunuz yer için Ay, gezegenler ve görünecekleri saatler, gecenin bulutları, Uzay İstasyonu’nun geçişleri, sıradaki göktaşı yağmurları ve tutulmalar.</li>
-      <li><b><a href="${to('./?point=1')}">Göğe tut</a>:</b> telefonu tuttuğunuz yöndeki yıldızlar, takımyıldızlar, gezegenler ve uydular. İsterseniz arkalarında kameranın görüntüsü olur. Saat bir gün ileriye kadar alınabilir.</li>
-      <li><b><a href="${to('that-night.html')}">O gece gökyüzü</a>:</b> 1900’den 2050’ye istediğiniz tarihte, istediğiniz yerin gökyüzü. Resim, poster ya da kısa video olarak kaydedilebilir.</li>
+      <li><b><a href="${to('tonight.html')}">Bu gece</a>:</b> bulunduğun yer için Ay, gezegenler ve görünecekleri saatler, gecenin bulutları, Uzay İstasyonu’nun geçişleri, sıradaki göktaşı yağmurları ve tutulmalar.</li>
+      <li><b><a href="${to('./?point=1')}">Göğe tut</a>:</b> telefonu tuttuğun yöndeki yıldızlar, takımyıldızlar, gezegenler ve uydular. İstersen arkalarında kameranın görüntüsü olur. Saat bir gün ileriye kadar alınabilir.</li>
+      <li><b><a href="${to('that-night.html')}">O gece gökyüzü</a>:</b> 1900’den 2050’ye istediğin tarihte, istediğin yerin gökyüzü. Resim, poster ya da kısa video olarak kaydedilebilir.</li>
       <li><b><a href="${to('./')}">Bütün gökyüzünün haritası</a>:</b> her nokta SPHEREx’in 102 renginde ve 27 yılın görüntülerinde açılır.</li>
       <li><b><a href="${to('games.html')}">Oyunlar</a>:</b> hareket eden noktayı bulmak ve bir cismin neden yapıldığını ışığından okumak.</li>
     </ul>
@@ -110,7 +110,7 @@ export default {
     <p>Sitenin kodunun tüm hakları saklıdır: ekibin izni olmadan kopyalanamaz, başka yerde kullanılamaz ya da yayınlanamaz.</p>
     <p>Yeni görüntüler ve kısa filmler Instagram’da: <a href="${TEAM.instagram}" target="_blank" rel="noopener">@chronospherex_official</a>.</p>
     <h2>Ziyaret sayısı</h2>
-    <p>Kaç kişinin geldiğini ve hangi sitelerden geldiğini bilmek için ziyaretleri <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a> ile sayıyoruz. Çerez kullanmaz, IP adresi saklamaz; biz yalnızca toplamları görürüz: sayfalar, ziyaretçilerin geldiği siteler, tarayıcılar ve ülkeler. Reklam engelleyiciniz bunu durdurursa sorun değil.</p>
+    <p>Kaç kişinin geldiğini ve hangi sitelerden geldiğini bilmek için ziyaretleri <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a> ile sayıyoruz. Çerez kullanmaz, IP adresi saklamaz; biz yalnızca toplamları görürüz: sayfalar, ziyaretçilerin geldiği siteler, tarayıcılar ve ülkeler. Reklam engelleyicin bunu durdurursa sorun değil.</p>
     <details class="from"><summary>Yukarıdaki sayıların kaynakları</summary><p class="fine"><a href="https://svs.gsfc.nasa.gov/14552/" target="_blank" rel="noopener">SOHO’nun 5.000. kuyruklu yıldızı üzerine NASA</a> · <a href="https://www.backyardworlds.org/" target="_blank" rel="noopener">Backyard Worlds: Planet 9</a></p></details>`,
   }),
 };
