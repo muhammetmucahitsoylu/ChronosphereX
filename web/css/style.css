@@ -257,6 +257,8 @@ html:not(.in-app) .nav a.navappguide { display: none !important; }
 .aladin-container { background: #050505 !important; }
 .aladin-location { background: color-mix(in srgb, var(--bg, #0a0d13) 80%, transparent) !important; border: 1px solid var(--line) !important; border-radius: 8px !important; left: 12px !important; top: 12px !important; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .aladin-location .aladin-location-copy, .aladin-location .aladin-tooltip-container { display: none !important; }
+/* under the opening's words the map is a backdrop: its tools come with the map itself */
+.mapstage:has(> .hero:not([hidden])) :is(.layerpick, .zoom, .aladin-location) { display: none !important; }
 .aladin-location input, .aladin-location .aladin-input { font: 12.5px var(--mono) !important; color: var(--ink-2) !important; background: none !important; border: 0 !important; }
 /* The map library's logo: a small credit badge in the style of the other map controls, clear of the colour bar. */
 .aladin-logo-container { right: 14px !important; bottom: 76px !important; padding: 5px 7px 4px; background: color-mix(in srgb, var(--bg, #0a0d13) 80%, transparent); border: 1px solid var(--line); border-radius: 8px; opacity: .85; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
@@ -1186,7 +1188,6 @@ dl#meta dd { margin: 0; overflow-wrap: anywhere; font-family: var(--mono); font-
 /* phones: the picture says whose images these are, so the line above the title makes room for it; the names are one row to swipe */
 @media (max-width: 600px) {
   .eyebrow { display: none; } .hero > .lede { order: 2; font-size: 16px; line-height: 1.45; margin-top: 10px; }
-  .mapstage:has(> .hero:not([hidden])) .zoom { display: none; }          /* under the words the map is a backdrop; two fingers still zoom it */
   .herobtns { gap: 8px; }
   .herobtns .ghost { padding-left: 14px; padding-right: 14px; }
   /* a phone's opening offers what works at once there: the map, the phone held to the sky, the tour, the game. */
@@ -1372,7 +1373,6 @@ body.pointing .ruler, body.pointing .layerpick, body.pointing .zoom { display: n
   .eyebrow, .lede .poem, .hero > .lede { display: none; }          /* the tour is in the menu (see the phone's opening above) */
   #starlink { display: inline-flex; }
   .hero h1 { font-size: clamp(32px, 5.2vw, 44px); }
-  .mapstage:has(> .hero:not([hidden])) .zoom { display: none; }          /* under the words the map is a backdrop; two fingers still zoom it */
   /* the two cards (the star's, the studio's) in one row, each a moving thumbnail and a few words, as on an upright phone */
   .shots { display: none; order: 1; gap: 8px; align-self: stretch; max-width: 620px; margin-top: 8px; }
   .hero .shots .heroshot { display: flex; position: static; flex: 1 1 0; min-width: 0; gap: 10px; align-items: center; width: auto; max-width: none; margin: 0; padding: 6px 12px 6px 6px; box-shadow: none; }
