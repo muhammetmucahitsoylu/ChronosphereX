@@ -193,7 +193,7 @@ async function go({ ra, dec, size, target = null, track = null, det, mode, info 
     const zoomNow = Sky.fov(), width = w => mapFov || (!keepZoom && Names.brightAt(ra, dec) ? 2.2 : 0) || (keepZoom ? clamp(zoomNow, 0.12, Sky.objectFov(S.size, w)) : Sky.objectFov(S.size, w));
     // Which card this object opens as decides the height of a phone's map: settled within the same move.
     const layout = opening ? () => { syncCard(); openPanel(); } : cardFlips() && !isSide() ? syncCard : null;
-    if (fly) Sky.flyTo(ra, dec, width, { layout });
+    if (fly) Sky.flyTo(ra, dec, width, { layout, z: waveFor(ra, dec) });
     else if (layout) Sky.reshape(layout);
     markHere(target ? nameOf(target) : info ? info.name : called || track?.name || '');
   }
@@ -3374,6 +3374,7 @@ async function search(text, called = '', mapFov = 0) {
     $('mapnote').append(' ', a);
     return;
   }
+  if (!Names.fixed(Lang.lang).length) { const tok = S.openTok; await Promise.race([Names.load().catch(() => null), nap(2500)]); if (tok !== S.openTok) return; }          // asked for before the list has come
   // a constellation: the map goes to it, wide enough to hold it, with its stick figure drawn
   const con = Names.findConstellation(text, Lang.lang);
   if (con) { showConstellation(con); return; }
@@ -3997,6 +3998,19 @@ function showWave(z) {
   $('wave').value = z;
   $('wavelabel').textContent = `${fx(Sky.waves()[z], 2)} µm`;
 }
+/**
+ * The colour to arrive in at a place, for the flight there (Sky.flyTo's `z`), or null to leave the colour as it is. A nebula whose dust
+ * shines is shown at 3.3 µm, and the next place that is none of those at 1.35 µm again; a colour that the visitor has chosen stays.
+ */
+const PLAIN = 25, DUST = 62;
+let dustWave = false;          // the map is at 3.3 µm because of a nebula, not because it was asked for
+function waveFor(ra, dec) {
+  if (!Sky.isSpherex() || sweeping || tourIdx >= 0 || navigator.onLine === false) return null;
+  const now = Sky.currentSlice(), glows = ra !== undefined && Names.dusty(ra, dec);
+  if (now !== DUST) dustWave = false;
+  if (glows ? now !== PLAIN : !dustWave) return null;
+  dustWave = glows; showWave(glows ? DUST : PLAIN); return glows ? DUST : PLAIN;
+}
 /** Show one colour of the SPHEREx map. The map dissolves into it once it is complete. */
 function setWave(z) {
   const r = Sky.setSlice(z);
@@ -4424,7 +4438,7 @@ let guideLater = false, mapOut = false, outLater = false;          // mapOut: th
 function guideNow() { guideLater = false; return rguide.offer(); }
 /** The first words on the open map: a phone's are one short sentence, beside the map chooser and clear of the names on the map. */
 const exploreSay = () => T(isNarrow() || isSide() ? 'note.exploreShort' : 'note.explore');
-function outward() { outLater = false; S.busyUntil = performance.now() + 9000; Sky.flyOut(); note(exploreSay(), 14000); pointsPlace(); }
+function outward() { outLater = false; S.busyUntil = performance.now() + 9000; Sky.flyOut(waveFor()); note(exploreSay(), 14000); pointsPlace(); }
 $('waymap').onclick = () => $('hidewelcome').onclick();
 $('hidewelcome').onclick = () => {
   let before = dustSeen(); try { before ||= !!localStorage.getItem('chrono-explored'); localStorage.setItem('chrono-explored', '1'); } catch { /* private mode */ }
@@ -4702,7 +4716,7 @@ function hideFigures() { conName = null; if (conSketch) conSketch.hidden = true;
 async function showConstellation(con) {
   if ($('app').dataset.panel === 'open') closePanel();
   $('welcome').hidden = true;
-  S.busyUntil = performance.now() + 9000; Sky.flyTo(con.ra, con.dec, con.fov);
+  S.busyUntil = performance.now() + 9000; Sky.flyTo(con.ra, con.dec, con.fov, { z: waveFor() });
   note(T('note.dive', { con: con.name }), 14000);
   drawConstellation(con);
 }
@@ -4807,14 +4821,15 @@ function pointOpen(thing) {
   if (thing.target) return openTarget(thing.target);
   if (thing.kind === 'deep') {
     S.busyUntil = performance.now() + 9000;
-    const say = () => note(`${thing.name}${thing.what ? `: ${thing.what.toLocaleLowerCase(Lang.lang)}` : ''}. ${exploreSay()}`, 12000);
+    const z = waveFor(thing.ra, thing.dec);
+    const say = () => note(`${thing.name}${thing.what ? `: ${thing.what.toLocaleLowerCase(Lang.lang)}` : ''}. ${dustWave ? T('note.dust') : exploreSay()}`, 12000);
     if ($('app').dataset.panel === 'open') closePanel();
     $('welcome').hidden = true;
     if (!Sky.isReady()) return note(thing.name, 6000);
-    say(); Sky.flyTo(thing.ra, thing.dec, thing.fov || clamp(1.6 * thing.width / 60, 0.8, 20)).then(say);          // said again on arrival: the end of the following clears the note on its way
+    say(); Sky.flyTo(thing.ra, thing.dec, thing.fov || clamp(1.6 * thing.width / 60, 0.8, 20), { z }).then(say);          // said again on arrival: the end of the following clears the note on its way
     return;
   }
-  S.busyUntil = performance.now() + 9000; Sky.flyTo(thing.ra, thing.dec, 2.2);          // the map goes at once: where the star is, is known; its catalogue entry is asked for meanwhile
+  S.busyUntil = performance.now() + 9000; Sky.flyTo(thing.ra, thing.dec, 2.2, { z: waveFor(thing.ra, thing.dec) });          // the map goes at once: where the star is, is known; its catalogue entry is asked for meanwhile
   search(thing.query, thing.name, 2.2).then(() => { if (S.called === thing.name) note(T('point.bright', { name: thing.name }), 12000); });
 }
 /** A name on the map of the sky above: its width on the screen, guessed (12 px letters of one width, with its padding and
@@ -4825,6 +4840,15 @@ const NAME_MAX = 172, nameLong = name => 18 + 7.6 * name.length > NAME_MAX, name
  *  fits on neither side (a narrow screen), on the side where less of it is lost. */
 const nameFlips = (x, name, W) => { const w = nameWide(name); return Math.max(0, x + w - (W - 6)) > Math.max(0, 6 - (x - w)); };
 const PICTURED = ['mercury', 'venus', 'mars', 'jupiter', 'saturn'];          // the bar shows their pictures
+// What only the telescope sees is what this site has over every other sky (the user, 25 December 2026): the bar shows SPHEREx's own picture of
+// what is in the ring (img/point, scripts/build_point_pics.py), and says so where the eye sees nothing there.
+const UNSEEN = ['M 1', 'M 57', 'M 51', 'M 81', 'M 83', 'M 104', 'NGC 5128', 'NGC 7293'], UNPICTURED = ['M 27', 'Sgr A*'];          // unpictured: nothing of it shows on the map
+function photoOf(thing) {
+  const t = thing.target, key = t ? t.slug : thing.kind === 'deep' ? thing.query : '';
+  if (!key || UNPICTURED.includes(key)) return null;
+  const small = t ? ['barnard', 'rdra'].includes(key) : true;          // the others would be one dot among many
+  return { pic: small ? `img/point/${key.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.webp` : '', say: key === 'bh3' ? G(t.type) : T(t || UNSEEN.includes(key) ? 'point.unseen' : 'point.photo') };
+}
 const DESK = !Point.able() && Steer.able();          // no compass, but a mouse: the same sky, turned by hand (js/steer.js)
 /** The place for the sky on a computer, without asking for it: the one chosen on "Tonight" (or allowed there), else the main place of the time zone. */
 async function deskPlace() {
@@ -4854,7 +4878,7 @@ async function pointStart() {
   const dirs = T('point.sides').split(','), layer = $('skynames'), ring = $('aimring');
   const when = new Date(), east = declination(here.lat, here.lon, when.getFullYear() + when.getMonth() / 12);          // the compass needle's error here
   const outlook = Lookout.make(here, Sky.screenOf, Lang.lang, dirs), crafts = [['iss', 'ISS', -4], ['css', 'Tiangong', 0], ['hst', 'HST', 0]].map(([id, also, rank]) => ({ id, name: T(`sky.${id}`), kind: 'body', craft: true, rank, also, ra: 0, dec: 0, v: null, far: 0, seen: false }));
-  const list = () => [...Names.things(clock(), here.lat, here.lon, S.targets.filter(t => !t.follow), id => T(`sky.${id}`), Lang.lang), ...crafts.filter(c => c.v)];
+  const list = () => [...Names.things(clock(), here.lat, here.lon, S.targets.filter(t => !t.follow), id => T(`sky.${id}`), Lang.lang).map(o => (o.target ? Object.assign(o, { name: nameOf(o.target) }) : o)), ...crafts.filter(c => c.v)];
   // the hour the sky is shown for: now, or up to a day on, as the clock's button sets it
   let shift = 0, sunSaid = false; const clock = () => Date.now() + shift;
   let all = list(), listedAt = performance.now();
@@ -5047,7 +5071,7 @@ $('hourat').textContent = hour.ariaValueText = hourSay(m ? to : Date.now());
     if (!aimed || depthView) return;          // a constellation in depth lies over all of this
     const sky = Point.sight(aimed.back, aimed.top, here.lat, here.lon, clock());
     S.busyUntil = performance.now() + 4000;          // the tiles the map asks for go first
-    if (there === 0) { there = 1; Sky.flyTo(sky.ra, sky.dec, DESK ? 85 : 60).then(() => { there = 2; }); return; }
+    if (there === 0) { there = 1; Sky.flyTo(sky.ra, sky.dec, DESK ? 85 : 60, { z: waveFor() }).then(() => { there = 2; }); return; }
     if (there !== 2) return;
     Sky.look(sky.ra, sky.dec, TURN_SIGN * sky.turn);
     paint(sky);
@@ -5085,9 +5109,9 @@ $('hourat').textContent = hour.ariaValueText = hourSay(m ? to : Date.now());
       if (picked && now > pickedTill) picked = null;
       const at = picked ? { ra: Math.atan2(picked.v[1], picked.v[0]) / rad, dec: Math.asin(picked.v[2]) / rad } : hold || sky; conOn = picked ? picked.key : Names.latin((at.ra + 360) % 360, at.dec);
       const con = Names.constellation((at.ra + 360) % 360, at.dec, Lang.lang), star = !picked && hold && hold.kind !== 'con';          // star: a single thing is in the ring, no constellation
-      const title = star ? hold.name : con || where, sub = [star && !hold.craft && con, picked ? '' : con || hold ? where : ''].filter(Boolean).join(' · '), more = !star ? conFacts(conOn) : hold.craft ? issSay(hold) : hold.kind === 'body' ? facts(hold) : '';
+      const title = star ? hold.name : con || where, sub = [star && !hold.craft && con, picked ? '' : con || hold ? where : ''].filter(Boolean).join(' · '), photo = star && photoOf(hold), more = !star ? conFacts(conOn) : hold.craft ? issSay(hold) : hold.kind === 'body' ? facts(hold) : photo ? photo.say : '';
       const go = star && hold.kind === 'body' ? '' : T(star ? 'point.open' : 'point.space'), all3 = `${title}|${sub}|${more}|${go}`;
-      if (all3 !== said) { said = all3; $('aimname').textContent = title; $('aimsub').textContent = sub; $('aimsub').hidden = !sub; $('aimmore').textContent = more; $('aimmore').hidden = !more; const pic = star && PICTURED.includes(hold.id) ? `img/planet/${hold.id}.webp` : ''; if (pic) $('aimpic').src = pic; $('aimpic').hidden = !pic; $('aimgo').textContent = go; $('aimgo').hidden = !go; }
+      if (all3 !== said) { said = all3; $('aimname').textContent = title; $('aimsub').textContent = sub; $('aimsub').hidden = !sub; $('aimmore').textContent = more; $('aimmore').hidden = !more; const pic = photo ? photo.pic : star && PICTURED.includes(hold.id) ? `img/planet/${hold.id}.webp` : ''; if (pic) $('aimpic').src = pic; $('aimpic').classList.toggle('photo', !!photo); $('aimpic').hidden = !pic; $('aimgo').textContent = go; $('aimgo').hidden = !go; }
     }
     // the way to what is looked for: hidden once it is on the screen, otherwise an arrow from the middle towards it
     if (found) {
@@ -5244,7 +5268,7 @@ function goHome() {
   const release = setTimeout(() => { home = true; backSync(); }, 5000);          // in case the flight never comes to its change of layout
   const shut = () => { clearTimeout(release); home = true; $('app').dataset.panel = 'closed'; $('welcome').hidden = false; if (Sky.isReady()) Sky.clearMark(); backSync(); };
   history.replaceState(history.state, '', location.pathname); document.title = HOME_TITLE;          // the opening's own address, whatever object was on show
-  if (Sky.isReady()) { S.busyUntil = performance.now() + 9000; Sky.flyHome(shut); } else shut();
+  if (Sky.isReady()) { S.busyUntil = performance.now() + 9000; Sky.flyHome(shut, waveFor()); } else shut();
 }
 const BACK = {
   away: { on: () => $('welcome').hidden, undo: goHome },
@@ -5321,7 +5345,7 @@ const setTopH = () => document.documentElement.style.setProperty('--toph', `${$(
 new ResizeObserver(setTopH).observe($('top')); setTopH();
 // A library request that fails while offline must not surface as an error.
 window.addEventListener('unhandledrejection', e => { if (/Failed to fetch|NetworkError|Load failed/i.test(String(e.reason?.message || e.reason))) e.preventDefault(); });
-$('wave').oninput = e => { sweep(false); setWave(+e.target.value); };
+$('wave').oninput = e => { sweep(false); dustWave = false; setWave(+e.target.value); };
 $('waveplay').onclick = () => sweep(!sweeping);
 $('layer').onchange = e => setLayer(e.target.value);
 

@@ -917,7 +917,9 @@ async function sized() {
  * into the new view. `layout`, if given, changes the page (and with it the size of the map) as
  * part of the same move.
  */
-export function flyTo(ra, dec, targetFov = 0.6, { layout = null, whole = false } = {}) {          // `whole`: the globe with its edge, as wide as asked (flyOut)
+export function flyTo(ra, dec, targetFov = 0.6, { layout = null, whole = false, z = null } = {}) {          // `whole`: the globe with its edge, as wide as asked (flyOut); `z`: the frame of the cube to arrive in
+  const cube = isSpherex() && !!al?.getBaseImageLayer()?.cubeDepth, recolour = z !== null && z !== shown && cube;
+  if (z !== null && isSpherex() && !cube) slice = z;          // the layer is still on its way: it comes in this colour (layerFor, firstFrame)
   if (!al) { layout?.(); return Promise.resolve(false); }
   const [ra0, dec0] = al.getRaDec(), f0 = fullFov(), [w0, h0] = copySize();
   const d = sepDeg(ra0, dec0, ra, dec);
@@ -925,11 +927,12 @@ export function flyTo(ra, dec, targetFov = 0.6, { layout = null, whole = false }
   // A wide view is fitted to the shape of the map here too: a short move must end on the same view as a long one,
   // which is also the view the saved tour has its tiles for.
   const want = (w, h) => (typeof targetFov === 'function' ? targetFov(w, h) : targetFov), fit = whole ? f => f : fitFov, asIs = fit(want(...boxSize()), ...boxSize());
-  if (!layout && !veilUp && d < f0 * 0.02 && Math.abs(Math.log(f0 / asIs)) < 0.1) { al.gotoRaDec(ra, dec); return Promise.resolve(true); }
-  if (!layout && !veilUp && !calm() && d < f0 * 0.45 && Math.abs(Math.log(f0 / asIs)) < 0.5) return glide(ra, dec, asIs);
+  if (!layout && !recolour && !veilUp && d < f0 * 0.02 && Math.abs(Math.log(f0 / asIs)) < 0.1) { al.gotoRaDec(ra, dec); return Promise.resolve(true); }
+  if (!layout && !recolour && !veilUp && !calm() && d < f0 * 0.45 && Math.abs(Math.log(f0 / asIs)) < 0.5) return glide(ra, dec, asIs);
   let go; underWay = new Promise(r => { go = r; });
   return change(async () => {
     layout?.();
+    if (recolour) { slice = z; rawSlice(z); shown = z; }          // out of sight, before the tiles of the new place are asked for
     const [w1, h1] = boxSize(), f = fit(want(w1, h1), w1, h1);
     // The copy starts moving with the click; the map itself jumps there out of sight.
     const move = cameraMove({ ra: ra0, dec: dec0, fov: f0, w: w0, h: h0 }, { ra, dec, fov: f, w: w1, h: h1 });
@@ -954,14 +957,14 @@ export function flyTo(ra, dec, targetFov = 0.6, { layout = null, whole = false }
     firstTiles().then(go);                        // the panel's own work may start once the map has its first tiles
     await sized();
     await Promise.race([ahead, nap(Math.max(200, deadline - performance.now() - 700))]);      // on a slow connection the rest arrives in view of the visitor
-  }, { fade: 450, patience: 2500 }).finally(go);
+  }, { fade: 450, patience: recolour ? 4000 : 2500, expect: recolour }).finally(go);
 }
 /** Out to the globe of the whole sky, turned so that the band of our galaxy runs across it and most of the points on the map face the visitor. */
-export const flyOut = () => flyTo(GLOBE.ra, GLOBE.dec, wholeFov, { whole: true });
+export const flyOut = (z = null) => flyTo(GLOBE.ra, GLOBE.dec, wholeFov, { whole: true, z });
 /** The width of the view that shows the whole globe, on a map of that size; on a phone held upright its sides are a little cut, for the sake of size. The library goes no further out than a quarter of the map's width. */
 const wholeFov = (w, h) => { const R = Math.max(Math.min(w * 0.6, h * 0.4), w / 4 + 0.5); return R > w / 2 ? 2 * Math.asin(w / 2 / R) * 180 / Math.PI : 90 * w / R; };
 /** Back to the view the page opens with; `layout` changes the page as part of the same move (see flyTo). */
-export const flyHome = (layout = null) => flyTo(OPENING.ra, OPENING.dec, OPENING.fov, { layout });
+export const flyHome = (layout = null, z = null) => flyTo(OPENING.ra, OPENING.dec, OPENING.fov, { layout, z });
 /** The map's own animation, for short distances where every tile it needs is already drawn. */
 function glide(ra, dec, targetFov) {
   return new Promise(resolve => {
