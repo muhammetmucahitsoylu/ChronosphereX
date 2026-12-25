@@ -444,7 +444,7 @@ export async function readFlags(f, grid, signal) {
  * Same message shapes as the pre-built showcase files, delivered through `emit`:
  *   { t: 'head', ... }   then   { t: 'frame', ..., data: Float32Array }   then   { t: 'done' }
  */
-export async function stream(ra, dec, sizeArcmin, det, emit, signal, found) {
+export async function stream(ra, dec, sizeArcmin, det, emit, signal, found, first = null) {
   const all = found || await findFrames(ra, dec, signal);
   const avail = {};
   for (let d = 1; d <= 6; d++) avail[d] = all.filter(f => f.det === d).length;
@@ -454,6 +454,7 @@ export async function stream(ra, dec, sizeArcmin, det, emit, signal, found) {
   // Exposures centred far from the target may not actually cover it; prefer the sure ones when thinning.
   const sure = mine.filter(f => f.dist <= 1.7), maybe = mine.filter(f => f.dist > 1.7);
   const use = thin([...sure, ...maybe].sort((a, b) => a.mjd - b.mjd), MAX_PER_DET);
+  if (first) { const then = f => (f.mjd > first.from - 0.01 && f.mjd < first.to + 0.01 ? 0 : 1); use.sort((a, b) => then(a) - then(b)); }          // a passing body: the exposures that hold it come first
   const grid = makeGrid(ra, dec, sizeArcmin);
   emit({ t: 'head', det, grid: { ra: grid.ra, dec: grid.dec, n: grid.n, scale: grid.scale, size: grid.size }, band: DET_BANDS[det],
     total: all.length, avail, releases, epochs: epochsOf(all.map(f => f.mjd)), use: use.length, found: mine.length, estimated: true });

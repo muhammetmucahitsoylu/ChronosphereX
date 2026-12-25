@@ -347,7 +347,7 @@ async function loadDet(det, gen) {
         // Straight from NASA's open data, in this browser: no server of ours is involved.
         S.found ??= Archive.findFrames(S.ra, S.dec, S.abort.signal);
         const lines = [];
-        await Archive.stream(S.ra, S.dec, S.size, det, line => { lines.push(line); handle(line); }, S.abort.signal, await S.found);
+        await Archive.stream(S.ra, S.dec, S.size, det, line => { lines.push(line); handle(line); }, S.abort.signal, await S.found, S.track?.body);
         if (gen === S.gen && Archive.wholeEnough(lines)) Store.put(key, lines);          // a read with holes in it is shown, not kept
       } catch (e) {
         if (e.name === 'AbortError' || !API) throw e;
@@ -1070,6 +1070,8 @@ function scAt(mjd) {
  * each with the place of the body on the grid and the detectors that looked: [{ stop, mjd, x, y, dets }].
  * Either a track found in these images (S.sel.trail), or a body whose path is known (S.track.eph).
  */
+/** Whether a missing pixel lies in the hole a very bright body leaves (a planet, Vesta): the exposure did see it. */
+function inHole(f, p) { f.hole ??= C.saturatedMask(f.data, S.grid.n, Infinity); return !!f.hole[p]; }
 function bodyStops() {
   const trail = S.sel?.trail, known = !trail && S.sel?.follow && S.track?.eph;
   if (!S.grid || (!trail && !known)) return null;
@@ -1080,7 +1082,7 @@ function bodyStops() {
     const p = selPos(f.mjd);
     if (!p || !(p[0] > 4 && p[1] > 4 && p[0] < n - 5 && p[1] < n - 5)) continue;
     const v = f.data[Math.round(p[1]) * n + Math.round(p[0])];
-    if (v !== v) continue;                                               // this exposure did not look at that place
+    if (v !== v && !inHole(f, Math.round(p[1]) * n + Math.round(p[0]))) continue;          // this exposure did not look at that place
     const k = Movers.stopOf(f.id);
     if (trail && !trail.sightings.some(q => q.stop === k)) continue;      // a found track counts where it was found
     if (!by.has(k)) by.set(k, { stop: k, mjd: 0, x: 0, y: 0, k: 0, dets: new Set() });
@@ -3382,7 +3384,9 @@ async function search(text, called = '', mapFov = 0) {
   const preset = q.length > 2 && S.targets.find(t => !t.follow && [t.label, t.slug, t.query, nameOf(t)].some(s => { const v = plain(s); return v.includes(q) || q.includes(v); }));
   if (preset && size === preset.size) return openTarget(preset);
   // a bright star by its name: the site's own list knows where it is, and it is shown from farther off (pointOpen)
-  const bright = !mapFov && !preset && Names.fixed(Lang.lang).find(o => o.kind === 'star' && [o.name, o.query].some(s => s && plain(s) === q));
+  // so is a cluster, a nebula or a galaxy that fills the map: opened at its middle, the Pleiades were "an uncatalogued spot"
+  const said = Names.meant(text)?.deep, bare = s => plain(s.replace(/^M\d+ (?=.)/, ''));          // 'Ülker'; 'M31 Andromeda' is also Andromeda
+  const bright = !mapFov && !preset && Names.fixed(Lang.lang).find(o => (o.kind === 'star' || o.width >= 40) && (said && said === (o.also || o.name) || [o.name, o.also, o.query].some(s => s && (plain(s) === q || bare(s) === q))));
   if (bright) return pointOpen(bright);
   // "asteroid Iris", "(433) Eros", "2P/Encke": a body of the solar system is asked for outright
   const outright = Bodies.saysBody(text);
@@ -3647,7 +3651,9 @@ const Finder = (() => {
       if (d.sky) {
         const there = () => go({ ra: d.sky[0], dec: d.sky[1], size: fovPick(), called: name, mapFov: d.sky[2] });
         // the centre of the galaxy, looked for the first time: the dust curtain first, and behind it what SPHEREx has there
-        if ((id === 'gc' || id === 'sgra') && !dustSeen()) dustOpen(T('dust.place'), how => { if (how !== 'back') there(); }); else there();
+        // what fills the map is shown whole on it, as when its name is pressed there: opened at its middle, the Pleiades were "an uncatalogued spot"
+        if (d.sky[2] >= 1 && id !== 'gc') pointOpen({ kind: 'deep', name, what: Topics.kindWord(Topics.ITEMS[id].kind, L()), ra: d.sky[0], dec: d.sky[1], fov: d.sky[2] });
+        else if ((id === 'gc' || id === 'sgra') && !dustSeen()) dustOpen(T('dust.place'), how => { if (how !== 'back') there(); }); else there();
       }
       else if (d.con) { const c = Names.findConstellation(d.con, L()); if (c) { hideFigures(); showConstellation(c); } else search(d.con); }
       else if (d.name) search(d.name, name);
@@ -4801,8 +4807,11 @@ function pointOpen(thing) {
   if (thing.target) return openTarget(thing.target);
   if (thing.kind === 'deep') {
     S.busyUntil = performance.now() + 9000;
-    const say = () => note(`${thing.name}. ${exploreSay()}`, 12000);
-    say(); Sky.flyTo(thing.ra, thing.dec, clamp(1.6 * thing.width / 60, 0.8, 20)).then(say);          // said again on arrival: the end of the following clears the note on its way
+    const say = () => note(`${thing.name}${thing.what ? `: ${thing.what.toLocaleLowerCase(Lang.lang)}` : ''}. ${exploreSay()}`, 12000);
+    if ($('app').dataset.panel === 'open') closePanel();
+    $('welcome').hidden = true;
+    if (!Sky.isReady()) return note(thing.name, 6000);
+    say(); Sky.flyTo(thing.ra, thing.dec, thing.fov || clamp(1.6 * thing.width / 60, 0.8, 20)).then(say);          // said again on arrival: the end of the following clears the note on its way
     return;
   }
   S.busyUntil = performance.now() + 9000; Sky.flyTo(thing.ra, thing.dec, 2.2);          // the map goes at once: where the star is, is known; its catalogue entry is asked for meanwhile

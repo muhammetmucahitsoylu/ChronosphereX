@@ -1627,7 +1627,7 @@ body:not(.touring):not(.embed) #panel.simple .fullwrap { display: flex; flex-dir
 /* what "All measurements" will download, while the simple card holds the other detectors back (app.js, restSay) */
 .fullwrap .fullcost { color: var(--ink); }
 /* one column: the words on what is arriving lie at the top of the pictures, under the date (at their foot they were below the first screen of a small phone) */
-@container (max-width: 639.98px) { body:not(.touring):not(.embed) #panel.simple #status { top: 42px; bottom: auto; right: 58px; } }          /* clear of the picture's buttons */
+@container (max-width: 639.98px) { body:not(.touring):not(.embed) #panel.simple #status { top: 42px; bottom: auto; right: 58px; } body:not(.touring):not(.embed) #panel:not(.simple) #status { top: 64px; bottom: auto; right: 58px; } }          /* clear of the picture's buttons */
 
 /* ---------- a desk: the simple card is a narrow panel ----------
    The panel is as wide as everything it can hold (62 per cent of the window): with the simple card in it, the pictures
