@@ -1706,6 +1706,8 @@ body.pointwait #pointbtn2 { display: inline-flex !important; align-items: center
 .closermark.bare span { visibility: hidden; opacity: 0; }
 .closermark span { margin-left: var(--dx, 0px); } .closermark.up span { top: -35px; }
 .closermark.told i { border-color: #fff; box-shadow: 0 0 0 1px #0009, inset 0 0 0 1px #0009, 0 0 12px #9cc4ff80; } .closermark.told i::after { background: #fff; } .closermark.told span { color: #fff; }
+/* a bright star or a cluster by its name, on the nearer map: smaller, so that the star itself is seen in its ring */
+.closermark.known { z-index: 2; } .closermark.known i { left: -8px; top: -8px; width: 16px; height: 16px; border: 1.2px solid #cfe0ffcc; box-shadow: 0 0 0 1px #0007; } .closermark.known i::after { display: none; } .closermark.known span { font-size: 13px; color: #dbe7ff; }
 .dustmark { z-index: 4; } .dustmark:not(.seen) span { top: 19px; padding: 4px 11px; border-radius: 999px; background: #0a0d13d9; border: 1px solid #ff7b3980; color: #ffe3d1; } .dustmark.up:not(.seen) span { top: -46px; } .dustmark:not(.seen) i::before { content: ""; position: absolute; inset: -2px; border: 2px solid var(--ember); border-radius: 50%; animation: dustping 2.4s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .dustmark i::before { animation: none !important; } }
 /* around the globe of the whole sky (sky.js, rimFit) */
@@ -1739,8 +1741,13 @@ body.pointwait #pointbtn2 { display: inline-flex !important; align-items: center
   .way b { display: block; font: 500 16px/1.25 var(--sans); }
   .way span span { display: block; margin-top: 1px; font-size: 13px; line-height: 1.35; color: var(--ink-2); }
   .mapstage:has(> .hero:not([hidden])) :is(.ruler, .layerpick, .zoom, .pointbtn, .aladin-logo-container) { display: none; }
+  /* a phone that knows where it looks: holding it up to the sky is the orange button, the map a card */
+  button.way { width: 100%; font: inherit; text-align: left; cursor: pointer; }
+  html:not(.canlook) #waymap, html.canlook #hidewelcome { display: none; }
+  html.canlook #pointbtn2 { display: inline-flex !important; align-items: center; background: var(--ember); border-color: var(--ember); color: var(--ember-ink); font-weight: 600; font-size: 14.5px; }
+  html.canlook #pointbtn2::before { filter: brightness(0); }
   /* the map could not be fetched: that is said right under the title, and nothing offers to open it */
-  .hero:has(> .mapout) > .mapsay, .hero:has(> .mapout) #hidewelcome { display: none; }
+  .hero:has(> .mapout) > .mapsay, .hero:has(> .mapout) :is(#hidewelcome, #waymap, #pointbtn2) { display: none !important; }
   .hero > .mapout { order: 0; margin: 10px 0 0; } .hero > .mapout button { display: block; margin: 10px 0 0; }
   #welcome.hero { padding-bottom: 24px; }
   .herobtns { margin-top: 14px; }
@@ -1753,7 +1760,7 @@ body.pointwait #pointbtn2 { display: inline-flex !important; align-items: center
   #welcome.hero { top: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; pointer-events: auto; padding: 58px 64px 14px 20px; }          /* words taller than the screen scroll, clear of the name at the top */
   .hero > h1 { margin-top: auto; }
   .mapsay { max-width: none; margin-top: 4px; }
-  .ways { grid-template-columns: 1fr 1fr; max-width: none; margin-top: 10px; }
+  .ways { grid-template-columns: 1fr 1fr; max-width: none; margin-top: 10px; } html.canlook .ways { grid-template-columns: 1fr 1fr 1fr; }
 }
 @media (orientation: landscape) and (max-height: 380px) and (min-width: 601px) and (max-width: 1100px) {
   .hero h1 { font-size: 27px; }

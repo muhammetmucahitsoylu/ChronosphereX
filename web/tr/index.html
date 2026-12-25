@@ -38,6 +38,8 @@
   try { if (/Android/.test(u) && !localStorage.getItem('chrono-appcard')) h.classList.add('appoffer'); } catch (e) { /* private mode: no way to remember that it was closed, so it is not shown */ }
 })();
 </script>
+<!-- a phone that can say where it looks (js/point.js, able): its opening offers that first, and the map as a card; known here, so that no button changes places while the page comes -->
+<script>if (matchMedia('(pointer: coarse)').matches && ('ondeviceorientationabsolute' in window || (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function'))) document.documentElement.classList.add('canlook');</script>
 <title>ChronosphereX · Gökyüzü haritası ve bu gece gökyüzü</title>
 <meta name="description" content="Bu gece bulunduğun yerden gökyüzünde neler görünür, doğduğun gece gökyüzü nasıldı, hepsi burada. Haritada dokunduğun her yer 27 yıllık gerçek görüntülerle açılır, NASA’nın SPHEREx teleskobununkiler de içinde. Ücretsiz, altı dilde.">
 <meta property="og:title" content="ChronosphereX · Gökyüzü haritası ve bu gece gökyüzü">
@@ -204,12 +206,13 @@ try { var L = new URLSearchParams(location.search).get('lang') || (location.path
 
       <div class="hero" id="welcome">
         <p class="eyebrow" data-t="hero.eyebrow">NASA SPHEREx · 102 kızılötesi renk · bütün gökyüzü, yılda iki kez</p>
-        <!-- a phone's opening says what this is and offers three ways in (24 Dec 2026); a desk keeps its own (style.css: .forphone, .notphone) -->
+        <!-- a phone's opening says what this is and offers three ways in (24 Dec 2026), and holding the phone up as the first of them where it can (25 Dec 2026); a desk keeps its own (style.css: .forphone, .notphone) -->
         <h1><span class="notphone" data-t="hero.title">Gökyüzü yerinde durmuyor.</span><span class="forphone" data-t="hero.map">Gökyüzü haritası</span></h1>
         <p class="mapsay forphone" data-t="hero.mapSay">Bu gece gökyüzünde neler var, doğduğun gece neler vardı, gör.</p>
         <div class="ways forphone">
           <a class="way" href="tr/tonight.html"><img src="img/moon.webp" width="56" height="56" alt=""><span><b data-t="way.tonight">Bu gece</b><span data-t="way.tonightSay">Ay, gezegenler, parlak yıldızlar</span></span></a>
           <a class="way" href="tr/that-night.html"><svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#0d1a3a" stroke="#7f95c8" stroke-width="1.4"/><path d="M13 24l9-7 11 4 10-5M33 21l-3 13 12 7M30 34l-10 5" fill="none" stroke="#9fb2dd" stroke-width="1"/><g fill="#fff"><circle cx="13" cy="24" r="1.8"/><circle cx="22" cy="17" r="2.2"/><circle cx="43" cy="16" r="1.7"/><circle cx="30" cy="34" r="2"/><circle cx="42" cy="41" r="2.3"/><circle cx="20" cy="39" r="1.6"/></g><circle cx="33" cy="21" r="3" fill="#ffc95c"/></svg><span><b data-t="nav.thatnight">O gece gökyüzü</b><span data-t="way.thatSay">Doğum günün ya da başka bir tarih</span></span></a>
+          <button type="button" class="way" id="waymap"><svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><defs><linearGradient id="wmband" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4f8ddb" stop-opacity="0"/><stop offset=".5" stop-color="#b9d6ff"/><stop offset="1" stop-color="#4f8ddb" stop-opacity="0"/></linearGradient><clipPath id="wmdisc"><circle cx="28" cy="28" r="26.4"/></clipPath></defs><circle cx="28" cy="28" r="27" fill="#0a1730" stroke="#7f95c8" stroke-width="1.4"/><g clip-path="url(#wmdisc)"><rect x="17" y="-10" width="22" height="76" fill="url(#wmband)" transform="rotate(-32 28 28)"/></g><g fill="#fff"><circle cx="13" cy="22" r="1.3"/><circle cx="42" cy="17" r="1.6"/><circle cx="16" cy="39" r="1.5"/><circle cx="45" cy="33" r="1.2"/><circle cx="24" cy="12" r="1.2"/></g><circle cx="33" cy="36" r="5" fill="none" stroke="#ff7b39" stroke-width="1.8"/><circle cx="33" cy="36" r="1.7" fill="#ff7b39"/></svg><span><b data-t="way.map">Haritayı gez</b><span data-t="way.mapSay">Bir yere dokun, oradaki takımyıldızını gör</span></span></button>
         </div>
         <p class="lede"><span class="poem" data-t="hero.lede">NASA aynı gökyüzünü yıllardır tekrar tekrar çekiyor. Fotoğrafları yan yana koyunca görülüyor: kimi yıldız yer değiştirmiş, kimi kararmış.</span> <span data-t="hero.do">Bir nokta seç, orada ne değişmiş gör.</span></p>
         <div class="herobtns">

@@ -236,6 +236,9 @@ export function things(ms, lat, lon, targets, say, lang) {
   return out.filter(o => o.kind === 'target' || o.kind === 'body' || !out.some(t => t.kind === 'target' && t.v[0] * o.v[0] + t.v[1] * o.v[1] + t.v[2] * o.v[2] > 0.99996));          // within half a degree
 }
 
+/** What keeps its place and has a name: the bright stars, and the well-known clusters, nebulae and galaxies, the brightest first. Empty before the list has come. */
+export const fixed = lang => things(0, 0, 0, [], id => id, lang).filter(o => o.kind === 'star' || o.kind === 'deep').sort((a, b) => a.rank - b.rank);
+
 /** The cosine of the angle between a thing and a place of the sky. */
 export const cosTo = (thing, ra, dec) => { const c = vec(ra, dec); return thing.v[0] * c[0] + thing.v[1] * c[1] + thing.v[2] * c[2]; };
 

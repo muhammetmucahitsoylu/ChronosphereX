@@ -47,7 +47,7 @@
     { id: 'toTonight', n: 1, go: 'tonight' }, { id: 'tonight', n: 1, in: 'tonight', ring: function () { return $('movebtn'); } },
     { id: 'toPoint', n: 2, go: 'point' }, { id: 'point', n: 2, in: 'point', top: true, done: function () { var t = $('aimname') && $('aimname').textContent; if (t && seen.indexOf(t) < 0) seen.push(t); return seen.length > 2; } },
     { id: 'toThat', n: 3, go: 'thatnight' }, { id: 'that', n: 3, in: 'thatnight', ring: function () { var d = $('day'); return d && d.parentNode; } },
-    { id: 'toSky', n: 4, go: 'sky' }, { id: 'open', n: 4, in: 'sky', top: true, ring: function () { return $('hidewelcome'); }, over: function () { return !shown($('welcome')); }, done: function () { return !shown($('welcome')); } },
+    { id: 'toSky', n: 4, go: 'sky' }, { id: 'open', n: 4, in: 'sky', top: true, ring: function () { return shown($('waymap')) ? $('waymap') : $('hidewelcome'); }, over: function () { return !shown($('welcome')); }, done: function () { return !shown($('welcome')); } },
     { id: 'sky', n: 4, in: 'sky', top: true, done: function () { return covered() || $('app') && $('app').dataset.panel === 'open'; } },
   ].filter(function (s) { return tab('point') || s.id !== 'toPoint' && s.id !== 'point'; });
   var CH = STEPS.map(function (s) { return s.n; }).filter(function (n, i, a) { return a.indexOf(n) === i; });

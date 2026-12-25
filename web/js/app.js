@@ -3299,11 +3299,11 @@ async function resolveName(name) {
     try { const r = await fetch(base + encodeURIComponent(name), { signal: ctl.signal }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return parse(await r.text()); }
     finally { clearTimeout(timer); }
   };
-  try {
-    const v = await Promise.any(['https://cds.unistra.fr/cgi-bin/nph-sesame/-oxp/SNV?', 'https://vizier.cfa.harvard.edu/viz-bin/nph-sesame/-oxp/SNV?'].map(ask));
-    answered = true; sesameFailed = 0;
-    if (v) return v;
-  } catch { sesameFailed = Date.now(); /* neither could be reached */ }
+  // A name the site knows itself does not wait for a service that is silent: after a second and a half it is taken from here
+  // (25 December 2026, with Strasbourg off and Harvard mute: a star named on the map was "looked up" for ten seconds).
+  const sesame = Promise.any(['https://cds.unistra.fr/cgi-bin/nph-sesame/-oxp/SNV?', 'https://vizier.cfa.harvard.edu/viz-bin/nph-sesame/-oxp/SNV?'].map(ask))
+    .then(v => { answered = true; sesameFailed = 0; return v; }, () => { sesameFailed = Date.now(); /* neither could be reached */ return null; });
+  { const v = await Promise.race([sesame, nap(1500).then(here).then(v => v || sesame)]); if (v) return v; }
   { const v = await here(); if (v) return v; }
   if (API) {
     try { const r = await fetch(`${API}/api/resolve?q=${encodeURIComponent(name)}`); if (r.ok) return await r.json(); } catch { /* fall through */ }
@@ -3458,6 +3458,7 @@ async function openBody(text, when = null, view = {}, known = null) {
   return true;
 }
 
+const NAMED_FOV = 60;          // degrees: on a map as near as this the bright stars carry their names (pointsPlace); a press on a wider one goes to that part of the sky first (diveIn)
 const DUST_FOV = 12;          // degrees: a wider map is too far out for a press to mean one object, and shows the points of the dust curtain and the stories (pointsPlace)
 /** A click on the map: work out what is there today and open it. */
 async function openAt(ra, dec, mapFov) {
@@ -3466,6 +3467,7 @@ async function openAt(ra, dec, mapFov) {
   if (pointOn() && pointPress?.(...(Sky.screenOf(ra, dec) || [-1, -1]))) return;          // the name of a constellation: told about, the phone stays held up
   const point = pointsPress(ra, dec); if (point) return point.open();
   if (mapFov > DUST_FOV && dustPress(ra, dec)) return dustFromMap();
+  if (mapFov > NAMED_FOV && !pointOn()) { S.busyUntil = performance.now() + 9000; return diveIn(ra, dec, mapFov); }
   if (matchMedia('(pointer: coarse)').matches) { let seen = true; try { seen = !!localStorage.getItem('chrono-loupe-hint'); localStorage.setItem('chrono-loupe-hint', '1'); } catch { /* private mode */ }
     if (!seen) setTimeout(() => note(T('loupe.hint'), 5000), 2600); }
   S.busyUntil = performance.now() + 9000;
@@ -3493,6 +3495,23 @@ async function openAt(ra, dec, mapFov) {
   else go({ ra, dec, size, keepZoom: true, press: soon ? null : press });
 }
 const NAME_WAIT = 1200;          // ms
+/**
+ * A press on the wide map, where it means a part of the sky and not one object: the map goes there, the constellation is drawn and
+ * named, and its bright stars carry names that can be pressed (pointsPlace). Near enough to see it, and far enough that at least one
+ * name is on the screen. Until 25 December 2026 one came to a field of blue dots without a word on any of them.
+ */
+async function diveIn(ra, dec, mapFov) {
+  const tok = ++S.openTok; hideFigures();
+  await Promise.race([Names.load().catch(() => null), nap(1500)]);
+  if (tok !== S.openTok) return;
+  const con = Names.findConstellation(Names.latin(ra, dec), Lang.lang), whole = con && con.fov <= 58, at = whole ? [con.ra, con.dec] : [ra, dec];          // the whole figure where a screen can hold it; of the few longer ones the part that was pressed
+  const near = Names.fixed(Lang.lang).reduce((c, o) => Math.max(c, Names.cosTo(o, ...at)), -1);
+  if (!con) { note(T('note.zoomIn'), 3500); Sky.flyTo(ra, dec, Math.max(mapFov / 6, 2)); return; }
+  note(T('note.dive', { con: con.name }), 14000);
+  const flight = Sky.flyTo(...at, clamp(Math.max(whole ? con.fov : mapFov / 5, 2.6 * Math.acos(Math.min(1, near)) * 180 / Math.PI), 18, 58));
+  drawConstellation(con);
+  await flight; if (tok === S.openTok) pointsPlace();
+}
 /** A press nobody could name yet, from the address of its field (syncUrl). */
 const pressOf = q => (+q.get('aim') > 0 ? { ra: +q.get('ra'), dec: +q.get('dec'), r: clamp(2.4 * q.get('aim'), 8, 90), aim: clamp(+q.get('aim'), 5, 200), asked: null } : null);
 
@@ -4397,6 +4416,7 @@ function guideNow() { guideLater = false; return rguide.offer(); }
 /** The first words on the open map: a phone's are one short sentence, beside the map chooser and clear of the names on the map. */
 const exploreSay = () => T(isNarrow() || isSide() ? 'note.exploreShort' : 'note.explore');
 function outward() { outLater = false; S.busyUntil = performance.now() + 9000; Sky.flyOut(); note(exploreSay(), 14000); pointsPlace(); }
+$('waymap').onclick = () => $('hidewelcome').onclick();
 $('hidewelcome').onclick = () => {
   let before = dustSeen(); try { before ||= !!localStorage.getItem('chrono-explored'); localStorage.setItem('chrono-explored', '1'); } catch { /* private mode */ }
   $('welcome').hidden = true;
@@ -4500,19 +4520,20 @@ function closerShow(p) {
 // ------------------------------------------------------------ the points on the map
 // What is worth a press, each called by what it is and not by its catalogue name ("a star circling a black hole", not "Gaia BH3"): in orange the places of the curtain, where Roman's close picture is behind the map (the centre
 // of the galaxy first), in white this site's own stories, on the wide map only. They take no presses themselves, so the map can still be dragged from
-// there; openAt asks pointsPress. A point that would lie on another, or under the page's buttons, waits until the map is turned
+// there; openAt asks pointsPress. Nearer (NAMED_FOV), the bright stars and the well-known clusters and galaxies carry their names too. A point that would lie on another, or under the page's buttons, waits until the map is turned
 // or nearer, and so does a name.
 const STORIES = ['barnard', 'bh3', 'wise0855', 'rwaur', 'rdra', 'epsindib'];
-let points = [], pointsFor = '';
+let points = [], pointsFor = '', namesAsked = false;
 function pointsMake() {
-  const told = STORIES.map(k => S.targets.find(t => t.slug === k)).filter(Boolean), key = `${closer.length} ${told.length}`;
+  const told = STORIES.map(k => S.targets.find(t => t.slug === k)).filter(Boolean), known = Names.fixed(Lang.lang), key = `${closer.length} ${told.length} ${known.length}`;
   if (key === pointsFor) return;
   pointsFor = key; for (const m of points) if (m.el.id !== 'dustmark') m.el.remove();
   const make = (cls, name, say) => { const el = document.createElement('button'); el.type = 'button'; el.className = cls; el.hidden = true; el.innerHTML = `<i></i><span>${esc(name)}</span>`; el.setAttribute('aria-label', say); return el; };
   const back = el => () => (el.hidden ? $('q') : el).focus({ preventScroll: true });
   points = [{ el: $('dustmark'), ra: CENTRE[0], dec: CENTRE[1], wide: true, open: dustFromMap },
     ...told.map(t => { const name = T(`pt.${t.slug}`); return { el: make('closermark told', name, `${name}: ${t.name}`), ra: t.ra, dec: t.dec, wide: true, open: () => openNext(t.slug) }; }),
-    ...closer.map(p => { const el = make('closermark', closerWhat(p), `${closerWhat(p)}: ${closerName(p)}. ${T('closer.btn')}`); return { el, p, ra: p.ra, dec: p.dec, open: byKey => closerOpen(p, byKey ? back(el) : undefined) }; })];
+    ...closer.map(p => { const el = make('closermark', closerWhat(p), `${closerWhat(p)}: ${closerName(p)}. ${T('closer.btn')}`); return { el, p, ra: p.ra, dec: p.dec, open: byKey => closerOpen(p, byKey ? back(el) : undefined) }; }),
+    ...known.map(o => ({ el: make('closermark told known', o.name, o.name), ra: o.ra, dec: o.dec, near: true, open: () => pointOpen(o) }))];
   for (const m of points) { m.el.onclick = () => m.open(true); if (!m.el.isConnected) $('dustmark').after(m.el); }          // onclick: the keys and a screen reader
 }
 let pointsBox = null;          // the map's size and what stands on it, measured at rest: nothing is measured while the map moves
@@ -4528,19 +4549,20 @@ function pointsPlace(rest = true) {
   }
   const { w, h } = pointsBox, phone = w <= 700, low = h - (phone ? 124 : 84), wide = Sky.isReady() && Sky.fov() > DUST_FOV;
   const still = !Sky.gliding(), on = still && Sky.isReady() && !Sky.openingUp() && $('welcome').hidden && $('dust').hidden && $('app').dataset.panel !== 'open' && !['touring', 'rguiding', 'pointing', 'embed'].some(c => document.body.classList.contains(c));
-  if (on) { if (!closerAsked) closerLoad(); pointsMake(); }
+  if (on) { if (!closerAsked) closerLoad(); if (!namesAsked) { namesAsked = true; Names.load().then(() => pointsPlace()).catch(() => { namesAsked = false; }); } pointsMake(); }
   if (!points.length) return;
   const seen = dustSeen(), gc = $('dustmark');
   if (gc.classList.contains('seen') !== seen) { gc.classList.toggle('seen', seen); gc.querySelector('span').textContent = T(seen ? 'dust.say' : 'dust.ask'); points[0].width = 0; }
-  const [ra, dec] = Sky.center(), r = Math.PI / 180, taken = [...pointsBox.taken];
+  const [ra, dec] = Sky.center(), r = Math.PI / 180, taken = [...pointsBox.taken], fov = Sky.isReady() ? Sky.fov() : 180, named = fov <= NAMED_FOV && fov > 2.5, edge = Math.cos(Math.min(84, fov * Math.hypot(1, h / w) / 2 + 3) * r);
   const free = (b, give) => b[0] > 6 - give && b[2] < w - 6 + give && b[1] > (phone ? 104 : 54) - give && b[3] < low + give && !(b[2] > w - 62 + give && b[1] < 320 - give) && !taken.some(t => b[0] < t[2] - give && b[2] > t[0] + give && b[1] < t[3] - give && b[3] > t[1] + give);
   for (const m of points) {
-    const front = Math.sin(dec * r) * Math.sin(m.dec * r) + Math.cos(dec * r) * Math.cos(m.dec * r) * Math.cos((ra - m.ra) * r) > 0.1;
-    const s = front && Sky.isReady() ? Sky.screenOf(m.ra, m.dec) : null, may = s && on && (wide || !m.wide) && !(m.p && closerDrawn(m.p)), ring = s && [s[0] - 13, s[1] - 13, s[0] + 13, s[1] + 13];
+    const front = Math.sin(dec * r) * Math.sin(m.dec * r) + Math.cos(dec * r) * Math.cos(m.dec * r) * Math.cos((ra - m.ra) * r) > (m.near ? (named ? edge : 2) : 0.1);
+    const s = front && Sky.isReady() ? Sky.screenOf(m.ra, m.dec) : null, may = s && on && (wide || !m.wide) && (named || !m.near) && !(m.p && closerDrawn(m.p)), ring = s && [s[0] - 13, s[1] - 13, s[0] + 13, s[1] + 13];
     m.at = may && free(ring, !rest && m.at ? 8 : 0) ? s : null; m.el.hidden = !m.at;
     if (s && still) m.el.style.transform = `translate3d(${s[0].toFixed(2)}px, ${s[1].toFixed(2)}px, 0)`;          // one that is fading away goes with the map too
     if (m.at) taken.push(ring);
   }
+  if (conName) taken.push(conName);
   for (const m of points) {          // the names after all the points: none lies on another point. Under it, else over it, else pushed in from the edge
     if (!m.at) { m.box = null; continue; }
     m.width ||= m.el.querySelector('span').offsetWidth;
@@ -4666,19 +4688,23 @@ const loadFigures = () => (figuresAsked ??= fetch('data/conlines.json').then(r =
  * map is looked around; a press on the map (which opens that spot), the opening's words, the phone held up to the sky
  * or another search takes them away.
  */
-let conSketch = null, conRaf = 0;
-function hideFigures() { if (conSketch) conSketch.hidden = true; if (conRaf) cancelAnimationFrame(conRaf); conRaf = 0; }
+let conSketch = null, conRaf = 0, conName = null;          // conName: where on the map its name stands (a box), for the points to keep clear of it
+function hideFigures() { conName = null; if (conSketch) conSketch.hidden = true; if (conRaf) cancelAnimationFrame(conRaf); conRaf = 0; }
 async function showConstellation(con) {
   if ($('app').dataset.panel === 'open') closePanel();
   $('welcome').hidden = true;
   S.busyUntil = performance.now() + 9000; Sky.flyTo(con.ra, con.dec, con.fov);
   note(G`${con.name}: a constellation, one of the 88 regions the sky is divided into. Lines join its brightest stars; press any spot of the map to see how it changes over time.`, 16000);
+  drawConstellation(con);
+}
+/** Its lines, and more quietly those of its neighbours, over the map; they go when the map is wide again. */
+async function drawConstellation(con) {
   const figures = await loadFigures(); if (!figures.length) return;
   const mine = figures.map(pts => Names.latin(pts[0][0], pts[0][1]) === con.latin);
   const layer = $('skynames'), host = $('map');          // the names' sheet is hidden unless the phone is held up: the map gives the size
   if (!conSketch) { conSketch = document.createElement('canvas'); conSketch.className = 'figures config'; conSketch.setAttribute('aria-hidden', 'true'); layer.parentNode.insertBefore(conSketch, layer); }
   hideFigures(); conSketch.hidden = false;
-  let last = '';
+  let last = '', near = false;
   const r = Math.PI / 180, label = con.name.toLocaleUpperCase(Lang.locale);
   const paint = () => {
     const Wd = host.clientWidth, Hd = host.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -4703,6 +4729,8 @@ async function showConstellation(con) {
     if (at) {
       g.font = '600 13px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       if ('letterSpacing' in g) g.letterSpacing = '2px';
+      const half = g.measureText(label).width / 2, x = at[0] > -40 && at[0] < Wd + 40 ? clamp(at[0], half + 10, Math.max(half + 10, Wd - half - (at[1] < 330 ? 66 : 10))) : at[0];          // not cut by the edge, nor under the buttons
+      at[0] = x; conName = [x - half - 3, at[1] - 9, x + half + 3, at[1] + 9];
       g.lineWidth = 4; g.strokeStyle = 'rgba(0, 0, 0, 0.7)'; g.strokeText(label, at[0], at[1]);
       g.fillStyle = 'rgba(255, 214, 190, 0.95)'; g.fillText(label, at[0], at[1]);
     }
@@ -4710,9 +4738,10 @@ async function showConstellation(con) {
   const frame = () => {
     conRaf = 0;
     if (conSketch.hidden) return;
-    if ($('app').dataset.panel === 'open' || pointOn() || !$('welcome').hidden) { hideFigures(); return; }
+    const wide = Sky.fov(); near ||= wide < 90;
+    if ($('app').dataset.panel === 'open' || pointOn() || !$('welcome').hidden || (near && wide > 100)) { hideFigures(); return; }
     const [cra, cdec] = Sky.center(), key = `${cra.toFixed(4)} ${cdec.toFixed(4)} ${Sky.fov().toFixed(4)} ${host.clientWidth}x${host.clientHeight}`;
-    if (key !== last) { last = key; paint(); }
+    if (key !== last) { last = key; const had = conName; conName = null; paint(); if (!had && conName) pointsPlace(); }
     conRaf = requestAnimationFrame(frame);
   };
   frame();
@@ -4765,7 +4794,7 @@ async function findInSky(text) {
  * then be picked; opened at its middle, the Pleiades were an empty patch between their stars.
  */
 function pointOpen(thing) {
-  pointEnd();
+  if (pointOn()) pointEnd();
   if (thing.target) return openTarget(thing.target);
   if (thing.kind === 'deep') {
     S.busyUntil = performance.now() + 9000;
@@ -5560,7 +5589,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lookpa
 (async function init() {
   const q = new URLSearchParams(location.search);
   S.embed = q.has('embed');
-  if (q.has('debug')) window.__app = { rguide, S, C, findComparisons, usable, gEpoch, scan: () => scanResult, specShape, cmpList: () => cmp, specOpt: () => specPlot.opt, specPts: () => specPlot.pts };      // for inspection from the console
+  if (q.has('debug')) window.__app = { press: openAt, rguide, S, C, findComparisons, usable, gEpoch, scan: () => scanResult, specShape, cmpList: () => cmp, specOpt: () => specPlot.opt, specPts: () => specPlot.pts };      // for inspection from the console
   if (S.embed) document.body.classList.add('embed');
   Lang.applyStatic();
   if (Lang.DEC !== '.') for (const el of document.querySelectorAll('.rulerticks span, .detticks span, #wavelabel')) el.textContent = el.textContent.replace(/(\d)\.(\d)/, `$1${Lang.DEC}$2`);          // the wavelength scales of the HTML: 0,75 µm in the languages that write a comma
