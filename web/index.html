@@ -52,6 +52,13 @@
 <meta name="twitter:description" content="What is in the sky tonight over your place, the sky on the night you were born, and a map of the whole sky where any point opens in 27 years of real images, among them those of NASA’s SPHEREx. Free, in six languages.">
 <meta name="twitter:image" content="https://chronospherex.com/share.jpg">
 <link rel="canonical" href="https://chronospherex.com/">
+<link rel="alternate" hreflang="en" href="https://chronospherex.com/">
+<link rel="alternate" hreflang="tr" href="https://chronospherex.com/tr/">
+<link rel="alternate" hreflang="es" href="https://chronospherex.com/es/">
+<link rel="alternate" hreflang="de" href="https://chronospherex.com/de/">
+<link rel="alternate" hreflang="fr" href="https://chronospherex.com/fr/">
+<link rel="alternate" hreflang="pl" href="https://chronospherex.com/pl/">
+<link rel="alternate" hreflang="x-default" href="https://chronospherex.com/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script type="application/ld+json">
@@ -71,9 +78,11 @@
     if (!document.fonts || !document.fonts.load) return done();
     Promise.all(['italic 400 1em "Instrument Serif"', '400 1em "Instrument Serif"', '500 1em "IBM Plex Sans"', '600 1em "IBM Plex Sans"'].map(function (f) { return document.fonts.load(f); })).then(done, done);
   }); })();
-try { var L = new URLSearchParams(location.search).get('lang') || localStorage.getItem('chrono-lang')
+try { var L = new URLSearchParams(location.search).get('lang') || (location.pathname.match(/\/(tr|es|de|fr|pl)\/(index\.html)?$/) || [])[1] || localStorage.getItem('chrono-lang')
     || (navigator.languages || [navigator.language || 'en']).map(function (x) { return String(x).slice(0, 2).toLowerCase(); }).filter(function (x) { return /^(en|tr|de|fr|pl|es)$/.test(x); })[0];
-  if (L && L !== 'en') { document.documentElement.classList.add('wait-words'); setTimeout(function () { document.documentElement.classList.remove('wait-words'); }, 5000); } } catch (e) { /* private mode */ }
+  // (a copy in a language's own folder has them already; elsewhere js/first/<language>.js brings the first screen's words ahead of the map's code)
+  if (L && L !== document.documentElement.lang) { document.documentElement.classList.add('wait-words'); setTimeout(function () { document.documentElement.classList.remove('wait-words'); }, 5000);
+    if (/^(tr|es|de|fr|pl)$/.test(L)) { var W = document.createElement('script'); W.src = 'js/first/' + L + '.js'; document.head.appendChild(W); } } } catch (e) { /* private mode */ }
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0908'/%3E%3Ccircle cx='13' cy='17' r='7' fill='none' stroke='%23f3eee6' stroke-width='2'/%3E%3Ccircle cx='19' cy='14' r='7' fill='%23ff7b39'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/fonts.css">

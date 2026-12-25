@@ -2331,7 +2331,7 @@ function closePanel() {
   document.title = HOME_TITLE;
 }
 /** The page's own title, in the language in use. */
-const HOME_TITLE = Lang.lang === 'en' ? document.title : `ChronosphereX · ${T('hero.map')}`;
+const HOME_TITLE = (location.pathname.match(/\/(tr|es|de|fr|pl)\/(index\.html)?$/)?.[1] || 'en') === Lang.lang ? document.title : `ChronosphereX · ${T('hero.map')}`;
 
 /** Find out what the selected spot is, then look for an encyclopedia card. */
 /** Where the catalogued star of this field stands today, [ra, dec], or null: a star pressed on the map is not exactly in the middle of its field. */
@@ -3319,6 +3319,7 @@ const SCOPES = new Set(['hubble', 'hst', 'hubbleteleskobu', 'hubbleuzayteleskobu
 async function search(text, called = '', mapFov = 0) {
   text = text.trim();
   if (!text) return;
+  { const often = Names.meant(text); if (often?.star) text = often.star; else if (often?.id === 'moon' || often?.id === 'sun') text = often.id; }          // 'the North Star', 'dolunay'
   hideFigures();
   const size = fovPick();
   const co = C.parseCoords(text);
@@ -4575,7 +4576,7 @@ function openSheet(id, at = '') {
     .catch(() => { if (tok === sheetTok) location.href = pageAddress(id); });          // not to be had as a sheet: the page itself
 }
 /** The address of a page that exists as a plain page only (scripts/build_pages.mjs), in the language in use. */
-const pageAddress = id => new URL((Lang.locale === 'en' ? '' : `${Lang.locale}/`) + PAGE_FILES[id], location.href).href;
+const pageAddress = id => new URL((Lang.locale === 'en' ? '' : `${Lang.locale}/`) + PAGE_FILES[id], document.baseURI).href;
 const pageCache = new Map();
 /** The words of such a page, for showing over the map: its article, without the links that lead around the plain pages. */
 function pageWords(id) {
@@ -4636,7 +4637,9 @@ document.addEventListener('click', e => { if (!e.target.closest('#nav')) closeMe
 // the Moon and the planets where they are at this hour (js/names.js). The ring in the middle of the map is the aim:
 // what it holds is named in the bar below, and the bar's button opens it. A name can be pressed as well; a press on
 // the bare map stops the following and dives in there.
-// It ends when a finger drags the map, when an object is opened, with its own button or with the phone's Back.
+// A finger that drags the sky turns it along the horizon, for a compass that is wrong: laid on the real star or the real
+// Moon, it stays there (steady() in js/point.js).
+// It ends when an object is opened, with its own button or with the phone's Back.
 const TURN_SIGN = -1;          // the map library turns its picture anticlockwise for a positive angle; the sums give the screen's top, from north through east
 const NAMES_SHOWN = 12, HOLD_IN = 38, HOLD_OUT = 54;          // names on the map at once; how near the middle (px) a name is taken into the ring, and how far it may stray before it is let go
 let pointStop = null, pointLock = null, pointSaid = '', pointHeld = null;
@@ -4783,6 +4786,8 @@ async function deskPlace() {
   const own = kept('chrono-town') || kept('chrono-place'); if (own) return own;
   try { const { zones: z } = await (await fetch('data/zones.json')).json(); let o = z[Intl.DateTimeFormat().resolvedOptions().timeZone]; if (typeof o === 'string') o = z[o]; return o ? { lat: o[0], lon: o[1], name: o[3]?.[Lang.lang] || o[2] } : null; } catch { return null; }
 }
+let pointGlad = false;          // something looked for was found: told to the app once the phone is lowered
+let pointTurn = null;          // turns the held-up sky by hand: (dx, dy) of the finger on the screen; null: the finger has let go
 let pointPress = null;          // what a press on the held-up sky means there (x, y on the map), true if it meant something
 async function pointStart() {
   if (pointOn()) return;
@@ -4811,6 +4816,18 @@ async function pointStart() {
   const moonUp = DESK && (list().find(t => t.id === 'moon') || null), first = moonUp?.v ? Steer.stands(moonUp.v, here.lat, here.lon, clock()) : null;          // a computer looks at the Moon first, or south where it is down
   const hand = DESK ? Steer.steer($('map').parentNode, $('map'), { alt: first?.alt > 5 ? Math.min(60, first.alt) : 14, az: first?.alt > 5 ? first.az : here.lat < 0 ? 0 : 180, tell: (back, top) => { aimed = { back, top }; }, fov: () => Sky.fov(), zoom: f => Sky.zoomBy(f), press: (x, y) => pointPress?.(x, y), end: () => pointEnd() }) : null;
   const quit = hand ? hand.stop : Point.watch((back, top) => { aimed = { back, top }; }, () => { pointEnd(); note(T('point.nosensor'), 9000); }, east);
+  // the sky turned by a finger, along the horizon only: how high the phone looks is felt from gravity, and is right
+  let turnedBy = 0; pointTurn = hand ? null : d => {
+    if (!d) {
+      if (Math.abs(turnedBy) < 1) return; turnedBy = 0; note(pointSaid = T('point.moved'), 7000);
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = T('point.compass'); b.onclick = () => { quit.compass(); note(''); }; $('mapnote').append(' ', b); return;
+    }
+    if (!aimed || there !== 2) return;
+    const { back: b, top: t } = aimed, l = Math.hypot(b[0], b[1]); if (l < 0.1) return;          // straight up: every way is along the horizon
+    const h = [b[1] / l, -b[0] / l], right = [b[1] * t[2] - b[2] * t[1], b[2] * t[0] - b[0] * t[2]];          // the way to the right along the horizon; the screen's right edge
+    const by = -(d[0] * (h[0] * right[0] + h[1] * right[1]) - d[1] * (h[0] * t[0] + h[1] * t[1])) * Sky.fov() / layer.clientWidth / Math.max(0.2, l);
+    turnedBy += Math.abs(by); quit.nudge(by); chosenAt = 0;
+  };
   // the horizon, the stars, the figures, the Moon and the planets: on a sheet of their own under the names, drawn again every frame (js/lookout.js)
   const sketch = document.createElement('canvas'); sketch.className = 'figures'; sketch.setAttribute('aria-hidden', 'true'); layer.parentNode.insertBefore(sketch, layer);
   let clear = [], logo = null, conOn = '';          // where buttons and words lie over the map (walls), and the map maker's mark, kept clear of the ground
@@ -4826,7 +4843,7 @@ async function pointStart() {
   // Looking for something (the search box while the phone is held up, or a line of "Tonight"): its name is put on
   // the map and kept there whatever lies around it, and while it is out of sight an arrow says which way to turn the
   // phone, how far it is and whether it is below the horizon now.
-  let found = null, foundHeld = false, wayAt = 0;
+  let found = null, foundAs = '', foundHeld = false, wayAt = 0;
   const way = $('findway'), wayName = $('findname'), wayTip = way.querySelector('.findtip');
   const rad = Math.PI / 180, plainN = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const vecOf = (ra, dec) => [Math.cos(dec * rad) * Math.cos(ra * rad), Math.cos(dec * rad) * Math.sin(ra * rad), Math.sin(dec * rad)];
@@ -4840,29 +4857,35 @@ async function pointStart() {
     return { sep: sep / rad, ra: (Math.atan2(v[1], v[0]) / rad + 360) % 360, dec: Math.asin(clamp(v[2], -1, 1)) / rad };
   };
   const dropFound = () => { found = null; foundHeld = false; way.hidden = true; for (const s of shown) s.el.classList.remove('found'); };
+  let findTok = 0; const upper1 = t => t.trim().replace(/^./u, c => c.toLocaleUpperCase(Lang.lang));
   pointFind = async text => {
-    const want = plainN(text);
+    const tok = ++findTok;          // another search, or the end of this one, while it waits
+    const often = Names.meant(text), want = plainN(often?.star || often?.deep || text);          // "the evening star", "çoban yıldızı": what people call things
     if (!want) return;
-    { const c = crafts.find(o => !o.v && [plainN(o.name), plainN(o.also)].includes(want)); if (c) { await outlook.ready; for (let i = 0; i < 20 && !outlook.station(clock(), c.id) && c.id !== 'iss'; i++) await nap(150); if (!pointOn()) return; const now = outlook.station(clock(), c.id); if (now) { Object.assign(c, now); if (!all.includes(c)) all.push(c); } } }          // asked for before its orbit has come
+    { const c = crafts.find(o => !o.v && (o.id === often?.id || [plainN(o.name), plainN(o.also)].includes(want))); if (c) {          // asked for before its orbit has come
+      note(pointSaid = T('note.lookingUpName', { name: c.name })); await Promise.race([outlook.ready, nap(12000)]); for (let i = 0; i < 20 && !outlook.station(clock(), c.id) && c.id !== 'iss'; i++) await nap(150);
+      if (!pointOn() || tok !== findTok) return; const now = outlook.station(clock(), c.id); if (!now) { note(T('sky.noway', { name: c.name }), 8000); return; } Object.assign(c, now); if (!all.includes(c)) all.push(c);
+    } }
+    if (often?.id && !all.some(t => t.id === often.id)) { const p = Names.farPlanet(often.id, clock(), id => T(`sky.${id}`)); if (p) all.push(p); }          // Uranus, Neptune
     const con = Names.findConstellation(text, Lang.lang);
-    let thing = all.find(t => plainN(t.name) === want) || all.find(t => t.also && plainN(t.also) === want) || all.find(t => t.query && plainN(t.query) === want)
+    let thing = (often?.id && all.find(t => t.id === often.id)) || all.find(t => plainN(t.name) === want) || all.find(t => t.also && plainN(t.also) === want) || all.find(t => t.query && plainN(t.query) === want)
       || (con && { name: con.name, ra: con.ra, dec: con.dec, kind: 'con', rank: -9, key: con.latin, v: vecOf(con.ra, con.dec) })
       || (want.length >= 3 ? all.find(t => plainN(t.name).startsWith(want)) : null)
       || (want.length >= 3 ? all.find(t => t.kind === 'deep' && (plainN(t.name).includes(want) || plainN(t.also || '').includes(want))) : null);          // "Ülker", "Pleiades", "Kuzey Amerika"
     if (!thing) {
-      note(T('note.lookingUpName', { name: text }));
+      note(pointSaid = T('note.lookingUpName', { name: text }));
       const r = await resolveName(text).catch(() => null);
-      if (!pointOn()) return;
+      if (!pointOn() || tok !== findTok) return;
       if (!r) { note(T('note.notFound', { name: text }), 8000); return; }
-      thing = { name: text.trim(), ra: r.ra, dec: r.dec, kind: 'star', rank: -9, query: text.trim(), v: vecOf(r.ra, r.dec) };
+      thing = { name: upper1(text), ra: r.ra, dec: r.dec, kind: 'star', rank: -9, query: text.trim(), v: vecOf(r.ra, r.dec) };
       all.push(thing);
     }
     all = all.filter(t => t.kind !== 'con'); if (thing.kind === 'con') all.push(thing);
-    dropFound(); found = thing; chosenAt = 0;
+    dropFound(); found = thing; chosenAt = 0; foundAs = often?.star === 'Alnilam' ? upper1(text) : thing.name;          // the belt is asked for, its middle star is what is pointed at
     if (hand) { const at = Steer.stands(found.v || vecOf(found.ra, found.dec), here.lat, here.lon, clock()); note(''); hand.go(at.alt, at.az); return; }          // a computer turns there by itself
-    note(pointSaid = T('find.turn', { name: found.name }), 9000);
+    note(pointSaid = T('find.turn', { name: foundAs }), 9000);
   };
-  $('findstop').onclick = () => { dropFound(); note(''); };
+  $('findstop').onclick = () => { findTok++; dropFound(); note(''); };
   // while the phone is held up, the search box finds things in the sky above, and suggests the names on the list
   const placeholder = $('q').placeholder, suggestions = $('suggest').innerHTML;
   $('q').placeholder = T('find.placeholder');
@@ -4878,7 +4901,7 @@ async function pointStart() {
     const ms = clock(), k = known[b.id];
     const turn = k && ms >= k.from && ms < k.to ? k.turn : (known[b.id] = { from: ms, turn: outlook.crosses(b.id, ms) }).turn; known[b.id].to = turn ? turn.t : ms + 3600000;
     const n = b.id === 'moon' ? Math.round(b.far / 1000) * 1000 : b.far * 149.5979;
-    return [turn && T(turn.up ? 'sky.rises' : 'sky.sets', { t: hm.format(turn.t) }), T(b.id === 'moon' ? 'sky.farkm' : 'sky.farm', { n: Math.round(n).toLocaleString(Lang.locale) })].filter(Boolean).join(' · ');
+    return [(b.comet || b.dim) && T('sky.comet'), turn && T(turn.up ? 'sky.rises' : 'sky.sets', { t: hm.format(turn.t) }), T(b.id === 'moon' ? 'sky.farkm' : 'sky.farm', { n: Math.round(n).toLocaleString(Lang.locale) })].filter(Boolean).join(' · ');
   };
   // a constellation: its brightest star, and in which month it stands highest at nine in the evening here, if it rises at all
   let picked = null, pickedTill = 0; const told = {}, month = new Intl.DateTimeFormat(Lang.locale, { month: 'long', timeZone: 'UTC' });
@@ -5009,7 +5032,7 @@ $('hourat').textContent = hour.ariaValueText = hourSay(m ? to : Date.now());
         pointHeld = hold; ring.classList.toggle('on', !!hold);
         for (const s of shown) s.el.classList.toggle('held', s.thing === hold);
         if (hold?.id === 'sun' && !sunSaid && !shift && sky.alt > 0) { sunSaid = true; note(pointSaid = T('sky.suneyes'), 9000); }          // the phone is held at the real Sun: once each time
-        if (hold && hold === found && !foundHeld) { foundHeld = true; navigator.vibrate?.([20, 70, 20]); note(pointSaid = T('find.there', { name: found.name }), 6000); if (found.kind === 'con') { all = all.filter(t => t !== found); dropFound(); pointHeld = null; chosenAt = 0; } }          // a constellation lights up by itself
+        if (hold && hold === found && !foundHeld) { foundHeld = pointGlad = true; navigator.vibrate?.([20, 70, 20]); note(pointSaid = T('find.there', { name: foundAs }), 6000); if (found.kind === 'con') { all = all.filter(t => t !== found); dropFound(); pointHeld = null; chosenAt = 0; } }          // a constellation lights up by itself
       }
       saidAt = now;
       const where = T(Math.abs(sky.alt) < 0.5 ? 'point.level' : sky.alt > 0 ? 'point.up' : 'point.down', { dir: caps1(dirs[Math.round(sky.az / 45) % 8]), alt: Math.abs(Math.round(sky.alt)) });
@@ -5031,16 +5054,16 @@ $('hourat').textContent = hour.ariaValueText = hourSay(m ? to : Date.now());
         const x = clamp(cx + R * Math.cos(ang), 92, Wd - 92), y = clamp(cy + R * Math.sin(ang), 110, Hd - 140);
         way.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%)`;
         wayTip.style.transform = `rotate(${(ang / rad).toFixed(1)}deg)`;
-        if (now - wayAt > 400) { wayAt = now; const words = [found.name, `${Math.round(t.sep)}°`, altOf(found) < 0 ? T('find.below') : ''].filter(Boolean).join(' · '); if (wayName.textContent !== words) wayName.textContent = words; }
+        if (now - wayAt > 400) { wayAt = now; const words = [foundAs, `${Math.round(t.sep)}°`, altOf(found) < 0 ? T('find.below') : ''].filter(Boolean).join(' · '); if (wayName.textContent !== words) wayName.textContent = words; }
         way.hidden = false;
       }
     }
   };
-  raf = requestAnimationFrame(frame);
+  raf = requestAnimationFrame(frame); const keepAt = setTimeout(() => Lookout.keep(pointOn), 12000);          // once the map has its pictures
   navigator.wakeLock?.request('screen').then(lock => { if (pointOn()) pointLock = lock; else lock.release(); }).catch(() => { /* the screen may dim */ });
   pointStop = () => {
-    cancelAnimationFrame(raf); quit(); $('hourbar').hidden = true; layer.onclick = null; layer.textContent = ''; ring.classList.remove('on'); $('aimname').textContent = $('aimsub').textContent = ''; $('aimpic').hidden = true;
-    camera(false); $('cambtn').hidden = true; way.hidden = true; pointFind = pointPress = null; $('q').placeholder = placeholder; $('suggest').innerHTML = suggestions; $('q').removeAttribute('list'); sketch.remove();
+    findTok++; cancelAnimationFrame(raf); clearTimeout(keepAt); quit(); $('hourbar').hidden = true; layer.onclick = null; layer.textContent = ''; ring.classList.remove('on'); $('aimname').textContent = $('aimsub').textContent = ''; $('aimpic').hidden = true;
+    camera(false); $('cambtn').hidden = true; way.hidden = true; pointFind = pointPress = pointTurn = null; $('q').placeholder = placeholder; $('suggest').innerHTML = suggestions; $('q').removeAttribute('list'); sketch.remove();
   };
 }
 // A constellation in depth (js/depth.js): over everything, until it is closed.
@@ -5058,12 +5081,12 @@ $('depthclose').onclick = depthShut; $('depthflip').onclick = () => depthView?.f
 $('depth').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); depthShut(); } if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === $('depthclose') ? $('depthflip') : $('depthclose')).focus(); } });
 function pointEnd() {
   if (!pointOn()) return;
-  pointStop?.(); pointStop = null; pointHeld = null;
+  pointStop?.(); pointStop = null; pointHeld = null; if (pointGlad) { pointGlad = false; try { window.ChronoApp?.glad?.(); } catch { /* an older app */ } }
   pointLock?.release().catch(() => {}); pointLock = null;
   document.body.classList.remove('pointing'); Sky.holdUp(false);
   for (const id of ['pointbtn', 'pointbtn2']) $(id).setAttribute('aria-pressed', 'false');
   if (Sky.isReady()) Sky.look(...Sky.center(), 0);          // north up again
-  if ($('mapnote').textContent === pointSaid) note('');
+  if (pointSaid && $('mapnote').textContent.startsWith(pointSaid)) note('');          // with its button, where it has one
 }
 $('pointbtn').onclick = $('pointbtn2').onclick = () => (pointOn() ? pointEnd() : pointStart());
 // Night mode: the page in red light (js/tabs.js lays it and keeps the choice, on every page). Its button shows while
@@ -5081,13 +5104,14 @@ $('nightlink').onclick = () => { closeMenu(); nightFlip(); };
 nightSync();
 if (Point.able()) { document.body.classList.add('canpoint'); $('pointbtn').hidden = $('pointbtn2').hidden = false; }
 else if (DESK) { document.body.classList.add('deskpoint'); $('pointbtn').hidden = $('pointbtn2').hidden = false; $('pointbtn2').dataset.t = $('pointbtn').dataset.tLabel = 'desk.btn'; $('pointbtn2').textContent = T('desk.btn'); $('pointbtn').setAttribute('aria-label', T('desk.btn')); $('desksky').onclick = e => { e.preventDefault(); closeMenu(); pointStart(); }; }
-// A finger that drags the map takes it over from the compass; two fingers that zoom it do not.
-{ const down = new Map();
-  $('map').addEventListener('pointerdown', e => { down.set(e.pointerId, [e.clientX, e.clientY]); }, { capture: true, passive: true });
-  for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { down.delete(e.pointerId); }, { capture: true, passive: true });
-  $('map').addEventListener('pointermove', e => {
+// One finger that drags the held-up sky turns it (pointTurn); two fingers zoom it, and turn nothing until both are lifted.
+{ const down = new Map(); let drags = false, two = false;
+  $('map').parentNode.addEventListener('pointerdown', e => { if (!$('map').contains(e.target) && !e.target.classList.contains('skyname')) return; down.set(e.pointerId, [e.clientX, e.clientY]); if (down.size > 1) two = true; }, { capture: true, passive: true });
+  for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => { if (!down.delete(e.pointerId) || down.size) return; if (drags) { Sky.hush(500); pointTurn?.(null); } drags = two = false; }, { capture: true, passive: true });
+  window.addEventListener('pointermove', e => {
     const p = down.get(e.pointerId);
-    if (pointOn() && !DESK && p && down.size === 1 && Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 16) pointEnd();
+    if (!pointTurn || !p || two || (!drags && Math.hypot(e.clientX - p[0], e.clientY - p[1]) < 10)) return;
+    if (drags) pointTurn([e.clientX - p[0], e.clientY - p[1]]); drags = true; p[0] = e.clientX; p[1] = e.clientY;
   }, { capture: true, passive: true }); }
 
 // ------------------------------------------------------------ the magnifier: a finger held on the map

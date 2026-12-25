@@ -19,6 +19,8 @@
 <link rel="icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="css/fonts.css">
+<script>document.documentElement.classList.add('soon'); setTimeout(function () { document.documentElement.classList.remove('soon'); }, 7000);</script>          <!-- the question and its spectrum come together, not one pushing the other down -->
+<style>html.soon main > :not(h1, .lede) { visibility: hidden; }</style>
 <style>
   :root { --bg: #0a0d13; --surface: #121722; --line: #283246; --ink: #eef2f7; --ink-2: #a8b3c3; --ink-3: #7f8a9c; --ember: #ff7b39; --mint: #5fe0b0; --gold: #f2c14e; --red: #ff6b5e;
     --h2o: #4cc9f0; --ch4: #ff7b39; --co2: #c9a0ff; --co: #f2c14e;
@@ -322,8 +324,8 @@ async function load(o, focus = false) {
   for (const id of ['say', 'kinds']) $(id).innerHTML = '';
   for (const id of ['kindbox', 'reveal', 'nextrow', 'yesno', 'checkrow', 'chips', 'fpcard']) $(id).hidden = true;
   $('ask').textContent = T.loading; $('look').textContent = '';
-  try { spec = await (await fetch(`game/fp/${o.file}`)).json(); } catch { $('ask').textContent = T.failed; return; }
-  bar();
+  try { spec = await (await fetch(`game/fp/${o.file}`)).json(); } catch { document.documentElement.classList.remove('soon'); $('ask').textContent = T.failed; return; }
+  document.documentElement.classList.remove('soon'); bar();
   if (step === 0 || step === 1) {
     const k = step === 0 ? 'h2o' : 'ch4';
     fpCard(k); $('ask').textContent = T[`q${k}`]; $('look').textContent = T.lookOne;
@@ -421,7 +423,7 @@ fetch('game/fp/pool.json').then(r => r.json()).then(d => {
   if (!POOL.length) throw new Error('empty');
   step = store('chrono-fp-guided') && !q.has('guide') ? -1 : 0;
   load(choose());
-}).catch(() => { $('ask').textContent = T.failed; });
+}).catch(() => { document.documentElement.classList.remove('soon'); $('ask').textContent = T.failed; });
 </script>
 </body>
 </html>

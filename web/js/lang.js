@@ -118,7 +118,8 @@ const TEXT = {
     'note.explore': 'Pick a point, or zoom in and pick any star. Orange: close-ups by the Roman telescope.',
     'note.exploreShort': 'Tap a point to see what is there.',
     'point.btn': 'Point at the sky',
-    'point.on': 'Hold the phone up to the sky: the map shows what lies there. If the names are off, swing the phone in a figure of eight.',
+    'point.on': 'Hold the phone up to the sky: the map shows what lies there. If the names are off, drag the sky into place with your finger.',
+    'point.moved': 'The sky stays where you put it.', 'point.compass': 'Use the compass again',
     'point.space': 'See in space', 'depth.say': 'From the Earth these stars seem to lie side by side. In fact the nearest is {a} away and the farthest {b}.', 'depth.front': 'See from the Earth', 'depth.side': 'See from the side', 'depth.earth': 'Earth', 'depth.ly': '{n} light years', 'depth.about': 'about {n} light years', 'depth.least': 'more than {n} light years', 'depth.source': 'Distances measured by the Hipparcos satellite. Drag to turn.',
     'point.open': 'Open',
     'see.btn': 'Visible light or infrared', 'see.eye': 'What the eye sees: the sky in visible light (Digitized Sky Survey). Press again for SPHEREx’s infrared.', 'see.ir': 'What SPHEREx sees: the sky in infrared, whose light passes through the dust that hides stars from the eye.',
@@ -132,7 +133,7 @@ const TEXT = {
     'sky.rises': 'Rises {t}', 'sky.sets': 'Sets {t}', 'sky.farkm': '{n} km away', 'sky.farm': '{n} million km away', 'point.hour': 'Another hour', 'point.tomorrow': 'Tomorrow', 'point.nowbtn': 'Now',
     'point.cam': 'Camera', 'point.camon': 'The names lie over what the camera sees. A phone’s compass can be a few degrees off.', 'point.camno': 'The camera could not be opened.', 'sky.css': 'Chinese station', 'sky.hst': 'Hubble telescope',
     'sky.iss': 'Space Station', 'sky.issfar': '{far} km away from you', 'sky.issseen': '{far} km away from you · you can see it now',
-    'sky.sun': 'Sun', 'sky.moon': 'Moon', 'sky.mercury': 'Mercury', 'sky.venus': 'Venus', 'sky.mars': 'Mars', 'sky.jupiter': 'Jupiter', 'sky.saturn': 'Saturn',
+    'sky.encke': 'Comet Encke', 'sky.honda': 'Comet 45P', 'sky.comet': 'Needs binoculars', 'sky.sun': 'Sun', 'sky.moon': 'Moon', 'sky.mercury': 'Mercury', 'sky.venus': 'Venus', 'sky.mars': 'Mars', 'sky.jupiter': 'Jupiter', 'sky.saturn': 'Saturn', 'sky.uranus': 'Uranus', 'sky.neptune': 'Neptune', 'sky.noway': '{name}: its path could not be fetched just now. Try again in a little while.',
     'point.place': 'Which stars are above you depends on where you are. Allow the phone’s location: it is used on this device only.',
     'point.nosensor': 'This phone gives the page no compass, so the map cannot follow it.',
     'point.up': '{dir}, {alt}° up',
@@ -267,7 +268,8 @@ const TEXT = {
     'note.explore': 'Bir nokta seç ya da yaklaşıp istediğin yıldıza dokun. Turuncular Roman teleskobunun yakın çekimleri.',
     'note.exploreShort': 'Bir noktaya dokun, orada ne olduğunu gör.',
     'point.btn': 'Telefonu göğe tut',
-    'point.on': 'Telefonu göğe doğru tut: harita orada ne olduğunu gösterir. Adlar kaymışsa telefonu havada 8 çizer gibi çevir.',
+    'point.on': 'Telefonu göğe doğru tut: harita orada ne olduğunu gösterir. Adlar kaymışsa gökyüzünü parmağınla kaydırıp yerine oturt.',
+    'point.moved': 'Gökyüzü bıraktığın yerde kalacak.', 'point.compass': 'Pusulaya dön',
     'point.space': 'Uzayda gör', 'depth.say': 'Bu yıldızlar Dünya’dan yan yana görünür. Oysa en yakını {a}, en uzağı {b} uzakta.', 'depth.front': 'Dünya’dan gör', 'depth.side': 'Yandan gör', 'depth.earth': 'Dünya', 'depth.ly': '{n} ışık yılı', 'depth.about': 'yaklaşık {n} ışık yılı', 'depth.least': '{n} ışık yılından fazla', 'depth.source': 'Uzaklıkları Hipparcos uydusu ölçtü. Çevirmek için parmağını sürükle.',
     'point.open': 'Aç',
     'see.btn': 'Görünür ışık / kızılötesi', 'see.eye': 'Gözün gördüğü gökyüzü: görünür ışık (Digitized Sky Survey). Kızılötesine dönmek için yeniden bas.', 'see.ir': 'SPHEREx’in gördüğü gökyüzü: kızılötesi. Bu ışık, yıldızları gözden saklayan tozun içinden geçer.',
@@ -281,7 +283,7 @@ const TEXT = {
     'sky.rises': 'Doğuş {t}', 'sky.sets': 'Batış {t}', 'sky.farkm': '{n} km uzakta', 'sky.farm': '{n} milyon km uzakta', 'point.hour': 'Başka bir saat', 'point.tomorrow': 'Yarın', 'point.nowbtn': 'Şimdi',
     'point.cam': 'Kamera', 'point.camon': 'Adlar kameranın gördüğünün üstünde durur. Telefonun pusulası birkaç derece şaşabilir.', 'point.camno': 'Kamera açılamadı.', 'sky.css': 'Çin istasyonu', 'sky.hst': 'Hubble teleskobu',
     'sky.iss': 'Uzay İstasyonu', 'sky.issfar': 'Senden {far} km uzakta', 'sky.issseen': 'Senden {far} km uzakta · şu an gözle görülür',
-    'sky.sun': 'Güneş', 'sky.moon': 'Ay', 'sky.mercury': 'Merkür', 'sky.venus': 'Venüs', 'sky.mars': 'Mars', 'sky.jupiter': 'Jüpiter', 'sky.saturn': 'Satürn',
+    'sky.encke': 'Encke Kuyrukluyıldızı', 'sky.honda': '45P Kuyrukluyıldızı', 'sky.comet': 'Dürbün gerekir', 'sky.sun': 'Güneş', 'sky.moon': 'Ay', 'sky.mercury': 'Merkür', 'sky.venus': 'Venüs', 'sky.mars': 'Mars', 'sky.jupiter': 'Jüpiter', 'sky.saturn': 'Satürn', 'sky.uranus': 'Uranüs', 'sky.neptune': 'Neptün', 'sky.noway': '{name} şu an nerede, öğrenemedik. Birazdan yeniden dene.',
     'point.place': 'Tepende hangi yıldızların olduğu, nerede olduğuna bağlı. Telefonun konumuna izin ver; konumun bu cihazdan çıkmaz.',
     'point.nosensor': 'Bu telefon tarayıcıya pusula bilgisi vermiyor, harita telefonu izleyemiyor.',
     'point.up': '{dir}, {alt}° yukarıda',
@@ -416,7 +418,8 @@ const TEXT = {
     'note.explore': 'Wählen Sie einen Punkt, oder zoomen Sie auf einen beliebigen Stern. Orange: Nahaufnahmen des Roman-Teleskops.',
     'note.exploreShort': 'Tippen Sie auf einen Punkt und sehen Sie, was dort ist.',
     'point.btn': 'Zum Himmel halten',
-    'point.on': 'Das Handy zum Himmel halten: Die Karte zeigt, was dort liegt. Stehen die Namen daneben, das Handy in einer Acht schwenken.',
+    'point.on': 'Das Handy zum Himmel halten: Die Karte zeigt, was dort liegt. Stehen die Namen daneben, den Himmel mit dem Finger an die richtige Stelle ziehen.',
+    'point.moved': 'Der Himmel bleibt jetzt dort, wo Sie ihn hingezogen haben.', 'point.compass': 'Wieder dem Kompass folgen',
     'point.space': 'Im Raum sehen', 'depth.say': 'Von der Erde aus scheinen diese Sterne nebeneinander zu stehen. Der nächste ist aber {a} entfernt, der fernste {b}.', 'depth.front': 'Von der Erde aus', 'depth.side': 'Von der Seite', 'depth.earth': 'Erde', 'depth.ly': '{n} Lichtjahre', 'depth.about': 'etwa {n} Lichtjahre', 'depth.least': 'mehr als {n} Lichtjahre', 'depth.source': 'Entfernungen vom Satelliten Hipparcos gemessen. Zum Drehen ziehen.',
     'point.open': 'Öffnen',
     'see.btn': 'Sichtbares Licht oder Infrarot', 'see.eye': 'Was das Auge sieht: der Himmel im sichtbaren Licht (Digitized Sky Survey). Erneut drücken für das Infrarot von SPHEREx.', 'see.ir': 'Was SPHEREx sieht: der Himmel im Infrarot, dessen Licht durch den Staub dringt, der Sterne vor dem Auge verbirgt.',
@@ -430,7 +433,7 @@ const TEXT = {
     'sky.rises': 'Aufgang {t}', 'sky.sets': 'Untergang {t}', 'sky.farkm': '{n} km entfernt', 'sky.farm': '{n} Mio. km entfernt', 'point.hour': 'Andere Uhrzeit', 'point.tomorrow': 'Morgen', 'point.nowbtn': 'Jetzt',
     'point.cam': 'Kamera', 'point.camon': 'Die Namen liegen über dem Bild der Kamera. Der Kompass eines Telefons kann um einige Grad abweichen.', 'point.camno': 'Die Kamera ließ sich nicht öffnen.', 'sky.css': 'Chinesische Station', 'sky.hst': 'Hubble-Teleskop',
     'sky.iss': 'Raumstation', 'sky.issfar': '{far} km entfernt', 'sky.issseen': '{far} km entfernt · jetzt mit bloßem Auge zu sehen',
-    'sky.sun': 'Sonne', 'sky.moon': 'Mond', 'sky.mercury': 'Merkur', 'sky.venus': 'Venus', 'sky.mars': 'Mars', 'sky.jupiter': 'Jupiter', 'sky.saturn': 'Saturn',
+    'sky.encke': 'Komet Encke', 'sky.honda': 'Komet 45P', 'sky.comet': 'Nur mit dem Fernglas', 'sky.sun': 'Sonne', 'sky.moon': 'Mond', 'sky.mercury': 'Merkur', 'sky.venus': 'Venus', 'sky.mars': 'Mars', 'sky.jupiter': 'Jupiter', 'sky.saturn': 'Saturn', 'sky.uranus': 'Uranus', 'sky.neptune': 'Neptun', 'sky.noway': '{name}: Die Bahn ließ sich gerade nicht abrufen. Bitte gleich noch einmal versuchen.',
     'point.place': 'Welche Sterne über einem stehen, hängt vom Ort ab. Den Standort des Handys erlauben: Er wird nur auf diesem Gerät verwendet.',
     'point.nosensor': 'Dieses Handy liefert der Seite keine Kompassdaten; die Karte kann ihm nicht folgen.',
     'point.up': '{dir}, {alt}° hoch',
@@ -565,7 +568,8 @@ const TEXT = {
     'note.explore': 'Choisissez un point, ou approchez-vous de n’importe quelle étoile. En orange : les gros plans du télescope Roman.',
     'note.exploreShort': 'Touchez un point pour voir ce qu’il y a là.',
     'point.btn': 'Viser le ciel',
-    'point.on': 'Levez le téléphone vers le ciel : la carte montre ce qui s’y trouve. Si les noms sont décalés, faites décrire un huit au téléphone.',
+    'point.on': 'Levez le téléphone vers le ciel : la carte montre ce qui s’y trouve. Si les noms sont décalés, faites glisser le ciel du doigt pour le remettre en place.',
+    'point.moved': 'Le ciel reste là où vous l’avez mis.', 'point.compass': 'Revenir à la boussole',
     'point.space': 'Voir dans l’espace', 'depth.say': 'Vues de la Terre, ces étoiles semblent côte à côte. Pourtant la plus proche est à {a} et la plus lointaine à {b}.', 'depth.front': 'Vue de la Terre', 'depth.side': 'Vue de côté', 'depth.earth': 'Terre', 'depth.ly': '{n} années-lumière', 'depth.about': 'environ {n} années-lumière', 'depth.least': 'plus de {n} années-lumière', 'depth.source': 'Distances mesurées par le satellite Hipparcos. Faites glisser pour tourner.',
     'point.open': 'Ouvrir',
     'see.btn': 'Lumière visible ou infrarouge', 'see.eye': 'Ce que voit l’œil : le ciel en lumière visible (Digitized Sky Survey). Appuyez encore pour l’infrarouge de SPHEREx.', 'see.ir': 'Ce que voit SPHEREx : le ciel en infrarouge, une lumière qui traverse la poussière qui cache les étoiles à l’œil.',
@@ -579,7 +583,7 @@ const TEXT = {
     'sky.rises': 'Lever {t}', 'sky.sets': 'Coucher {t}', 'sky.farkm': 'à {n} km', 'sky.farm': 'à {n} millions de km', 'point.hour': 'Une autre heure', 'point.tomorrow': 'Demain', 'point.nowbtn': 'Maintenant',
     'point.cam': 'Caméra', 'point.camon': 'Les noms se posent sur l’image de la caméra. La boussole d’un téléphone peut se tromper de quelques degrés.', 'point.camno': 'La caméra n’a pas pu s’ouvrir.', 'sky.css': 'Station chinoise', 'sky.hst': 'Télescope Hubble',
     'sky.iss': 'Station spatiale', 'sky.issfar': 'À {far} km de vous', 'sky.issseen': 'À {far} km de vous · visible à l’œil nu en ce moment',
-    'sky.sun': 'Soleil', 'sky.moon': 'Lune', 'sky.mercury': 'Mercure', 'sky.venus': 'Vénus', 'sky.mars': 'Mars', 'sky.jupiter': 'Jupiter', 'sky.saturn': 'Saturne',
+    'sky.encke': 'Comète Encke', 'sky.honda': 'Comète 45P', 'sky.comet': 'Il faut des jumelles', 'sky.sun': 'Soleil', 'sky.moon': 'Lune', 'sky.mercury': 'Mercure', 'sky.venus': 'Vénus', 'sky.mars': 'Mars', 'sky.jupiter': 'Jupiter', 'sky.saturn': 'Saturne', 'sky.uranus': 'Uranus', 'sky.neptune': 'Neptune', 'sky.noway': '{name} : impossible d’obtenir sa trajectoire pour l’instant. Réessayez dans un moment.',
     'point.place': 'Les étoiles au-dessus de vous dépendent de l’endroit où vous êtes. Autorisez la position du téléphone : elle ne sert que sur cet appareil.',
     'point.nosensor': 'Ce téléphone ne donne pas de boussole à la page : la carte ne peut pas le suivre.',
     'point.up': '{dir}, à {alt}° de haut',
@@ -714,7 +718,8 @@ const TEXT = {
     'note.explore': 'Wybierz punkt albo przybliż dowolną gwiazdę. Pomarańczowe: zbliżenia z teleskopu Roman.',
     'note.exploreShort': 'Dotknij punktu i zobacz, co tam jest.',
     'point.btn': 'Skieruj na niebo',
-    'point.on': 'Unieś telefon ku niebu: mapa pokazuje, co tam jest. Jeśli nazwy są przesunięte, zatocz telefonem ósemkę.',
+    'point.on': 'Unieś telefon ku niebu: mapa pokazuje, co tam jest. Jeśli nazwy są przesunięte, przeciągnij niebo palcem na właściwe miejsce.',
+    'point.moved': 'Niebo zostanie tam, gdzie je ustawisz.', 'point.compass': 'Wróć do kompasu',
     'point.space': 'Zobacz w przestrzeni', 'depth.say': 'Z Ziemi te gwiazdy wydają się leżeć obok siebie. Odległość do najbliższej to {a}, a do najdalszej {b}.', 'depth.front': 'Widok z Ziemi', 'depth.side': 'Widok z boku', 'depth.earth': 'Ziemia', 'depth.ly': '{n} lat świetlnych', 'depth.about': 'około {n} lat świetlnych', 'depth.least': 'ponad {n} lat świetlnych', 'depth.source': 'Odległości zmierzył satelita Hipparcos. Przeciągnij, aby obrócić.',
     'point.open': 'Otwórz',
     'see.btn': 'Światło widzialne lub podczerwień', 'see.eye': 'Co widzi oko: niebo w świetle widzialnym (Digitized Sky Survey). Naciśnij ponownie, by wrócić do podczerwieni SPHEREx.', 'see.ir': 'Co widzi SPHEREx: niebo w podczerwieni, która przechodzi przez pył skrywający gwiazdy przed okiem.',
@@ -728,7 +733,7 @@ const TEXT = {
     'sky.rises': 'Wschód {t}', 'sky.sets': 'Zachód {t}', 'sky.farkm': '{n} km stąd', 'sky.farm': '{n} mln km stąd', 'point.hour': 'Inna godzina', 'point.tomorrow': 'Jutro', 'point.nowbtn': 'Teraz',
     'point.cam': 'Aparat', 'point.camon': 'Nazwy leżą na obrazie z aparatu. Kompas telefonu może mylić się o kilka stopni.', 'point.camno': 'Nie udało się otworzyć aparatu.', 'sky.css': 'Stacja chińska', 'sky.hst': 'Teleskop Hubble’a',
     'sky.iss': 'Stacja kosmiczna', 'sky.issfar': '{far} km od ciebie', 'sky.issseen': '{far} km od ciebie · widać ją teraz gołym okiem',
-    'sky.sun': 'Słońce', 'sky.moon': 'Księżyc', 'sky.mercury': 'Merkury', 'sky.venus': 'Wenus', 'sky.mars': 'Mars', 'sky.jupiter': 'Jowisz', 'sky.saturn': 'Saturn',
+    'sky.encke': 'Kometa Enckego', 'sky.honda': 'Kometa 45P', 'sky.comet': 'Potrzebna lornetka', 'sky.sun': 'Słońce', 'sky.moon': 'Księżyc', 'sky.mercury': 'Merkury', 'sky.venus': 'Wenus', 'sky.mars': 'Mars', 'sky.jupiter': 'Jowisz', 'sky.saturn': 'Saturn', 'sky.uranus': 'Uran', 'sky.neptune': 'Neptun', 'sky.noway': '{name}: nie udało się teraz pobrać toru lotu. Spróbuj ponownie za chwilę.',
     'point.place': 'To, które gwiazdy są nad tobą, zależy od miejsca. Zezwól na lokalizację telefonu: jest używana tylko na tym urządzeniu.',
     'point.nosensor': 'Ten telefon nie udostępnia stronie kompasu, więc mapa nie może za nim podążać.',
     'point.up': '{dir}, {alt}° nad horyzontem',
@@ -862,7 +867,8 @@ const TEXT = {
     'note.explore': 'Elija un punto o acérquese a cualquier estrella. En naranja: primeros planos del telescopio Roman.',
     'note.exploreShort': 'Toque un punto y vea qué hay allí.',
     'point.btn': 'Apuntar al cielo',
-    'point.on': 'Levanta el teléfono hacia el cielo: el mapa muestra lo que hay allí. Si los nombres no coinciden, mueve el teléfono dibujando un ocho.',
+    'point.on': 'Levanta el teléfono hacia el cielo: el mapa muestra lo que hay allí. Si los nombres no coinciden, arrastra el cielo con el dedo hasta su sitio.',
+    'point.moved': 'El cielo se queda donde lo has puesto.', 'point.compass': 'Volver a la brújula',
     'point.space': 'Ver en el espacio', 'depth.say': 'Desde la Tierra estas estrellas parecen estar juntas. Pero la más cercana está a {a} y la más lejana a {b}.', 'depth.front': 'Ver desde la Tierra', 'depth.side': 'Ver de lado', 'depth.earth': 'Tierra', 'depth.ly': '{n} años luz', 'depth.about': 'unos {n} años luz', 'depth.least': 'más de {n} años luz', 'depth.source': 'Distancias medidas por el satélite Hipparcos. Arrastra para girar.',
     'point.open': 'Abrir',
     'see.btn': 'Luz visible o infrarrojo', 'see.eye': 'Lo que ve el ojo: el cielo en luz visible (Digitized Sky Survey). Pulsa otra vez para el infrarrojo de SPHEREx.', 'see.ir': 'Lo que ve SPHEREx: el cielo en infrarrojo, una luz que atraviesa el polvo que oculta las estrellas al ojo.',
@@ -876,7 +882,7 @@ const TEXT = {
     'sky.rises': 'Sale {t}', 'sky.sets': 'Se pone {t}', 'sky.farkm': 'a {n} km', 'sky.farm': 'a {n} millones de km', 'point.hour': 'Otra hora', 'point.tomorrow': 'Mañana', 'point.nowbtn': 'Ahora',
     'point.cam': 'Cámara', 'point.camon': 'Los nombres quedan sobre lo que ve la cámara. La brújula de un teléfono puede fallar unos grados.', 'point.camno': 'No se pudo abrir la cámara.', 'sky.css': 'Estación china', 'sky.hst': 'Telescopio Hubble',
     'sky.iss': 'Estación Espacial', 'sky.issfar': 'A {far} km de ti', 'sky.issseen': 'A {far} km de ti · ahora se ve a simple vista',
-    'sky.sun': 'Sol', 'sky.moon': 'Luna', 'sky.mercury': 'Mercurio', 'sky.venus': 'Venus', 'sky.mars': 'Marte', 'sky.jupiter': 'Júpiter', 'sky.saturn': 'Saturno',
+    'sky.encke': 'Cometa Encke', 'sky.honda': 'Cometa 45P', 'sky.comet': 'Hacen falta prismáticos', 'sky.sun': 'Sol', 'sky.moon': 'Luna', 'sky.mercury': 'Mercurio', 'sky.venus': 'Venus', 'sky.mars': 'Marte', 'sky.jupiter': 'Júpiter', 'sky.saturn': 'Saturno', 'sky.uranus': 'Urano', 'sky.neptune': 'Neptuno', 'sky.noway': '{name}: ahora mismo no se pudo obtener su trayectoria. Inténtalo de nuevo en un rato.',
     'point.place': 'Qué estrellas tienes encima depende de dónde estés. Permite la ubicación del teléfono: solo se usa en este dispositivo.',
     'point.nosensor': 'Este teléfono no da brújula a la página, así que el mapa no puede seguirlo.',
     'point.up': '{dir}, a {alt}° de altura',
@@ -915,6 +921,7 @@ const STORE = 'chrono-lang';
 function chosen() {
   try { if (new URLSearchParams(location.search).get('lang') === 'xx') return 'xx'; } catch { /* no address */ }      // a test language, see PSEUDO
   try { const q = new URLSearchParams(location.search).get('lang'); if (q && TEXT[q]) { try { localStorage.setItem(STORE, q); } catch { /* private mode */ } return q; } } catch { /* no address */ }
+  try { const q = location.pathname.match(/\/(tr|es|de|fr|pl)\/(index\.html)?$/)?.[1]; if (q) { try { localStorage.setItem(STORE, q); } catch { /* private mode */ } return q; } } catch { /* no address */ }          // the opening in a language's own folder
   try { const s = localStorage.getItem(STORE); if (s && TEXT[s]) return s; } catch { /* private mode */ }
   // On a first visit the browser's language, where the site has it, as the game, the star of a year and "Tonight" do (until
   // 22 December 2026 this page alone opened in English for everybody). Not kept: only a language that was picked is.
@@ -987,7 +994,7 @@ export function choose(code) {
   if (!TEXT[code] || code === lang) return;
   try { localStorage.setItem(STORE, code); } catch { /* private mode: the address carries it */ }
   const u = new URL(location.href);
-  u.searchParams.set('lang', code);
+  u.searchParams.set('lang', code); u.pathname = u.pathname.replace(/\/(tr|es|de|fr|pl)\/(index\.html)?$/, '/');
   location.assign(u);
 }
 /** Put the words into the parts of the page that are written in its HTML. */

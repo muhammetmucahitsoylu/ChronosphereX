@@ -1169,6 +1169,7 @@ if (from) {
 // a telescope with a few places only (Roman), and the map elsewhere: its first place
 if (TELS[S.tel].fields && !within(S.tel, start.ra, start.dec)) { const p = PLACES.find(q => q[7] === S.tel); start = { ra: p[1], dec: p[2], w: p[3], rot: 0 }; S.shape = p[4]; S.turn = 'north'; S.fromLink = null; }
 marks('shape', 's', S.shape); $('turn').value = S.turn; { const res = S.res; pickTel(S.tel); S.res = res; } pickRecipe(S.recipe); pickQuality(S.quality);
+document.documentElement.classList.remove('soon');
 const make = q0.has('make'); if (make) { q0.delete('make'); history.replaceState(history.state, '', `${location.pathname}?${q0}`); }          // the dust curtain's "Make a picture with this": made at once, not again at a reload
 initMap(start).then(() => { if (make) $('get').click(); else if (q0.has('guide')) guide.start(q0.get('guide') || 'apod'); else if (!S.fromLink && !TELS[S.tel].fields) guide.offer(); }).catch(e => { $('findmsg').textContent = e?.noLibrary ? T.nomap : T.failed; });
 if (new URLSearchParams(location.search).has('debug')) window.__studio = { S, ask, frameFromMap, showOnMap, render, getPicture, take, makeFile, guide, SET };

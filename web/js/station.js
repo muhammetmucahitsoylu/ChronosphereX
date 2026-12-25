@@ -1,5 +1,6 @@
 // The International Space Station: when it can be seen crossing the sky over a place, worked out on the device.
-// Asked for: only the Station's orbit, one small file from CelesTrak (Dr. T. S. Kelso), at most twice a day; the place is
+// Asked for: only the Station's orbit, one small file from CelesTrak (Dr. T. S. Kelso), at most twice a day, or, where it does
+// not answer (it was out of reach on 24 December 2026), from ARISS, the radio amateurs who talk with the Station; the place is
 // told to nobody. The way along the orbit follows SGP4, the model these orbits are made for (Hoots and Roehrich, Spacetrack
 // Report 3; Vallado and others, 2006), without its finer terms of air drag; checked against the sgp4 library (see scripts).
 import { gmst } from './point.js';
@@ -10,13 +11,23 @@ const KEY = 'chrono-station';
 /** What crosses the sky here: the Station, the Chinese station and the Hubble telescope, by their numbers in the catalogue of satellites. */
 export const CRAFT = { iss: 25544, css: 48274, hst: 20580 };
 
+/** An orbit written as two lines (TLE), as the record that CelesTrak gives in JSON; null for anything else. */
+export function fromLines(text) {
+  const [a, b] = ['1', '2'].map(k => String(text).split(/\r?\n/).find(l => l.startsWith(`${k} `) && l.length >= 69)); if (!a || !b) return null;
+  const y = +a.slice(18, 20), ms = Date.UTC(y < 57 ? 2000 + y : 1900 + y, 0, 1) + (+a.slice(20, 32) - 1) * DAY, n = (s, i, j) => parseFloat(s.slice(i, j).replace(/ /g, ''));
+  const o = { EPOCH: Number.isFinite(ms) ? new Date(ms).toISOString().slice(0, -1) : '', MEAN_MOTION: n(b, 52, 63), ECCENTRICITY: +`0.${b.slice(26, 33)}`, INCLINATION: n(b, 8, 16), RA_OF_ASC_NODE: n(b, 17, 25), ARG_OF_PERICENTER: n(b, 34, 42), MEAN_ANOMALY: n(b, 43, 51), MEAN_MOTION_DOT: n(a, 33, 43) };
+  return o.EPOCH && Object.values(o).slice(1).every(Number.isFinite) ? o : null;
+}
+const brief = ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
 /** The present orbit of the Station, or of another of CRAFT, from this device if it is younger than twelve hours, or, without a connection, than a week. Null where there is none. */
 export async function orbit(id = 'iss') {
   const key = id === 'iss' ? KEY : `${KEY}-${id}`; let kept = null; try { kept = JSON.parse(localStorage.getItem(key)); } catch { /* private mode */ }
   if (kept && Date.now() - kept.at < DAY / 2) return kept.o;
   try {
-    const r = await fetch(`https://celestrak.org/NORAD/elements/gp.php?CATNR=${CRAFT[id]}&FORMAT=json`), [o] = await r.json();
-    if (!Number.isFinite(o.MEAN_MOTION) || !Number.isFinite(Date.parse(`${o.EPOCH}Z`))) throw new Error('no orbit');
+    let o = null;
+    try { const r = await fetch(`https://celestrak.org/NORAD/elements/gp.php?CATNR=${CRAFT[id]}&FORMAT=json`, { signal: brief(6000) }); [o] = await r.json(); }
+    catch (e) { if (id !== 'iss') throw e; const r = await fetch('https://live.ariss.org/iss.txt', { signal: brief(6000) }); o = fromLines(await r.text()); }
+    if (!o || !Number.isFinite(o.MEAN_MOTION) || !Number.isFinite(Date.parse(`${o.EPOCH}Z`))) throw new Error('no orbit');
     try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), o })); } catch { /* private mode */ }
     return o;
   } catch { return kept && Date.now() - kept.at < 7 * DAY ? kept.o : null; }

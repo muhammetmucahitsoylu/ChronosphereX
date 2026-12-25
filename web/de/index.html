@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- a copy of ../index.html, made by scripts/build_sky_pages.mjs: change that one -->
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- inside the Android app: the edges of the glass and the app's bar of places (does nothing in a browser) -->
+<script src="js/tabs.js"></script>
+<meta name="theme-color" content="#0a0d13">
+<script src="js/look.js"></script>
+<script>
+// Where the Android app is offered: its card on the opening of an Android phone's browser (until it is closed), its line
+// in the menu everywhere but on an iPhone or iPad and in the app itself. Known before anything is drawn: nothing jumps.
+// An iPhone or iPad has no app to fetch: there a browser that can do it (not the window inside Instagram and the like)
+// offers "Add to Home Screen" the same way. Opened from the home screen the site has a memory of its own, apart from
+// Safari's, so the language picked there is not known: the first time it takes the phone's.
+(function () { var h = document.documentElement, u = navigator.userAgent;
+  if (window.ChronoApp) return;
+  if (/iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) {
+    try {
+      if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
+        if (!localStorage.getItem('chrono-lang')) {
+          var l = (navigator.languages || [navigator.language || 'en']).map(function (x) { return x.slice(0, 2).toLowerCase(); }).filter(function (x) { return /^(en|tr|de|fr|pl|es)$/.test(x); })[0];
+          if (l) localStorage.setItem('chrono-lang', l);
+        }
+        return;
+      }
+      if (!/(Version|CriOS|FxiOS|EdgiOS)\/.*Safari\//.test(u)) return;
+      h.classList.add('homeline');
+      if (!localStorage.getItem('chrono-homecard')) h.classList.add('homeoffer');
+    } catch (e) { /* private mode */ }
+    return;
+  }
+  if (!/Android/.test(u) && matchMedia('(display-mode: standalone)').matches) return;          // installed on a computer (the Microsoft Store): no word of the Android app there
+  h.classList.add('appline');
+  try { if (!/Android/.test(u) && !localStorage.getItem('chrono-appstrip')) h.classList.add('appdesk'); } catch (e) { /* private mode */ }
+  try { if (/Android/.test(u) && !localStorage.getItem('chrono-appcard')) h.classList.add('appoffer'); } catch (e) { /* private mode: no way to remember that it was closed, so it is not shown */ }
+})();
+</script>
+<title>ChronosphereX · Himmelskarte und der Himmel heute Nacht</title>
+<meta name="description" content="Was heute Nacht an Ihrem Ort am Himmel steht, wie der Himmel in der Nacht Ihrer Geburt aussah und eine Karte des ganzen Himmels: Jeder Punkt öffnet sich in echten Bildern aus 27 Jahren, auch denen des NASA-Teleskops SPHEREx. Kostenlos, in sechs Sprachen.">
+<meta property="og:title" content="ChronosphereX · Himmelskarte und der Himmel heute Nacht">
+<meta property="og:description" content="Was heute Nacht an Ihrem Ort am Himmel steht, wie der Himmel in der Nacht Ihrer Geburt aussah und eine Karte des ganzen Himmels: Jeder Punkt öffnet sich in echten Bildern aus 27 Jahren, auch denen des NASA-Teleskops SPHEREx. Kostenlos, in sechs Sprachen.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chronospherex.com/de/">
+<meta property="og:image" content="https://chronospherex.com/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Barnard's Star in a 2MASS image of May 2000 and a SPHEREx image of August 2026: in 26 years it has walked 4.6 arcminutes north across the same patch of sky.">
+<meta property="og:site_name" content="ChronosphereX">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ChronosphereX · Himmelskarte und der Himmel heute Nacht">
+<meta name="twitter:description" content="Was heute Nacht an Ihrem Ort am Himmel steht, wie der Himmel in der Nacht Ihrer Geburt aussah und eine Karte des ganzen Himmels: Jeder Punkt öffnet sich in echten Bildern aus 27 Jahren, auch denen des NASA-Teleskops SPHEREx. Kostenlos, in sechs Sprachen.">
+<meta name="twitter:image" content="https://chronospherex.com/share.jpg">
+<link rel="canonical" href="https://chronospherex.com/de/">
+<link rel="alternate" hreflang="en" href="https://chronospherex.com/">
+<link rel="alternate" hreflang="tr" href="https://chronospherex.com/tr/">
+<link rel="alternate" hreflang="es" href="https://chronospherex.com/es/">
+<link rel="alternate" hreflang="de" href="https://chronospherex.com/de/">
+<link rel="alternate" hreflang="fr" href="https://chronospherex.com/fr/">
+<link rel="alternate" hreflang="pl" href="https://chronospherex.com/pl/">
+<link rel="alternate" hreflang="x-default" href="https://chronospherex.com/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"ChronosphereX","alternateName":["Chronosphere X","chronospherex.com"],"url":"https://chronospherex.com/"}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"ChronosphereX","alternateName":"chronospherex.com","url":"https://chronospherex.com/","description":"Was heute Nacht an Ihrem Ort am Himmel steht, wie der Himmel in der Nacht Ihrer Geburt aussah und eine Karte des ganzen Himmels: Jeder Punkt öffnet sich in echten Bildern aus 27 Jahren, auch denen des NASA-Teleskops SPHEREx. Kostenlos, in sechs Sprachen.","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and WebGL 2","inLanguage":["en","tr","es","de","fr","pl"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://chronospherex.com/about.html","image":"https://chronospherex.com/preview.png","author":{"@type":"Organization","name":"The Bright Nobles"},"sameAs":["https://www.instagram.com/chronospherex_official/","https://www.linkedin.com/company/chronospherex/","https://github.com/muhammetmucahitsoylu/chronosphere"]}
+</script>
+<script>
+// A language picked earlier, or carried by the address, is known before the page's code arrives:
+// its words are held back until they can be shown in that language, instead of flashing in English first.
+// The top bar and the heading also wait for their own typefaces, for at most 1.5 s: drawn first in the fallback
+// faces they moved when the real ones arrived (layout shift 0.21 on a laptop, 22 November 2026).
+(function () { var h = document.documentElement, done = function () { h.classList.remove('wait-fonts'); };
+  h.classList.add('wait-fonts'); setTimeout(done, 1500);
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!document.fonts || !document.fonts.load) return done();
+    Promise.all(['italic 400 1em "Instrument Serif"', '400 1em "Instrument Serif"', '500 1em "IBM Plex Sans"', '600 1em "IBM Plex Sans"'].map(function (f) { return document.fonts.load(f); })).then(done, done);
+  }); })();
+try { var L = new URLSearchParams(location.search).get('lang') || (location.pathname.match(/\/(tr|es|de|fr|pl)\/(index\.html)?$/) || [])[1] || localStorage.getItem('chrono-lang')
+    || (navigator.languages || [navigator.language || 'en']).map(function (x) { return String(x).slice(0, 2).toLowerCase(); }).filter(function (x) { return /^(en|tr|de|fr|pl|es)$/.test(x); })[0];
+  // (a copy in a language's own folder has them already; elsewhere js/first/<language>.js brings the first screen's words ahead of the map's code)
+  if (L && L !== document.documentElement.lang) { document.documentElement.classList.add('wait-words'); setTimeout(function () { document.documentElement.classList.remove('wait-words'); }, 5000);
+    if (/^(tr|es|de|fr|pl)$/.test(L)) { var W = document.createElement('script'); W.src = 'js/first/' + L + '.js'; document.head.appendChild(W); } } } catch (e) { /* private mode */ }
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0908'/%3E%3Ccircle cx='13' cy='17' r='7' fill='none' stroke='%23f3eee6' stroke-width='2'/%3E%3Ccircle cx='19' cy='14' r='7' fill='%23ff7b39'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/fonts.css">
+<!-- the map's library and its pictures come from these two: the connections are opened while the page itself arrives -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://irsa.ipac.caltech.edu" crossorigin>
+<link rel="preload" as="image" href="opening-night.jpg" fetchpriority="high" media="(min-width: 701px)">
+<link rel="preload" as="image" href="opening-night-s.jpg" fetchpriority="high" media="(max-width: 700px)">
+<!-- The faces of the top bar and the heading, asked for at once: found only through fonts.css they arrived about two
+     seconds in, and the bar moved when they did (layout shift 0.21 on a laptop, 22 November 2026). -->
+<link rel="preload" as="font" type="font/woff2" href="fonts/InstrumentSerif-400i-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/InstrumentSerif-400-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/IBMPlexSans-500-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/IBMPlexSans-600-latin.woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/icons.css">
+<!-- visit counts: no cookies, no IP addresses kept (see About) -->
+<script data-goatcounter="https://chronospherex.goatcounter.com/count" async src="/js/count.js"></script>
+</head>
+<body>
+<noscript><p style="margin:0;padding:14px 18px;background:#1b1512;color:var(--ink, #eef2f7);font:15px/1.5 system-ui,sans-serif">ChronosphereX reads NASA's SPHEREx images in your browser, so it needs JavaScript. Turn it on for this site and reload the page. To read about it meanwhile: <a href="planet-x.html" style="color:#ff7b39">Planet X, Pluto and SPHEREx</a> · <a href="what-is-spherex.html" style="color:#ff7b39">What is SPHEREx?</a> · <a href="how-it-works.html" style="color:#ff7b39">How it works</a> · <a href="about.html" style="color:#ff7b39">About</a></p></noscript>
+<header class="top" id="top">
+  <a class="brand" href="./" aria-label="ChronosphereX, home">
+    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle cx="13" cy="17" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="19" cy="14" r="8" fill="var(--ember)"/></svg>
+    <span>ChronosphereX</span>
+  </a>
+  <form id="search" autocomplete="off" role="search">
+    <label class="sr" for="q" data-t="search.label">Objektname oder Koordinaten</label>
+    <input id="q" type="text" inputmode="search" enterkeyhint="search" placeholder="Himmel durchsuchen: ein Name, ein Thema oder Koordinaten" data-t-placeholder="search.placeholder" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="finder">
+    <datalist id="suggest"></datalist>
+    <button type="submit" aria-label="Search" data-t="search.go">Los</button>
+    <!-- under the box: ready-made searches for someone who knows no name, things that fit what is typed (js/topics.js) -->
+    <div id="finder" class="finder" role="listbox" hidden></div>
+  </form>
+  <nav class="nav" id="nav" aria-label="About this site">
+    <div class="navlinks" id="navlinks" lang="en">
+      <!-- links to the pages as plain pages (a search engine, a new tab); a plain click opens the same words over the map -->
+      <!-- phones have no bar for the tour's button: there it is the first line of the menu -->
+      <a class="ic ic-book-ember navtour" id="tourlink" href="./" data-t="nav.tour">Tour durch die Karte</a>
+      <!-- inside the Android app: the guide shown on its first opening, once more (js/appguide.js) -->
+      <a class="ic ic-book navtour navappguide" id="appguidelink" href="./" data-t="nav.appguide">So funktioniert die App</a>
+      <a class="ic ic-image-gold navgame navstudio" href="studio.html" data-t="hero.studio">Ein Bild machen</a>
+      <!-- desks: the studio and What is SPHEREx? in the bar; the rest open from the menu button, in one panel (.navmore) -->
+      <a class="ic ic-image navpage" href="studio.html" data-t="nav.studio">Bildstudio</a>
+      <a href="what-is-spherex.html" data-sheet="spherex" class="ic ic-spherex barpage">What is SPHEREx?</a>
+      <div class="navmore" id="navmore">
+        <!-- the things to do, under one heading that opens and closes (27 Nov 2026: "çok fazla şey var") -->
+        <details class="navgroup" id="navgroup" name="menugroup"><summary class="ic ic-activities"><span data-t="nav.activities">Aktivitäten</span></summary>
+          <a class="ic ic-daily-gold navgame" href="games.html" data-t="hero.play">Spielen</a>
+          <a class="ic ic-star-gold navgame navstar" href="star.html" data-t="hero.star">Der Stern deines Jahres</a>
+          <a class="ic ic-point navgame navdesk" id="desksky" href="?point=1" data-t="desk.btn">Der Himmel über mir</a>
+          <a class="ic ic-tonight-gold navgame navtonight" href="tonight.html" data-t="nav.tonight">Der Himmel heute Nacht</a>
+          <a class="ic ic-night-gold navgame navthatnight" href="that-night.html" data-t="nav.thatnight">Der Himmel jener Nacht</a>
+        </details>
+        <!-- what there is to read, under a heading of its own (24 Dec 2026) -->
+        <details class="navgroup" id="navlearn" name="menugroup"><summary class="ic ic-book"><span data-t="nav.learn">Wissen</span></summary>
+          <a href="what-is-spherex.html" data-sheet="spherex" class="ic ic-spherex menupage">What is SPHEREx?</a>
+          <a href="planet-x.html" data-sheet="planetx" data-t="tour.px.title" class="ic ic-planet">Planet X</a>
+          <a href="how-it-works.html" data-sheet="how" class="ic ic-layers">How it works</a>
+          <!-- the glossary: the words of the sky, each in a sentence or two (js/glossary.js) -->
+          <a href="#glossary" id="navgloss" class="ic ic-howread" data-t="nav.glossary">Glossar</a>
+        </details>
+        <a href="about.html" data-sheet="about" class="ic ic-info">About</a>
+        <a class="ic ic-phone navsocial navapp" href="https://play.google.com/store/apps/details?id=com.chronospherex.app&amp;referrer=utm_source%3Dchronospherex.com%26utm_medium%3Dsite%26utm_campaign%3Dmenu" target="_blank" rel="noopener" data-t="nav.app">Android-App</a>
+        <a class="ic ic-phone navsocial navhome" id="homelink" href="#" data-t="home.title">Zum Home-Bildschirm</a>
+        <a class="ic ic-instagram navsocial" href="https://www.instagram.com/chronospherex_official/" target="_blank" rel="noopener">Instagram</a>
+        <a class="ic ic-shield navsocial" href="privacy.html" data-t="nav.privacy">Datenschutz</a>
+      </div>
+      <!-- night mode is in Settings now; this line is kept for the code that marks it (hidden in style.css) -->
+      <button type="button" class="navnight" id="nightlink" aria-pressed="false" data-t="night.menu">Nachtmodus (Rotlicht)</button>
+      <select id="lang" class="langpick" aria-label="Sprache" data-t-label="nav.language"></select>
+    </div>
+    <!-- settings, top right: a desk sees the language as its flag and code; the gear opens the same panel on every screen -->
+    <button id="langbtn" type="button" class="topicon langbtn" aria-label="Sprache" data-t-label="nav.language" aria-controls="lookpanel" aria-expanded="false"><span class="flag" id="langflag"></span><b id="langcode"></b></button>
+    <!-- the guided tour: a help beside the map, not the main thing (exploring is): the studio's book and one word, no orange -->
+    <button id="tourbtn" type="button" class="topicon tourbtn" aria-label="Tour durch die Karte" data-t-label="nav.tour"><svg viewBox="0 0 256 256" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M232,56V200H160a32,32,0,0,0-32,32,32,32,0,0,0-32-32H24V56H96a32,32,0,0,1,32,32,32,32,0,0,1,32-32Z" fill="#ff7b39" opacity="0.45"/><path d="M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg><span data-t="nav.guide">Führung</span></button>
+    <!-- phones: the search box opens from this button, so that the map has the whole screen -->
+    <button id="searchbtn" type="button" class="iconbtn" aria-label="Objektname oder Koordinaten" data-t-label="search.label" aria-expanded="false" aria-controls="search"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <button id="setbtn" type="button" class="topicon setbtn" aria-label="Einstellungen" data-t-label="set.title" aria-controls="lookpanel" aria-expanded="false"><svg viewBox="0 0 256 256" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M230.1,108.76,198.25,90.62c-.64-1.16-1.31-2.29-2-3.41l-.12-36A104.61,104.61,0,0,0,162,32L130,49.89c-1.34,0-2.69,0-4,0L94,32A104.58,104.58,0,0,0,59.89,51.25l-.16,36c-.7,1.12-1.37,2.26-2,3.41l-31.84,18.1a99.15,99.15,0,0,0,0,38.46l31.85,18.14c.64,1.16,1.31,2.29,2,3.41l.12,36A104.61,104.61,0,0,0,94,224l32-17.87c1.34,0,2.69,0,4,0L162,224a104.58,104.58,0,0,0,34.08-19.25l.16-36c.7-1.12,1.37-2.26,2-3.41l31.84-18.1A99.15,99.15,0,0,0,230.1,108.76ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z" fill="#ff7b39" opacity="0.45"/><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A111.92,111.92,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.63a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.1,8.1,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8,8,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z"/></svg></button>
+    <button id="menubtn" type="button" class="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="navlinks"><span></span><span></span><span></span></button>
+  </nav>
+</header>
+
+<main class="app" id="app" data-panel="closed">
+  <section class="mapwrap" aria-label="Sky map">
+    <div class="mapstage" id="mapstage">
+      <video class="camview" id="camview" muted playsinline hidden aria-hidden="true"></video>
+      <div id="map"></div>
+
+      <div class="mapui layerpick">
+        <label class="sr" for="layer">Sky map</label>
+        <select id="layer" title="Which survey to fly over"></select>
+        <!-- phones: the chooser is a small chip with the survey's name alone; the list it opens has the full lines -->
+        <span class="layerkind" aria-hidden="true" data-t="map.kind">Kartenart</span><span class="layershort" id="layershort" aria-hidden="true">SPHEREx</span>
+      </div>
+      <div class="mapui zoom" id="zoom">
+        <button type="button" id="zoomin" aria-label="Zoom in" title="Zoom in">+</button>
+        <button type="button" id="zoomout" aria-label="Zoom out" title="Zoom out">−</button>
+        <!-- to the picture studio, with what the map shows now -->
+        <a id="studiobtn" href="studio.html" aria-label="Aus dieser Ansicht ein Bild machen" title="Make a picture of this view" data-t-label="hero.studio.here"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 16.2l4.6-4.4 3.6 3.4 2.6-2.4 5 4.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="15.6" cy="9.4" r="1.3" fill="currentColor"/></svg></a>
+        <output id="fovlabel" title="Width of the view" aria-label="Width of the view"></output>
+      </div>
+      <!-- phones with a compass: the map follows where the phone is pointed (the page's code shows this button where that can work) -->
+      <button type="button" class="mapui pointbtn" id="pointbtn" hidden aria-pressed="false" aria-label="Zum Himmel halten" data-t-label="point.btn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.8 8.2l-2.3 5.3-5.3 2.3 2.3-5.3z" fill="currentColor"/></svg></button>
+      <!-- while the phone is held up to the sky: night mode, the page in red light (js/tabs.js) -->
+      <button type="button" class="mapui nightbtn" id="nightbtn" aria-pressed="false" aria-label="Nachtmodus" data-t-label="night.btn"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M19.6 14.6A8 8 0 0 1 9.4 4.4a8 8 0 1 0 10.2 10.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+
+      <!-- while the phone is held up: the sky at another hour of the coming day -->
+      <button type="button" class="mapui hourbtn" id="hourbtn" aria-pressed="false" aria-label="Andere Uhrzeit" data-t-label="point.hour"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M20.4 12a8.4 8.4 0 1 1-2.5-6M20.6 3v4.2h-4.2M12 7.4V12l3.1 2.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+      <!-- while the phone is held up: the camera's picture behind the sky (js/camera.js) -->
+      <button type="button" class="mapui hourbtn cambtn" id="cambtn" hidden aria-pressed="false" aria-label="Kamera" data-t-label="point.cam"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M3.5 8.2a1.7 1.7 0 0 1 1.7-1.7h2.4l1.5-2.2h5.8l1.5 2.2h2.4a1.7 1.7 0 0 1 1.7 1.7v9a1.7 1.7 0 0 1-1.7 1.7H5.2a1.7 1.7 0 0 1-1.7-1.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12.6" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <!-- while the phone is held up: one press between what the eye sees (visible light) and what SPHEREx sees (infrared) -->
+      <button type="button" class="mapui seebtn" id="seebtn" aria-pressed="false" aria-label="Sichtbares Licht oder Infrarot" data-t-label="see.btn"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M2.5 12s3.5-6.4 9.5-6.4 9.5 6.4 9.5 6.4-3.5 6.4-9.5 6.4S2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+
+      <div class="hero" id="welcome">
+        <p class="eyebrow" data-t="hero.eyebrow">NASA SPHEREx · 102 Infrarotfarben · der ganze Himmel, zweimal im Jahr</p>
+        <!-- a phone's opening says what this is and offers three ways in (24 Dec 2026); a desk keeps its own (style.css: .forphone, .notphone) -->
+        <h1><span class="notphone" data-t="hero.title">Der Himmel steht nicht still.</span><span class="forphone" data-t="hero.map">Himmelskarte</span></h1>
+        <p class="mapsay forphone" data-t="hero.mapSay">Sehen Sie, was heute Nacht am Himmel steht und was in der Nacht Ihrer Geburt dort stand.</p>
+        <div class="ways forphone">
+          <a class="way" href="tonight.html"><img src="img/moon.webp" width="56" height="56" alt=""><span><b data-t="way.tonight">Heute Nacht</b><span data-t="way.tonightSay">Der Mond, die Planeten, die hellen Sterne</span></span></a>
+          <a class="way" href="that-night.html"><svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#0d1a3a" stroke="#7f95c8" stroke-width="1.4"/><path d="M13 24l9-7 11 4 10-5M33 21l-3 13 12 7M30 34l-10 5" fill="none" stroke="#9fb2dd" stroke-width="1"/><g fill="#fff"><circle cx="13" cy="24" r="1.8"/><circle cx="22" cy="17" r="2.2"/><circle cx="43" cy="16" r="1.7"/><circle cx="30" cy="34" r="2"/><circle cx="42" cy="41" r="2.3"/><circle cx="20" cy="39" r="1.6"/></g><circle cx="33" cy="21" r="3" fill="#ffc95c"/></svg><span><b data-t="nav.thatnight">Der Himmel jener Nacht</b><span data-t="way.thatSay">Ihr Geburtstag oder ein anderes Datum</span></span></a>
+        </div>
+        <p class="lede"><span class="poem" data-t="hero.lede">Jahr für Jahr fotografiert die NASA denselben Himmel. Nebeneinandergelegt zeigen die Bilder: Sterne sind gewandert, manche dunkler geworden.</span> <span data-t="hero.do">Wählen Sie einen Punkt und sehen Sie, was sich dort verändert hat.</span></p>
+        <div class="herobtns">
+          <button type="button" class="ic ic-sky-dark cta" id="hidewelcome"><span class="notphone" data-t="hero.explore">Himmel erkunden</span><span class="forphone" data-t="way.map">Karte öffnen</span></button>
+          <button type="button" class="ic ic-point ghost" id="pointbtn2" hidden data-t="point.btn">Zum Himmel halten</button>
+          <!-- a desk: the two pages of the sky, which a phone has as cards above -->
+          <a class="ic ic-tonight-gold ghost notphone" href="tonight.html" data-t="way.tonight">Heute Nacht</a>
+          <a class="ic ic-night-gold ghost notphone" href="that-night.html" data-t="nav.thatnight">Der Himmel jener Nacht</a>
+          <button type="button" class="ic ic-phone ghost notphone" id="appbtn" data-t="nav.app">Android-App</button>
+          <!-- phones: pick a year, meet the star whose light of tonight set out then (star.html) -->
+          <a class="ic ic-star ghost" id="starlink" href="star.html" data-t="hero.star">Der Stern deines Jahres</a>
+          <!-- the picture studio has a card of its own (below); this button stands in only where no card can show: a narrow desk, a phone on its side (style.css) -->
+          <a class="ic ic-image ghost" id="studiolink" href="studio.html" data-t="hero.studio">Ein Bild machen</a>
+        </div>
+        <p class="startwith"><span data-t="hero.start">Oder beginnen Sie mit</span> <!-- the test objects, written out so the text does not jump when data/targets.json arrives; the page's code replaces them with the same list. Links to their plain pages, for a search engine and a new tab: a plain press opens the object here. On a phone only what the tour does not visit is named, with what it is (class intour and startkind, style.css). --><span id="examples"><a href="3i-atlas.html">3I/ATLAS<span class="startkind"> · Interstellar comet</span></a><a class="intour" href="barnards-star.html">Barnard's Star</a><a class="intour" href="epsilon-indi-b.html">Epsilon Indi B</a><a class="intour" href="wise-0855.html">WISE 0855</a><a class="intour" href="rw-aurigae.html">RW Aurigae</a><a class="intour" href="r-draconis.html">R Draconis</a><a class="intour" href="pluto.html">Pluto</a><a class="intour" href="?target=bh3">Gaia BH3</a></span></p>
+        <!-- what the title says, shown: the tool's own "Passing body" view of Pluto at 17 stops of the telescope, saved from the viewer's canvas; a press opens Pluto -->
+        <!-- the two cards; on a phone they share one row, each with a few words (style.css) -->
+        <div class="shots">
+        <!-- a computer: the Android app, in a window of its own (js/appshow.js); where the map is too low for it a button among the words stands in -->
+        <div class="appstrip" id="appstrip"><button type="button" class="appmain" id="appsee"><img src="icon-192.png" width="52" height="52" alt=""><span><b data-t="nav.app">Android-App</b><span data-t="app.desk">Halten Sie das Handy zum Himmel und sehen Sie, welcher Stern das ist.</span></span><span class="duo" aria-hidden="true"><img src="img/app/mini-camera.webp" width="108" height="150" alt="" loading="lazy"><img src="img/app/mini-wall.webp" width="108" height="150" alt="" loading="lazy"></span></button><button type="button" class="appx" id="appstripx" aria-label="Schließen" data-t-label="set.close">×</button></div>
+        <button type="button" class="heroshot" id="heroshot">
+          <picture><source media="(prefers-reduced-motion: reduce)" srcset="hero-barnard.jpg"><img src="hero-barnard.webp" width="320" height="320" alt="" decoding="async"></picture>
+          <span class="shotcap"><b data-t="hero.shot.title">So weit ist dieser Stern in 26 Jahren gewandert.</b> <span data-t="hero.shot.text">Barnards Stern, der schnellste am Himmel. Die Bilder sind echt: drei Teleskope, 2000 bis 2026.</span> <span class="shotgo" data-t="hero.shot.go">Die Bewegung ansehen</span><span class="shotshort" data-t="hero.shot.short">26 Jahre eines Sterns</span></span>
+        </button>
+        <!-- the picture studio (studio.html): any patch of sky as an infrared picture of one's own. Its card plays the
+             animation NASA's Astronomy Picture of the Day showed on 25 November 2026: the Galactic Centre swept through
+             SPHEREx's colours (cut from the film that was sent in; a still where motion is not wanted, a small copy for phones) -->
+        <a class="heroshot studioshot" id="studioshot" href="studio.html">
+          <picture><source media="(prefers-reduced-motion: reduce)" srcset="hero-apod.jpg"><source media="(max-width: 600px)" srcset="hero-apod-s.webp"><img src="hero-apod.webp" width="320" height="320" alt="" decoding="async" loading="lazy"></picture>
+          <span class="shotcap"><b data-t="hero.studio.title">Machen Sie Ihr eigenes Bild.</b> <span data-t="hero.studio.text">Diese Animation war am 25. November 2026 das Astronomy Picture of the Day der NASA. Machen Sie Ihr eigenes Bild von jedem Fleck des Himmels.</span> <span class="shotgo" data-t="hero.studio.go">Studio öffnen</span><span class="shotshort" data-t="hero.studio">Ein Bild machen</span></span>
+        </a>
+        </div>
+        <!-- an Android phone's browser: the app on Google Play (html.appoffer, set in the head) -->
+        <div class="appcard" id="appcard">
+          <a class="appmain" href="https://play.google.com/store/apps/details?id=com.chronospherex.app&amp;referrer=utm_source%3Dchronospherex.com%26utm_medium%3Dsite%26utm_campaign%3Dcard"><img src="icon-192.png" width="44" height="44" alt=""><span><b data-t="app.title">Die App ChronosphereX</b> <span class="appgo" data-t="app.go">Kostenlos bei Google Play</span></span></a>
+          <button type="button" class="appx" id="appclose" aria-label="Schließen" data-t-label="set.close">×</button>
+        </div>
+        <!-- an iPhone's or iPad's browser: the site on the home screen (html.homeoffer); a press shows how (#homepanel) -->
+        <div class="appcard" id="homecard">
+          <button type="button" class="appmain" id="homego" aria-haspopup="dialog"><img src="icon-192.png" width="44" height="44" alt=""><span><b data-t="home.title">Zum Home-Bildschirm</b> <span class="appgo" data-t="home.go">Öffnet sich wie eine App</span></span></button>
+          <button type="button" class="appx" id="homeclose" aria-label="Schließen" data-t-label="set.close">×</button>
+        </div>
+        <p class="offline" id="offline"></p>
+      </div>
+
+      <!-- the map's points (app.js, pointsPlace): this one, at the centre of our galaxy, opens the dust curtain (js/dust.js); the others are added after it -->
+      <button type="button" class="closermark dustmark" id="dustmark" hidden><i></i><span data-t="dust.ask">Was verbirgt diese dunkle Stelle?</span></button>
+
+      <!-- while the phone is held up to the sky: names on the map, a ring for what it is aimed at, and a bar that says it and opens it -->
+      <div class="skynames" id="skynames"></div>
+      <div class="aimring" id="aimring" aria-hidden="true"></div>
+      <!-- while the phone is held up: the way to something looked for, while it is out of sight -->
+      <div class="findway" id="findway" hidden role="status"><svg class="findtip" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M3 12h15M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="findname"></b><button type="button" id="findstop" aria-label="Suche beenden" data-t-label="find.stop">×</button></div>
+      <div class="aimbar" id="aimbar">
+        <div class="hourbar" id="hourbar" hidden><b id="hourat"></b><input type="range" id="hour" min="0" max="1440" step="10" value="0" aria-label="Andere Uhrzeit" data-t-label="point.hour"><button type="button" id="hourback" data-t="point.nowbtn" aria-pressed="true">Jetzt</button><span id="hourmid" aria-hidden="true"></span><span id="hourend" aria-hidden="true"></span></div>
+        <img class="aimpic" id="aimpic" width="68" height="51" alt="" hidden>
+        <div class="aimwords" role="status"><b id="aimname"></b><span id="aimsub"></span><span id="aimmore" hidden></span></div>
+        <button type="button" id="aimgo"></button>
+      </div>
+
+      <div class="mapui ruler" id="wavebox">
+        <button id="waveplay" type="button" title="Sweep through all 102 colours" aria-label="Sweep through wavelengths">▶</button>
+        <div class="rulertrack">
+          <input id="wave" type="range" min="0" max="101" value="25" step="1" aria-label="Wavelength of the map">
+          <div class="rulerticks" aria-hidden="true"><span>0.75</span><span>1.5</span><span>2</span><span>3</span><span>4</span><span>5 µm</span></div>
+        </div>
+        <output id="wavelabel" for="wave">1.35 µm</output>
+      </div>
+      <div id="mapnote" class="mapnote" hidden></div>
+      <figure class="mapui blink" id="blink" hidden>
+        <button type="button" class="blinkstage" id="blinkstage" aria-label="Two SPHEREx images of the same patch of sky, taken days apart. Press to flip between them.">
+          <canvas id="blinkcv" width="300" height="300"></canvas>
+          <span class="blinkdate" id="blinkdate"></span>
+        </button>
+        <figcaption><b>Spot the dot that moves.</b> <span id="blinkcap"></span></figcaption>
+      </figure>
+      <figure class="mapui blink ladder" id="ladder" hidden>
+        <figcaption><b id="laddertitle"></b></figcaption>
+        <ol class="rungs" id="rungs"></ol>
+        <p class="laddernote" id="laddernote"></p>
+      </figure>
+    </div>
+
+    <div class="tour" id="tour" hidden role="region" aria-label="Tour of the map" aria-live="polite">
+      <div class="tourbar"><i id="tourprog"></i></div>
+      <div class="tourstep"><span id="tourcount"></span><button type="button" id="tourclose" aria-label="Tour beenden" data-t-label="tour.end">×</button></div>
+      <h2 id="tourtitle"></h2>
+      <p id="tourtext"></p>
+      <ol class="tourpoints" id="tourpoints" hidden></ol>
+      <p class="tourlinks" id="tourlinks" hidden></p>
+      <div class="tourbtns">
+        <button type="button" class="ghost walk" id="tourwalk" hidden><span class="long" data-t="tour.walk">Das Panel Schritt für Schritt</span><span class="short" data-t="tour.walkShort">Panel-Führung</span></button>
+        <span class="tourmini" id="tourmini"></span>
+        <button type="button" class="ghost" id="tourback" data-t="tour.back">Zurück</button>
+        <button type="button" id="tournext" class="cta">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel" lang="en" aria-label="Selected object">
+    <div class="guides" id="guides" hidden aria-hidden="true"></div>
+    <div class="spot" id="spot" hidden aria-hidden="true"></div>
+    <header id="about" class="ohead"></header>
+
+    <div class="cols">
+      <div class="lead">
+        <div id="bodybox" class="bodybox" hidden></div>
+        <div id="lookbox" class="lookbox"></div>
+        <!-- the story: what happened to this object, said and drawn (app.js, storyLead) -->
+        <section id="leadbox" class="leadbox" aria-live="polite" hidden></section>
+        <section id="findings" class="findings" aria-live="polite" hidden></section>
+      </div>
+
+      <div class="left">
+      <section class="block viewer" aria-label="SPHEREx images over time">
+        <h2 class="blocktitle">Over time <small id="overtime">every SPHEREx exposure of this spot</small></h2>
+        <div class="stage">
+          <canvas id="sky" tabindex="0" aria-label="SPHEREx image sequence"></canvas>
+          <img id="soon" class="soon" alt="" hidden>
+          <div id="meanwhile" class="meanwhile" hidden></div>
+          <div id="caption" aria-live="polite"></div>
+          <div id="status" role="status"></div>
+          <div id="notice" hidden></div>
+          <!-- the picture's own buttons: share this view, save the image, save a video of the loop, and back to the whole
+               picture while zoomed in (28 Nov 2026: they were a row of worded buttons far below the picture) -->
+          <div class="imgtools" role="group" aria-label="Share and export">
+            <button type="button" id="copylink" class="ic ic-share" aria-label="Share" title="Copy a link that reopens exactly this view"></button>
+            <button type="button" id="savepng" class="ic ic-saveimg" aria-label="Save image" title="Save the image as shown, with its markings"></button>
+            <button type="button" id="savevideo" class="ic ic-savevid" aria-label="Save video" title="Save one loop of the sequence as a video file"></button>
+            <button type="button" id="resetview" class="ic ic-zoomout" aria-label="Reset zoom" title="Reset zoom"></button>
+          </div>
+        </div>
+        <div class="transport">
+          <button id="prev" title="Previous (←)" aria-label="Previous image">‹</button>
+          <button id="play" class="playbtn" title="Play / pause (space)">▶ Play</button>
+          <button id="next" title="Next (→)" aria-label="Next image">›</button>
+          <input id="seek" type="range" min="0" max="0" value="0" aria-label="Position in sequence">
+          <span id="count" class="mono"></span>
+          <label class="sr" for="fps">Speed</label>
+          <select id="fps" title="Playback speed">
+            <option value="1">1/s</option><option value="2" selected>2/s</option>
+            <option value="4">4/s</option><option value="8">8/s</option><option value="15">15/s</option>
+          </select>
+        </div>
+        <p class="loopline" id="loopline" data-t="panel.loop">Ein Bild für jede Beobachtung von SPHEREx an dieser Stelle, in einer Schleife. Was sich bewegt hat, springt von Bild zu Bild.</p>
+        <div class="fullwrap"><button type="button" class="ic ic-chart fullbtn" id="fullbtn" data-t="panel.full">Alle Messungen</button><button type="button" class="ghost cmpopen" id="cmpopen" hidden></button><small class="fullcost" id="fullcost" hidden></small><small data-t="panel.fullHint">Spektrum, Helligkeit im Lauf der Zeit, jede Aufnahme und Wellenlänge, die Prüfungen hinter jeder Antwort</small></div>
+        <div class="seg" role="group" aria-label="How to compare" id="modes">
+          <!-- each view's name and, under it, what it shows in a few words (the user, 27 Nov 2026: "2MASS ne, insanlar bilmiyor"); the years' span is written by app.js (renderModes) -->
+          <button data-mode="years" title="The same spot over a quarter of a century: 2MASS, WISE, then SPHEREx."><b>Years</b><small>2000 → 2026</small></button>
+          <button data-mode="epochs" title="One stacked image per SPHEREx visit to this spot. Best for spotting motion."><b>Visits</b><small data-t="mode.epochs">alle 6 Monate</small></button>
+          <button data-mode="frames" title="Every single exposure, in time order."><b>Exposures</b><small data-t="mode.frames">einzeln</small></button>
+          <button data-mode="color" title="Time shown as colour: anything that moved or changed shows up coloured."><b>Time as colour</b><small data-t="mode.color">Bewegtes wird bunt</small></button>
+          <button data-mode="diff" title="A later visit minus an earlier one."><b>Difference</b><small data-t="mode.diff">was hat sich geändert?</small></button>
+          <button data-mode="bands" title="The same sky in each of the six detectors, from 0.75 to 5 microns."><b>Wavelengths</b><small data-t="mode.bands">6 Infrarotfarben</small></button>
+          <button data-mode="deep" title="All exposures added together: the deepest image."><b>Deep</b><small data-t="mode.deep">alle übereinander, am schärfsten</small></button>
+          <button data-mode="trail" hidden title="One image for every stop of the telescope that caught the body: the stars stay, the body moves on."><b>Passing body</b><small data-t="mode.trail">Serie für Serie</small></button>
+        </div>
+        <p id="explain" class="hint"></p>
+        <div class="detwrap">
+          <div class="detstrip" role="group" aria-label="Detector (wavelength band)" id="dets"></div>
+          <div class="detticks" aria-hidden="true"><span>0.75 µm</span><span>1.64</span><span>2.42</span><span>3.82</span><span>4.42</span><span>5.0</span></div>
+          <p id="detnote" class="hint"></p>
+        </div>
+        <details class="display">
+          <summary>Display options</summary>
+          <div class="tools">
+            <label>Brightness <input id="white" type="range" min="-1.5" max="1.5" step="0.05" value="0"></label>
+            <label>Field <select id="fov" title="Field of view. Larger fields take longer to load.">
+              <option value="3">3′</option><option value="5" selected>5′</option><option value="10">10′</option><option value="20">20′</option><option value="40">40′</option>
+            </select></label>
+            <label title="The ring around the measured spot, the predicted path and the catalogue marks"><input id="marks" type="checkbox" checked> Markings</label>
+            <label><input id="invert" type="checkbox"> Negative</label>
+            <label><input id="smooth" type="checkbox"> Smooth</label>
+            <label title="Gaia DR3 stars at their position on the date shown (circles). Fast movers get an arrow."><input id="gaia" type="checkbox" checked> Gaia stars</label>
+            <label title="Infrared sources catalogued by the WISE telescope (squares)"><input id="wise" type="checkbox"> WISE sources</label>
+            <label title="Pixels the pipeline masked: saturated, bad or missing"><input id="mask" type="checkbox"> Masked pixels</label>
+          </div>
+          <p id="readout" class="hint">Tap or click a star to measure it.</p>
+        </details>
+        <!-- for research: a reference to this page and its data (cite), every measurement of the ringed spot (CSV). They stand
+             beside the results' title; this row holds them where there is no results card (app.js, exportRow) -->
+        <div class="export" id="exportrow" role="group" aria-label="Share and export">
+          <button type="button" id="citebtn" class="roundbtn ic ic-quote" data-t-label="cite.btn"></button>
+          <button type="button" id="savecsv" class="roundbtn ic ic-csv" aria-label="Measurements (CSV)" title="Every measurement of the circled spot: date, wavelength, brightness, exposure"></button>
+          <button type="button" id="saveades" hidden title="The places measured for the body being followed, in the format the Minor Planet Center takes (ADES)">Positions (ADES)</button>
+        </div>
+        <div id="reportask" class="reportask" hidden>
+          <label for="reporter">Your name for the report, as the Minor Planet Center writes names: initials and surname, for example J. Smith. It is written into the file and kept on this device only.</label>
+          <input id="reporter" type="text" maxlength="60" autocomplete="name" spellcheck="false">
+          <button type="button" id="reportsave">Save the file</button>
+          <button type="button" id="reportcancel">Cancel</button>
+        </div>
+        <div id="years"></div>
+        <div id="motion"></div>
+        <div id="scan"></div>
+        <div id="movers"></div>
+      </section>
+      <div class="more">
+        <section id="wikibox" class="block wikibox" hidden></section>
+
+        <details class="block fold">
+          <summary>This image: date, wavelength, quality, pixel flags</summary>
+          <dl id="meta"></dl>
+        </details>
+        <details class="block fold">
+          <summary>Data releases in use</summary>
+          <div id="releases"></div>
+          <p class="hint">Releases come from the sky index, which is rebuilt from the NASA/IPAC archive on a schedule. A new release appears here without any change to this site.</p>
+        </details>
+      </div>
+      </div>
+
+      <div class="stack">
+        <section class="block">
+          <h2 class="blocktitle">Spectrum <small>its light by colour</small>
+            <span class="opts"><label class="inline" title="Mark the wavelengths where common molecules absorb light"><input id="bandsOn" type="checkbox" checked> molecule bands</label>
+            <label class="inline" title="Each exposure's own measurement as a point; the line is the middle of the measurements at each wavelength"><input id="ptsOn" type="checkbox"> each measurement</label></span></h2>
+          <div class="plotwrap"><canvas id="spec"></canvas><div class="tip" hidden></div></div>
+          <div id="speclegend" class="legend"></div>
+          <div id="speccmp" class="cmp"></div>
+          <div id="specnote"></div>
+          <div id="molecules"></div>
+        </section>
+
+        <section class="block">
+          <h2 class="blocktitle" id="lctitle">Brightness over time</h2>
+          <div class="plotwrap"><canvas id="lc"></canvas><div class="tip" hidden></div></div>
+          <p class="hint" id="lcnote">Each measurement in the selected detector, divided by the spot's own average spectrum at that wavelength, so colour does not pass for variability. A steady star stays near 1.</p>
+          <div id="lccheck"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- the whole panel, scrolled down: the way back to the simple card stays at the bottom of the screen -->
+    <div class="simplefloat" id="simplefloat" hidden><button type="button" class="ghost" id="simplebtn2" data-t="panel.tabSummary">Geschichte</button></div>
+    <details class="from"><summary>Sources</summary><p class="credits">Images: NASA SPHEREx, served by NASA/IPAC (IRSA). Catalogues: Gaia DR3 and DR4, CatWISE2020, SIMBAD. Sky atlas: Aladin Lite. Encyclopedia cards: Wikipedia.</p></details>
+  </aside>
+</main>
+<!-- what a share or save button did, at the foot of the screen wherever the button was (app.js, exportNote) -->
+<p id="exportnote" class="toast" role="status" aria-live="polite"></p>
+<!-- settings: pictures to press, few words (app.js renderLook; the colours themselves: js/look.js) -->
+<div class="lookpanel" id="lookpanel" role="dialog" aria-labelledby="looktitle" hidden>
+  <div class="lookhead"><h2 id="looktitle" data-t="set.title">Einstellungen</h2><button type="button" class="lookx" id="lookclose" aria-label="Schließen" data-t-label="set.close">×</button></div>
+  <h3 data-t="set.lang">Sprache</h3><div class="langgrid" id="langgrid"></div>
+  <h3 data-t="set.look">Farben</h3><div class="lookgrid" id="lookgrid"></div>
+  <h3 data-t="set.map">Himmelskarte</h3><div class="lookgrid" id="mapgrid"></div>
+  <button type="button" class="nightset" id="nightset" aria-pressed="false"><svg viewBox="0 0 256 256" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M227.89,147.89A96,96,0,1,1,108.11,28.11,96.09,96.09,0,0,0,227.89,147.89Z" fill="#ff7b39" opacity="0.45"/><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg><span data-t="set.night">Nachtmodus (rotes Licht)</span><i class="sw" aria-hidden="true"></i></button>
+</div>
+
+<!-- an iPhone: the site on the home screen, in three pictured steps (the names are the ones iOS itself uses) -->
+<div class="lookpanel" id="homepanel" role="dialog" aria-labelledby="hometitle" hidden>
+  <div class="lookhead"><h2 id="hometitle" data-t="home.title">Zum Home-Bildschirm</h2><button type="button" class="lookx" id="homex" aria-label="Schließen" data-t-label="set.close">×</button></div>
+  <ol class="homesteps">
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3M8.3 6.5 12 2.9l3.7 3.6M8 10H6.2A1.7 1.7 0 0 0 4.5 11.7v7.6A1.7 1.7 0 0 0 6.2 21h11.6a1.7 1.7 0 0 0 1.7-1.7v-7.6a1.7 1.7 0 0 0-1.7-1.7H16"/></svg><span><b data-t="home.s1">Tippe auf „Teilen“</b><small data-t="home.s1b">Nicht zu sehen? Zuerst auf ••• tippen.</small></span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.6"/><path d="M12 8.4v7.2M8.4 12h7.2"/></svg><span><b data-t="home.s2">Wähle „Zum Home-Bildschirm“</b><small data-t="home.s2b">Etwas weiter unten in der Liste.</small></span></li>
+    <li><img src="icon-192.png" width="40" height="40" alt=""><span><b data-t="home.s3">Tippe auf „Hinzufügen“</b><small data-t="home.s3b">Fertig: Das Symbol liegt auf dem Home-Bildschirm.</small></span></li>
+  </ol>
+</div>
+
+<!-- the dust curtain, over the whole screen; empty until it is opened (js/dust.js) -->
+<!-- a constellation in depth, from the phone held up to the sky (js/depth.js) -->
+<div class="depth" id="depth" role="dialog" aria-modal="true" aria-labelledby="depthname" hidden>
+  <canvas id="depthcv" aria-hidden="true"></canvas>
+  <div class="depthhead"><div><h2 id="depthname"></h2><p id="depthsay"></p></div><button type="button" class="appx" id="depthclose" aria-label="Schließen" data-t-label="set.close">×</button></div>
+  <div class="depthfoot"><button type="button" id="depthflip"></button><p data-t="depth.source">Entfernungen vom Satelliten Hipparcos gemessen. Zum Drehen ziehen.</p></div>
+</div>
+<div class="dust" id="dust" role="dialog" aria-modal="true" aria-labelledby="dustsay" hidden></div>
+
+<div class="coach" id="coach" hidden role="region" aria-label="A walk through the panel" aria-live="polite">
+  <div class="coachhead"><span id="coachcount"></span><button type="button" id="coachclose" aria-label="Gang durch das Panel beenden" data-t-label="coach.close">×</button></div>
+  <h2 id="coachtitle"></h2>
+  <p id="coachtext"></p>
+  <p id="coachnote" class="coachnote" hidden></p>
+  <div class="coachnav">
+    <button type="button" class="ghost" id="coachback" data-t="tour.back">Zurück</button>
+    <button type="button" class="cta" id="coachnext">Next</button>
+  </div>
+</div>
+
+<div class="sheetwrap" id="sheetwrap" hidden lang="en">
+  <article class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"></article>
+</div>
+
+<script src="config.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

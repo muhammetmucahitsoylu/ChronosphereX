@@ -4,7 +4,7 @@
 // International Astronomical Union, constellation borders from Roman 1987); the Sun, Moon and planets are worked out
 // for the moment (ephem.js). Everything stays on the device.
 
-import { wanderers } from './ephem.js';
+import { wanderers, planet, COMETS, comet } from './ephem.js';
 
 const RAD = Math.PI / 180;
 let data = null, loading = null;
@@ -170,11 +170,42 @@ function conMiddles() {
   });
   return middles;
 }
+// What people call things, in the site's six languages, where the lists have another name for it: the North Star, the evening star, the Big Dipper.
+// Any name is understood in any language. Uranus and Neptune are not among the names on the map (the eye does not see them): they are found by asking.
+const SPOKEN = {
+  moon: 'moon, full moon, ay, dolunay, hilal, mond, vollmond, lune, pleine lune, księżyc, pełnia, luna, luna llena',
+  sun: 'sun, güneş, sonne, soleil, słońce, sol',
+  mercury: 'mercury, merkür, merkur, mercure, merkury, mercurio', mars: 'mars, marte', jupiter: 'jupiter, jüpiter, jowisz, júpiter', saturn: 'saturn, satürn, saturne, saturno',
+  venus: 'venus, venüs, vénus, wenus, evening star, morning star, çoban yıldızı, akşam yıldızı, sabah yıldızı, zühre, abendstern, morgenstern, étoile du berger, étoile du soir, étoile du matin, gwiazda wieczorna, gwiazda poranna, jutrzenka, lucero, lucero del alba, lucero de la tarde, lucero de la mañana',
+  encke: 'encke, 2p, 2p/encke, comet encke, encke’s comet, encke kuyrukluyıldızı, encke kuyruklu yıldızı, komet encke, comète encke, kometa enckego, cometa encke',
+  honda: '45p, honda, honda-mrkos-pajdusakova, 45p/honda-mrkos-pajdusakova, comet 45p, 45p kuyrukluyıldızı, 45p kuyruklu yıldızı, komet 45p, comète 45p, kometa 45p, cometa 45p',
+  uranus: 'uranus, uranüs, uran, urano', neptune: 'neptune, neptün, neptun, neptuno',
+  iss: 'iss, space station, international space station, uzay istasyonu, uluslararası uzay istasyonu, raumstation, internationale raumstation, station spatiale, station spatiale internationale, stacja kosmiczna, międzynarodowa stacja kosmiczna, estación espacial, estación espacial internacional',
+  css: 'tiangong, chinese space station, çin uzay istasyonu, chinesische raumstation, station spatiale chinoise, chińska stacja kosmiczna, estación espacial china',
+  hst: 'hst, hubble, hubble teleskobu, hubble uzay teleskobu, hubble space telescope, hubble telescope, hubble-teleskop, télescope hubble, teleskop hubble’a, telescopio hubble',
+  '*Polaris': 'north star, pole star, polar star, kutup yıldızı, kuzey yıldızı, demirkazık, polarstern, nordstern, étoile polaire, étoile du nord, gwiazda polarna, estrella polar, estrella del norte',
+  '*Sirius': 'dog star, akyıldız, hundsstern, étoile du chien, psia gwiazda, estrella perro',
+  '*Alnilam': 'orion’s belt, orions belt, belt of orion, orion kuşağı, orion’un kuşağı, avcının kemeri, oriongürtel, gürtel des orion, ceinture d’orion, pas oriona, cinturón de orión, tres marías',
+  '=Ursa Major': 'big dipper, the plough, great bear, büyük kepçe, büyük cezve, cezve, yedigir, großer wagen, großer bär, grande ourse, grand chariot, grande casserole, wielki wóz, wielka niedźwiedzica, osa mayor, carro mayor',
+  '=Ursa Minor': 'little dipper, little bear, küçük kepçe, küçük cezve, kleiner wagen, kleiner bär, petite ourse, petit chariot, petite casserole, mały wóz, mała niedźwiedzica, osa menor, carro menor',
+  '=Crux': 'southern cross, güney haçı, kreuz des südens, croix du sud, krzyż południa, cruz del sur', '=Orion': 'avcı, the hunter',
+  '+M45 Pleiades': 'pleiades, seven sisters, süreyya, ülker, yedi kardeşler, yedi kız kardeş, plejaden, siebengestirn, pléiades, plejady, pléyades, siete hermanas, siete cabritillas',
+};
+const spoken = {}, foldMore = s => foldName(String(s || '').replace(/[łŁ]/g, 'l').replace(/ß/g, 'ss'));
+for (const [what, names] of Object.entries(SPOKEN)) for (const n of names.split(', ')) spoken[foldMore(n)] = what;
+/** What an everyday name stands for: { id } the Sun, the Moon, a planet or a station; { star }, { con }, { deep }: a name in the lists. Null for any other text. */
+export function meant(text) {
+  const bare = String(text || '').trim().replace(/^(the|der|die|das|le|la|el|los|las|les)\s+|^l[’']/i, ''), what = spoken[foldMore(text)] || spoken[foldMore(bare)];
+  if (!what) return null;
+  const name = what.slice(1); return what[0] === '*' ? { star: name } : what[0] === '=' ? { con: name } : what[0] === '+' ? { deep: name } : { id: what };
+}
+/** Uranus or Neptune at a moment, as a thing that can be named; null for any other. */
+export function farPlanet(id, ms, say) { if (id !== 'uranus' && id !== 'neptune') return null; const p = planet(id, ms); return { id, dim: true, name: say(id), ...p, kind: 'body', rank: -4, v: vec(p.ra, p.dec) }; }
 /** A constellation named in the text (its Latin name, or its name in the language's own table, with or without the word
  *  for constellation): { latin, name, ra, dec, fov } (fov: a width of map that holds it), or null. Null before the list has come. */
 export function findConstellation(text, lang) {
   if (!data) return null;
-  const q = foldName(text).replace(/takimyildizi|takimyildiz|constellation|sternbild|gwiazdozbior|constelacion/g, '');
+  const often = meant(text)?.con, q = foldName(often || text).replace(/takimyildizi|takimyildiz|constellation|sternbild|gwiazdozbior|constelacion/g, '');
   if (q.length < 3) return null;
   const { names } = data.cons;
   const k = names.findIndex(n => foldName(n) === q || Object.values(CON).some(t => t[n] && foldName(t[n]) === q));
@@ -193,6 +224,7 @@ export function things(ms, lat, lon, targets, say, lang) {
   if (!data) return [];
   const out = [];
   for (const b of wanderers(ms, lat, lon)) out.push({ id: b.id, lit: b.lit, name: say(b.id), ra: b.ra, dec: b.dec, kind: 'body', rank: b.id === 'sun' || b.id === 'moon' ? -6 : -5 });
+  for (const c of COMETS) if (ms > c.from && ms < c.to) out.push({ id: c.id, comet: c, name: say(c.id), ...comet(c, ms), kind: 'body', rank: -4 });
   for (const t of targets) out.push({ name: t.label, ra: t.ra, dec: t.dec, kind: 'target', rank: -3, target: t });
   for (const [name, ra, dec, v, query] of data.stars) out.push({ name, ra, dec, kind: 'star', rank: v, query });          // a star's rank is its brightness
   for (const [name, ra, dec, width, query] of data.deep) {          // among the stars of the first magnitude

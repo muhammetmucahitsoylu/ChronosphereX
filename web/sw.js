@@ -6,12 +6,12 @@
 // the browser's cache, with no limit in bytes on the tiles; now a phone that asked for nothing keeps about 5 MB.
 
 // VERSION is replaced with the commit id when the site is published, so every release is its own set.
-const VERSION = 'dev-357';
+const VERSION = 'dev-366';
 const SHELL = `chrono-shell-${VERSION}`, DATA = 'chrono-data-v2', TILES = 'chrono-tiles-v1', LOOKUP = 'chrono-lookup-v1';
 const KEPT = 'chrono-keep-v1';          // this cache holds nothing: that it exists says the visitor asked for things to be kept
 const NIGHTS = 'chrono-widget-v1';      // the coming nights for the card on Windows 11's Widgets board (js/widget.js)
 const KEEP = new Set([SHELL, DATA, TILES, LOOKUP, KEPT, NIGHTS, 'chrono-live-v1']);
-const SHELL_FILES = ['./', 'opening-night.jpg', 'hero-barnard.webp', 'hero-barnard.jpg', 'css/style.css', 'css/icons.css', 'css/fonts.css', 'config.js', 'js/look.js', 'https://cdn.jsdelivr.net/npm/aladin-lite@3.9.5/dist/aladin.js', 'data/targets.json', 'data/years.json', 'data/spectra.json',
+const SHELL_FILES = ['./', 'opening-night.jpg', 'hero-barnard.webp', 'hero-barnard.jpg', 'css/style.css', 'css/icons.css', 'css/fonts.css', 'config.js', 'js/look.js', 'https://cdn.jsdelivr.net/npm/aladin-lite@3.9.5/dist/aladin.js', 'data/targets.json', 'data/birthstars.json', 'img/earth.webp', 'icon-192.png', 'data/years.json', 'data/spectra.json',
   'js/app.js', 'js/widget.js', 'widgets/tonight.json', 'js/lang.js', 'js/lang/tr.js', 'js/lang/es.js', 'js/lang/de.js', 'js/lang/fr.js', 'js/lang/pl.js', 'js/core.js', 'js/plot.js', 'js/sky.js', 'js/aladin.js', 'js/info.js', 'js/tour.js', 'js/guide.js', 'js/glossary.js', 'js/pages.js', 'js/pages/tr.js', 'js/pages/es.js', 'js/pages/de.js', 'js/pages/fr.js', 'js/pages/pl.js', 'js/archive.js', 'js/movers.js', 'js/bodies.js', 'js/rice.js', 'js/healpix.js', 'js/years.js', 'js/gaiafilm.js', 'js/point.js', 'js/names.js', 'js/topics.js', 'js/ephem.js', 'js/dust.js', 'js/roman.js', 'js/magnet.js', 'data/sky.json', 'js/tabs.js', 'js/appguide.js', 'star.html', 'play.html', 'tonight.html', 'that-night.html', 'js/nightsky.js', 'js/places.js', 'js/lookout.js', 'js/depth.js', 'js/camera.js', 'js/steer.js', 'js/appshow.js', 'js/clouds.js', 'data/depths.json', 'data/figures.json', 'js/station.js', 'js/eclipses.js', 'data/eclipses.json', 'js/mp4.js', 'js/earth.js', 'data/nightstars.json', 'data/zones.json', 'img/milkyway.webp', 'img/moon.webp', 'img/sun.webp', 'img/planet/mercury.webp', 'img/planet/venus.webp', 'img/planet/mars.webp', 'img/planet/jupiter.webp', 'img/planet/saturn.webp', 'data/conlines.json',
   'studio.html', 'css/studio.css', 'js/touchrange.js', 'js/studio/ui.js', 'js/studio/words.js', 'js/studio/guide.js', 'js/studio/guidewords.js', 'js/studio/settings.js', 'js/studio/marks.js', 'js/studio/view.js', 'js/studio/files.js', 'js/studio/recipes.js', 'js/studio/render.js', 'js/studio/process.js', 'js/studio/cube.js', 'js/studio/sources.js', 'js/studio/geom.js', 'js/studio/worker.js', 'img/studio-apod.webp',
   'planet-x.html', 'tr/planet-x.html', 'es/planet-x.html', 'de/planet-x.html', 'fr/planet-x.html', 'pl/planet-x.html', 'img/pluto-blink.gif',
@@ -105,7 +105,8 @@ async function shell(req) {
   const c = await caches.open(SHELL);
   const hit = await c.match(req, { ignoreSearch: req.mode === 'navigate', ignoreVary: true });
   if (hit) return hit;
-  const r = await fetch(req);
+  const home = req.mode === 'navigate' && new URL(req.url).pathname.match(/\/(tr|es|de|fr|pl)\/(index\.html)?$/);          // the opening in a language's own folder, not kept yet and no connection: the one that is kept, in that language
+  const r = await (home ? fetch(req).catch(() => Response.redirect(new URL(`./?lang=${home[1]}`, self.registration.scope).href)) : fetch(req));
   if (storable(r)) c.put(req, r.clone());
   return r;
 }
@@ -151,7 +152,7 @@ self.addEventListener('fetch', e => {
     if (/\/index\/manifest\.json$/.test(url.pathname)) e.respondWith(networkFirst(req, LOOKUP, 4000));        // says whether the sky index was rebuilt
     else if (/\/clouds\/[^/]+\.json$/.test(url.pathname)) e.respondWith(networkFirst(req, LOOKUP, 8000));    // the forecast of the clouds, new twice a day under the same names
     else if (/\/(stars|game)\//.test(url.pathname)) return;                // pictures of the star pages and of the game: the browser's own cache is enough
-    else if (/\/(fonts|vendor)\//.test(url.pathname)) e.respondWith(cacheFirst(req, DATA, 0, true));
+    else if (/\/(fonts|vendor|img\/figure)\//.test(url.pathname)) e.respondWith(cacheFirst(req, DATA, 0, true));
     else if (/\/(data\/[^/]+\/|index\/c\/)/.test(url.pathname)) e.respondWith(cacheFirst(req, DATA));   // big, versioned by their address: kept where asked
     else e.respondWith(shell(req));                                    // the page and its code: one consistent set
     return;

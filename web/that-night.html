@@ -28,7 +28,16 @@
 <link rel="icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="css/fonts.css">
+<!-- the page's code all at once, not one file after another -->
+<link rel="modulepreload" href="js/ephem.js">
+<link rel="modulepreload" href="js/point.js">
+<link rel="modulepreload" href="js/nightsky.js">
+<link rel="modulepreload" href="js/names.js">
+<link rel="modulepreload" href="js/places.js">
+<link rel="modulepreload" href="js/mp4.js">
+<script>document.documentElement.classList.add('soon'); setTimeout(function () { document.documentElement.classList.remove('soon'); }, 7000);</script>          <!-- nothing is shown before it stands where it will stay: the form used to be pushed down by the sky (layout shift 0.28 on a slow phone, 25 December 2026) -->
 <style>
+  html.soon main, html.soon footer { visibility: hidden; }
   :root { --bg: #0a0d13; --surface: #121722; --line: #283246; --ink: #eef2f7; --ink-2: #a8b3c3; --ink-3: #7f8a9c; --ember: #ff7b39; --gold: #f2c14e;
     --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif; --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace; }
   * { box-sizing: border-box; }
@@ -860,6 +869,7 @@ fetch('data/birthstars.json').then(r => r.json()).then(d => {
   birth = Object.values(by).filter(b => b.told); say();
   addKnown(d.stars.filter(o => o[5] < 5.5).map(([name, ra, dec, far, , m]) => ({ name, m, far, v: vec(ra, dec) })));
 }).catch(() => null);
+document.documentElement.classList.remove('soon');
 </script>
 </body>
 </html>

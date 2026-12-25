@@ -171,7 +171,7 @@ const again = u => { const left = held && !veilUp && cameAt.has(u) ? cameAt.get(
 window.fetch = function (input, init) {
   try {
     const url = typeof input === 'string' ? input : input?.url || '';
-    const wait = held && isTile(url) ? again(new URL(url, location.href).href) : 0;
+    const wait = held && isTile(url) ? again(new URL(url, document.baseURI).href) : 0;
     if (wait) return new Promise(go => { resting.push(go); setTimeout(go, wait); }).then(() => mapFetch(input, init));
   } catch { /* fetch it, then */ }
   return mapFetch(input, init);
@@ -181,7 +181,7 @@ function mapFetch(input, init) {
   try {
     const url = typeof input === 'string' ? input : input?.url || '';
     if (isTile(url)) {
-      const u = new URL(url, location.href).href, at = performance.now();
+      const u = new URL(url, document.baseURI).href, at = performance.now();
       if (!asked.has(u)) asked.set(u, []);
       asked.get(u).push(at);
       lost = () => { const t = asked.get(u), i = t ? t.indexOf(at) : -1; if (i >= 0) { t.splice(i, 1); if (!t.length) asked.delete(u); } };
@@ -192,7 +192,7 @@ function mapFetch(input, init) {
   if (lost) {
     // The archive mostly fails in the middle of a tile: the answer begins well and then breaks off.
     // So the whole tile is read here as well (from a copy of the answer), to know how it ended.
-    const u = new URL(typeof input === 'string' ? input : input.url, location.href).href;
+    const u = new URL(typeof input === 'string' ? input : input.url, document.baseURI).href;
     answer.then(r => { if (r.ok) return r.clone().arrayBuffer().then(() => { mending.delete(u); if (held) cameAt.set(u, performance.now()); }); if (r.status !== 404) throw new Error('refused'); return null; })
       .catch(e => { lost(); if (e?.name !== 'AbortError') { noteRepair(u.slice(-28), `${e?.name}: ${e?.message}`); answered.delete(u); mend(u); } });      // nothing more will come of this request
   }
@@ -202,7 +202,7 @@ function mapFetch(input, init) {
 export const quietFetch = (url, init) => {
   try {
     if (isTile(String(url))) {
-      const u = new URL(url, location.href).href;
+      const u = new URL(url, document.baseURI).href;
       ours.set(u, (ours.get(u) || 0) + 1);
       setTimeout(() => { const k = ours.get(u); if (k > 1) ours.set(u, k - 1); else if (k) ours.delete(u); }, 8000);
     }

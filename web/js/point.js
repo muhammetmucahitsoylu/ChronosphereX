@@ -124,27 +124,37 @@ const wrap = d => ((d + 180) % 360 + 360) % 360 - 180;
  * afterwards while the phone is being turned, where it is not seen; a phone held still shows a sky that stands still.
  * A phone that sends only the compass is followed by that. `at` gives the way the phone is held at a moment (ms),
  * asked for once a picture: calm while the hand is still, close behind it while it turns.
+ * `nudge(deg)` turns the sky by hand, for a compass that is wrong (the magnets of a case, a car): from then on north is
+ * where the hand has put it, and the compass is not listened to, until `compass()`. A phone lying still sends no turns at
+ * all: the sky stays as it is then, unless the compass itself tells that the phone has been turned. After a silence the
+ * gyroscope may count from somewhere else (the page was away): the sky is then as far from the compass as the hand had put it.
  */
 export function steady() {
-  let hand = null, handAt = -1e9, spin = [0, 0, 0], needle = null, needleAt = -1e9, first = 0, off = null, near = null, shown = null, last = 0;
-  const follows = () => hand && off !== null && needleAt - handAt < 400;
+  let own = false, extra = 0, hand = null, handAt = -1e9, spin = [0, 0, 0], needle = null, needleAt = -1e9, first = 0, off = null, lag = 0, apart = 0, rest = null, strayed = false, doubt = false, near = null, shown = null, last = 0;
+  const follows = () => hand && off !== null && (needleAt - handAt < 400 || !strayed);          // apart: how far the gyroscope lies from the compass; lag: how far the hand has put north from it; rest: the compass when the gyroscope was last heard
   const feel = (from, to, dt) => { if (!from || dt <= 0) return; const v = between(from, to), k = 1 - Math.exp(-dt / 110); spin = dt > 400 ? [0, 0, 0] : spin.map((x, i) => x + k * (v[i] / dt * 1000 - x)); };
   return {
-    moved(alpha, beta, gamma, t) { const q = held(alpha, beta, gamma); feel(hand, q, t - handAt); hand = q; handAt = t; },
+    moved(alpha, beta, gamma, t) { const q = held(alpha, beta, gamma); feel(hand, q, t - handAt); if (t - handAt > 1000) doubt = true; hand = q; handAt = t; },
     north(alpha, beta, gamma, t) {
       const q = held(alpha, beta, gamma), dt = Math.min(200, t - needleAt); if (!follows()) feel(needle, q, t - needleAt); needle = q; needleAt = t; if (!first) first = t;
-      if (!hand || t - handAt > 400) return;
-      const d = mul(q, back4(hand)), is = 2 * Math.atan2(d[3], d[0]) * DEG; if (off === null) { off = is; first = t; return; }
+      if (!hand) return; if (t - handAt > 400) { strayed ||= !rest || Math.hypot(...between(rest, q)) > 8; return; }
+      rest = q; strayed = false; const d = mul(q, back4(hand)), is = 2 * Math.atan2(d[3], d[0]) * DEG; apart = is;
+      if (own) { const by = wrap(off - is - lag); if (doubt && Math.abs(by) > 10) off = is + lag; else lag += by * (1 - Math.exp(-dt / 2000)); doubt = false; return; }
+      if (doubt && off !== null && Math.abs(wrap(is - off)) > 15) off = null;          // back from elsewhere, and the gyroscope counts anew: north is taken from the compass at once
+      doubt = false; if (off === null) { off = is; first = t; return; }
       const err = wrap(is - off), speed = Math.hypot(...spin);
       if (t - first < 1500) off += err * (1 - Math.exp(-dt / 250));
       else { const most = 0.03 + 0.1 * Math.min(60, speed) + Math.max(0, Math.abs(err) - 25) * 0.6, step = err * dt / 1200; off += Math.sign(step) * Math.min(Math.abs(step), most * dt / 1000); }
     },
     at(t) {
-      const to = follows() ? mul(about(off), hand) : needle; if (!to) return null;
+      const to = follows() ? mul(about(off), hand) : needle && mul(about(own ? lag : extra), needle); if (!to) return null;
       if (!shown || t - last > 500) { near = shown = to; last = t; return shown; }
       const dt = Math.max(0, t - last) / 1000, k = 1 - Math.exp(-dt * 2 * Math.PI * Math.min(16, 1.5 + 0.5 * Math.hypot(...spin))); last = t;
       near = turned(near, between(near, to).map(x => x * k)); shown = turned(shown, between(shown, near).map(x => x * k)); return shown;
     },
+    /** Turn what is looked at by so many degrees to the right along the horizon: at once, as it lies under a finger. */
+    nudge(deg) { if (follows() || own) { if (!own) { own = true; lag = wrap(off - apart); } off -= deg; lag -= deg; } else extra -= deg; if (shown) { near = mul(about(-deg), near); shown = mul(about(-deg), shown); } },
+    compass() { if (own) { own = false; off = null; } extra = lag = 0; },
   };
 }
 /** The two directions of aim(), from a quaternion. */
@@ -157,7 +167,7 @@ export function looks(q, turn = 0) {
  * Follow where the phone looks. `tell(back, top)` gets the two directions of aim(), steadied, once a picture;
  * `none()` is called once if no compass has answered after three seconds. Returns the function that stops it.
  * A phone's compass knows magnetic north, not the true one: `east` is how far east of true north the needle points
- * at this place, in degrees (magnet.js), and is taken out here.
+ * at this place, in degrees (magnet.js), and is taken out here. The function returned also carries steady()'s nudge and compass.
  */
 export function watch(tell, none, east = 0) {
   const s = steady(), ok = e => e.alpha != null && e.beta != null && e.gamma != null; let sure = false, heard = false, raf = 0;
@@ -175,5 +185,5 @@ export function watch(tell, none, east = 0) {
   window.addEventListener('deviceorientationabsolute', onTrue);
   window.addEventListener('deviceorientation', onPlain);
   const wait = setTimeout(() => { if (!heard) none?.(); }, 3000);
-  return () => { cancelAnimationFrame(raf); clearTimeout(wait); window.removeEventListener('deviceorientationabsolute', onTrue); window.removeEventListener('deviceorientation', onPlain); };
+  return Object.assign(() => { cancelAnimationFrame(raf); clearTimeout(wait); window.removeEventListener('deviceorientationabsolute', onTrue); window.removeEventListener('deviceorientation', onPlain); }, { nudge: s.nudge, compass: s.compass });
 }

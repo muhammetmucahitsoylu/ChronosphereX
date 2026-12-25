@@ -5,7 +5,7 @@
 // small table of numbers.
 import * as Sky from './nightsky.js';
 import * as Station from './station.js';
-import { moon, planet, wanderers } from './ephem.js';
+import { moon, planet, wanderers, comet, COMETS } from './ephem.js';
 
 const RAD = Math.PI / 180, cut = v => Math.max(-1, Math.min(1, v)), back = (M, [e, n, u]) => [M[0] * e + M[3] * n + M[6] * u, M[1] * e + M[4] * n + M[7] * u, M[2] * e + M[5] * n + M[8] * u];
 const up = (alt, az) => { const a = alt * RAD, b = az * RAD; return [Math.cos(a) * Math.sin(b), Math.cos(a) * Math.cos(b), Math.sin(a)]; };
@@ -21,6 +21,12 @@ const plate = k => {
   const f = plates[k]; if (!f) return null;
   return drawn[f[0]] ||= Object.assign(new Image(), { fetchPriority: 'high', src: `img/figure/${f[0]}.webp`, frame: f.slice(3), mid: Sky.vec(f[1], f[2]), up: 0 });
 };
+/** All the pictures (1.8 MB), one after another, for a night without a connection: the worker keeps each (sw.js). Not where data is to be saved. */
+let kept = false;
+export async function keep(on) {
+  if (kept || navigator.connection?.saveData || !navigator.serviceWorker?.controller) return; kept = true;
+  try { for (const f of new Set(Object.values(await (await fetch('data/figures.json')).json()).map(o => o[0]))) { if (!on()) { kept = false; return; } await (await fetch(`img/figure/${f}.webp`, { priority: 'low' })).arrayBuffer(); } } catch { kept = false; }
+}
 const blank = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 /** A picture as far as the light has come: it starts at the constellation's stars and has reached all of it after a second and a half. */
 function spread(pic, con, E, N) {
@@ -65,10 +71,11 @@ export function make(here, screenOf, lang, sides) {
     /** Whether the camera's picture lies behind: then the ground is the real one. */
     bare: false,
     /** Put the Sun, the Moon and the planets among `all` where they stand at a moment. */
-    move(all, ms) { for (const b of wanderers(ms, here.lat, here.lon)) { const o = all.find(t => t.id === b.id); if (o) Object.assign(o, b, { v: Sky.vec(b.ra, b.dec) }); } },
+    move(all, ms) { for (const b of wanderers(ms, here.lat, here.lon)) { const o = all.find(t => t.id === b.id); if (o) Object.assign(o, b, { v: Sky.vec(b.ra, b.dec) }); } for (const o of all) if (o.comet || o.dim) { Object.assign(o, o.dim ? planet(o.id, ms) : comet(o.comet, ms)); o.v = Sky.vec(o.ra, o.dec); } },
     /** When one of them next crosses the horizon after a moment: { t, up } (up: it rises), or null where it does not within a day. */
     crosses(id, ms) {
-      const high = t => Sky.seen(Sky.frame(t, here.lat, here.lon), id === 'moon' ? moon(t, here.lat, here.lon) : planet(id, t)).alt + (id === 'sun' || id === 'moon' ? 0.833 : 0.567), STEP = 600000;
+      const flying = COMETS.find(c => c.id === id);
+      const high = t => Sky.seen(Sky.frame(t, here.lat, here.lon), id === 'moon' ? moon(t, here.lat, here.lon) : flying ? comet(flying, t) : planet(id, t)).alt + (id === 'sun' || id === 'moon' ? 0.833 : 0.567), STEP = 600000;
       for (let t = ms, a = high(t); t < ms + 25 * 3600000; t += STEP) {
         const b = high(t + STEP); if ((a > 0) === (b > 0)) { a = b; continue; }
         let lo = t, hi = t + STEP; while (hi - lo > 15000) { const m = (lo + hi) / 2; if ((high(m) > 0) === (a > 0)) lo = m; else hi = m; }
@@ -87,6 +94,7 @@ export function make(here, screenOf, lang, sides) {
     /** Draw on `g`, W by H pixels. `sky`: where the phone looks; `bodies`: { id, v, lit }; `boxes`: where names and buttons stand already; `logo`: a box to leave clear; `con`: the constellation to bring out (its name in the list); `fov`: how wide the map is, degrees. */
     draw(g, W, H, sky, ms, fov, bodies, boxes, logo = null, con = '') {
       turnTo(ms); g.clearRect(0, 0, W, H);
+      if (!navigator.onLine && !this.bare) { g.fillStyle = 'rgba(6,10,24,.86)'; g.fillRect(0, 0, W, H); }          // no connection: the map's pictures are missing, and the library paints that grey
       // the table: from three places close to the middle of the map
       const c = Sky.vec(sky.ra, sky.dec), l = Math.hypot(c[0], c[1]) || 1e-9, e = [-c[1] / l, c[0] / l, 0], n = [-c[2] * e[1], c[2] * e[0], c[0] * e[1] - c[1] * e[0]];
       const s = Math.min(0.05, fov * RAD / 4), k = Math.sqrt(1 - s * s), of = v => screenOf((Math.atan2(v[1], v[0]) / RAD + 360) % 360, Math.asin(cut(v[2])) / RAD);
@@ -152,6 +160,11 @@ export function make(here, screenOf, lang, sides) {
         const on = w => { const q = b.v.map((v, i) => v + 0.03 * w[i]), m = Math.hypot(...q), to = put(q.map(v => v / m)); return Math.atan2(to[1] - p[1], to[0] - p[0]); };          // which way a direction lies from it on the screen
         if (b.id === 'sun') Sky.sunFace(g, p, Math.max(19, 0.265 * px), on(Sky.SUN_POLE));
         else if (b.id === 'moon') Sky.moonFace(g, p, Math.max(16, 0.26 * px), sun ? on(sun.v) : 0, on(Sky.vec(270, 66.56)), b.lit);          // lit from where the Sun is, the north of its face up along the sky
+        else if (b.comet) {          // a soft head, its tail away from the Sun
+          const a = sun ? on(sun.v) + Math.PI : 0, x = Math.cos(a), y = Math.sin(a), tail = g.createLinearGradient(p[0], p[1], p[0] + 34 * x, p[1] + 34 * y); tail.addColorStop(0, 'rgba(191,242,228,.5)'); tail.addColorStop(1, 'rgba(127,224,208,0)');
+          g.fillStyle = tail; g.beginPath(); g.moveTo(p[0] - 3 * y, p[1] + 3 * x); g.lineTo(p[0] + 34 * x - 9 * y, p[1] + 34 * y + 9 * x); g.lineTo(p[0] + 34 * x + 9 * y, p[1] + 34 * y - 9 * x); g.lineTo(p[0] + 3 * y, p[1] - 3 * x); g.fill(); Sky.halo(g, p, 15, 'rgb(191,242,228)', 0.8);
+        }
+        else if (b.dim) { Sky.halo(g, p, 12, 'rgb(178,226,236)', 0.7); g.fillStyle = 'rgb(206,238,244)'; g.beginPath(); g.arc(p[0], p[1], 2.4, 0, 2 * Math.PI); g.fill(); }          // Uranus or Neptune, asked for: a small dot, as binoculars show it
         else if (SIZE[b.id]) {
           const r = SIZE[b.id], pic = faceOf(b.id); Sky.halo(g, p, r * 2.6, COLOUR[b.id], 0.6);
           if (pic.complete && pic.naturalWidth) { const w = r * (b.id === 'saturn' ? 3.4 : 2.76), h = w * 0.75; g.save(); g.translate(p[0], p[1]); g.rotate(on(Sky.vec(270, 66.56)) + Math.PI / 2); g.imageSmoothingQuality = 'high'; g.drawImage(pic, -w / 2, -h / 2, w, h); g.restore(); }
