@@ -1320,7 +1320,7 @@ body.pointing .ruler, body.pointing .layerpick, body.pointing .zoom { display: n
   /* the line about keeping the tour on this device is the menu's last line here (the page's code moves it): the opening has fewer words */
   .navlinks .offline { flex: none; margin: 6px 0 0; padding: 10px 12px 6px; border-top: 1px solid var(--line); max-width: 236px; min-height: 0; line-height: 1.5; }          /* flex: none: on a low screen the menu scrolls, its last lines must not be squeezed onto each other */
   .navlinks .kept { margin-top: 0; border-top: 0; padding-top: 2px; }
-  .navlinks .offline:empty { display: none; }
+  .offline:empty { display: none; }          /* its place is the menu here: empty on the opening it held the buttons up until the map's code came, and they moved under the finger */
   .navlinks .offline button { display: block; padding: 6px 0; }
   /* the search box: out of sight until its button is pressed, then across the top, over the name and the buttons */
   #search { display: none; }
