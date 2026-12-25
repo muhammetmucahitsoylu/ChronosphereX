@@ -371,6 +371,7 @@ input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--ember); }
 @media (max-width: 599px), (max-width: 899px) and (min-height: 501px) { .top { gap: 7px; padding-left: 12px; padding-right: 10px; } .logo { font-size: 21px; gap: 7px; } #mode button { padding: 8px 11px; min-height: 36px; } #guideword { display: none; } #guidebtn { padding: 7px; width: 38px; justify-content: center; } }
 @media (max-width: 380px) { .logo { font-size: 19px; gap: 6px; } .logo i { width: 11px; height: 11px; } .seg button { padding: 8px 9px; font-size: 13.5px; } #mode button { padding: 8px 8px; } .top { gap: 5px; padding-left: 9px; padding-right: 8px; } .topbtn.icon, #guidebtn { width: 36px; min-height: 36px; } #side { --pad: 12px; } }
 @media (max-width: 335px) { .logo { font-size: 0; gap: 0; } .logo i { width: 16px; height: 16px; } }
+@media (max-width: 480px) { .big-text .logo { font-size: 0; gap: 0; } }          /* the Android app on a phone set to larger text */
 /* inside the app the bar of places lies along the bottom */
 html.in-app #side { padding-bottom: calc(40px + var(--tabs, 0px)); }
 @media (max-height: 500px) { :root { --top: 46px; } #side h1 { font-size: 24px; } #side h2 { margin-top: 14px; } #placehelp { display: none; } }

@@ -484,6 +484,7 @@ html:not(.in-app) .nav a.navappguide { display: none !important; }
 /* the information pages' top bar on a phone: the name and the button to the map share the width (28 Nov 2026: the button
    ran off the right edge, the page moved sideways) */
 @media (max-width: 359px) { .doctop .brand span { display: none; } }          /* too narrow for the name and the button: the mark alone, never a cut name */
+@media (max-width: 480px) { .big-text .doctop .brand span { display: none; } }          /* the Android app on a phone set to larger text */
 @media (max-width: 480px) { .doctop { gap: 8px; } .doctop .brand { min-width: 0; flex: 0 1 auto; } .doctop .brand span { font-size: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .doctop .cta { flex: none; margin-left: auto; padding: 8px 13px; font-size: 13.5px; min-height: 38px; } }
 /* The opening on a phone: the same sentence as on a desk, smaller (three pictured steps stood here until 22 Dec 2026: they said what to do and not why). */
 .mapout { order: 2; margin: 14px 0 0; font-size: 16px; line-height: 1.5; color: var(--ink-soft, #dde3eb); max-width: 520px; }          /* the map's library did not arrive (app.js): what still works, and a button to try again */
