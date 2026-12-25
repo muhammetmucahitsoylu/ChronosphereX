@@ -6,6 +6,7 @@
 // 26.2.4); 3.9.5 draws it right (keepWidth in aladin.js makes up for what else changed). The service worker keeps it for offline use like the site's own files. It is asked for when the
 // map starts, not at the top of this file: a library that cannot be downloaded leaves the map out, not the page.
 import { loadAladin, keepWidth, afterDraw } from './aladin.js';
+import { mayHaveHoles } from './holes.js';
 import { tileUrl, tilesInView, orderFor } from './healpix.js';
 loadAladin().catch(() => {});          // asked for at once, as the import at the top used to be: init() waits for this same download
 
@@ -195,8 +196,27 @@ function mapFetch(input, init) {
     const u = new URL(typeof input === 'string' ? input : input.url, document.baseURI).href;
     answer.then(r => { if (r.ok) return r.clone().arrayBuffer().then(() => { mending.delete(u); if (held) cameAt.set(u, performance.now()); }); if (r.status !== 404) throw new Error('refused'); return null; })
       .catch(e => { lost(); if (e?.name !== 'AbortError') { noteRepair(u.slice(-28), `${e?.name}: ${e?.message}`); answered.delete(u); mend(u); } });      // nothing more will come of this request
+    if (/\/SPHEREx\/.*\.png$/.test(u)) return answer.then(r => (r.ok ? whole(r) : r));
   }
   return answer;
+}
+// The bright stars' missing middles are filled in before the map library gets the tile (js/holes.js, in a worker). The
+// browser's store keeps the tile as it came. Without a worker that can draw, the map shows the tiles as they are.
+let filler = null, fillId = 0; const filling = new Map();
+function whole(r) {
+  if (filler === false || typeof OffscreenCanvas === 'undefined') return r;
+  mendWait++;          // the map is still waiting for this one
+  const back = r.clone(), done = x => { mendWait = Math.max(0, mendWait - 1); return x; };
+  return r.arrayBuffer().then(b => {
+    if (!mayHaveHoles(new Uint8Array(b))) return back;
+    if (!filler) {
+      filler = new Worker(new URL('./holes.js', import.meta.url), { type: 'module' });
+      filler.onmessage = ({ data }) => { filling.get(data.id)?.(data.out); filling.delete(data.id); };
+      filler.onerror = () => { filler = false; for (const go of filling.values()) go(null); filling.clear(); };
+    }
+    return new Promise(go => { const id = ++fillId; filling.set(id, go); setTimeout(() => { if (filling.delete(id)) go(null); }, 4000); filler.postMessage({ id, bytes: b }, [b]); })
+      .then(out => (out ? new Response(out, { status: 200, headers: { 'Content-Type': 'image/png' } }) : back));
+  }).then(done, e => { done(); throw e; });
 }
 /** fetch for this site's own background work: not counted as the map waiting for something. */
 export const quietFetch = (url, init) => {
