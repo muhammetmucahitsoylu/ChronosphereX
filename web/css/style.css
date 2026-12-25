@@ -67,8 +67,8 @@ html.wait-words .hero, html.wait-words .nav, html.wait-words #search, html.wait-
 .finder .fhint { margin: 4px 10px 4px; font-size: 12.5px; color: var(--ink-3); }
 .nav { display: flex; gap: 4px; align-items: center; flex: none; }
 .navlinks { display: flex; gap: 4px; align-items: center; }
-.navlinks a[data-sheet], .navlinks a.navpage { color: var(--ink-2); padding: 8px 10px; border-radius: 8px; font-size: 14px; min-height: 38px; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; }
-.navlinks a[data-sheet]:hover, .navlinks a.navpage:hover { color: var(--ink); background: var(--surface); }
+.navlinks a[data-sheet], .navlinks a.navpage, .navlinks a#navencke { color: var(--ink-2); padding: 8px 10px; border-radius: 8px; font-size: 14px; min-height: 38px; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; }
+.navlinks a[data-sheet]:hover, .navlinks a.navpage:hover, .navlinks a#navencke:hover { color: var(--ink); background: var(--surface); }
 .nav .cta { margin-left: 8px; }
 .menubtn { display: none; width: 40px; height: 40px; border-radius: 10px; flex-direction: column; gap: 4px; align-items: center; justify-content: center; }
 .menubtn span { display: block; width: 18px; height: 1.6px; background: var(--ink); border-radius: 1px; }
@@ -1058,7 +1058,7 @@ dl#meta dd { margin: 0; overflow-wrap: anywhere; font-family: var(--mono); font-
   .menubtn { display: flex; }
   .navlinks { display: none; position: absolute; right: 10px; top: 52px; z-index: 50; flex-direction: column; align-items: stretch; gap: 0; background: var(--surface); border: 1px solid var(--line-2); border-radius: 12px; padding: 6px; box-shadow: 0 16px 40px #000c; min-width: 200px; }
   .nav.open .navlinks { display: flex; max-height: calc(100vh - 70px); max-height: calc(100dvh - 70px); overflow-y: auto; }          /* longer than a low screen: it scrolls */
-  .navlinks a[data-sheet], .navlinks a[data-sheet=how], .navlinks #navgloss { display: block; text-align: left; padding: 11px 12px; font-size: 15px; color: var(--ink); min-height: 44px; }          /* the glossary opens no page (no data-sheet), but it is one of these lines (28 Nov 2026: it stood further left) */
+  .navlinks a[data-sheet], .navlinks a[data-sheet=how], .navlinks #navgloss, .navlinks a#navencke { display: block; text-align: left; padding: 11px 12px; font-size: 15px; color: var(--ink); min-height: 44px; }          /* the glossary opens no page (no data-sheet), but it is one of these lines (28 Nov 2026: it stood further left) */
   .navlinks a.navgame { display: block; text-align: left; padding: 11px 12px; font-size: 15px; color: var(--gold); min-height: 44px; text-decoration: none; border-radius: 8px; }
   .navlinks a.navsocial { display: block; text-align: left; padding: 11px 12px; font-size: 15px; color: var(--ink-2); min-height: 44px; text-decoration: none; border-radius: 8px; }
   .navlinks a.navpage, .navlinks a.barpage { display: none !important; }          /* the menu has the studio among its gold lines */

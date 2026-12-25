@@ -14,6 +14,7 @@ import * as Years from './years.js';
 import * as Film from './gaiafilm.js';
 import * as Point from './point.js';
 import * as Names from './names.js';
+import { COMETS } from './ephem.js';
 import * as Lookout from './lookout.js';
 import * as Depth from './depth.js';
 import * as Camera from './camera.js';
@@ -4626,6 +4627,9 @@ if (NAV) {          // the three pages are in the language in use: so are their 
   document.querySelectorAll('[data-sheet]').forEach(b => { b.textContent = NAV[b.dataset.sheet] || b.textContent; });
   $('navlinks').removeAttribute('lang'); $('sheetwrap').removeAttribute('lang');
 }
+// comet Encke's page (scripts/encke_page.mjs), in the language in use; in its weeks the card of "Tonight" names the comet too
+$('navencke').href = `${Lang.lang === 'en' ? '' : `${Lang.lang}/`}comet-encke.html`; if (Date.now() > Date.UTC(2027, 1, 10)) $('navencke').remove();
+if (COMETS.some(c => c.id === 'encke' && Date.now() > c.from && Date.now() < c.to)) for (const e of document.querySelectorAll('[data-t="way.tonightSay"]')) { e.dataset.t = 'way.tonightComet'; e.textContent = T('way.tonightComet'); }
 function closeMenu() { $('nav').classList.remove('open'); $('menubtn').setAttribute('aria-expanded', 'false'); }
 $('menubtn').onclick = () => { const open = $('nav').classList.toggle('open'); $('menubtn').setAttribute('aria-expanded', String(open)); };
 document.addEventListener('click', e => { if (!e.target.closest('#nav')) closeMenu(); });
