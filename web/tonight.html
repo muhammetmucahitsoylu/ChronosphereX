@@ -335,6 +335,8 @@ let reminded = canRemind ? String(app.events() || '').split(',').filter(Boolean)
 window.__chronoEvent = (id, on, refused) => { reminded = on ? [...new Set([...reminded, id])] : reminded.filter(k => k !== id); $('evno').hidden = !refused; render(); };
 const findLink = name => canPoint ? `<a class="btn find" href="./?point=1&find=${encodeURIComponent(name)}&lang=${lang}">${esc(T.find)}</a>` : '';
 
+/** A comet's name; Encke's leads to the page about it (scripts/encke_page.mjs). */
+const cometName = id => id === 'encke' ? `<a href="${lang === 'en' ? '' : `${lang}/`}comet-encke.html">${esc(T.cometNames[id])}</a>` : esc(T.cometNames[id]);
 /** Height above the horizon and compass bearing of a place in the sky (J2000 degrees) at a moment, from a place on Earth.
  *  The place is first carried to the equator of the date (the Earth's axis has turned 0.36 degrees since 2000: a minute and a half). */
 let P = precession(Date.now());
@@ -482,7 +484,7 @@ const ymd = d => `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}
 function leaf(o, now) {
   const on = reminded.includes(o.ev), a = new Date(o.at), z = n => String(n).padStart(2, '0'), local = `${a.getFullYear()}-${z(a.getMonth() + 1)}-${z(a.getDate())}T${z(a.getHours())}:${z(a.getMinutes())}`;          // the phone's own clock keeps the reminder
   const remind = canRemind && o.at > now ? `<button type="button" class="btn bell" data-ev="${o.ev}" data-when="${local}" aria-pressed="${on}" aria-label="${esc(on ? T.evOn : T.evAsk)}">${BELL}</button>` : '';
-  return `<div class="row coming"><div class="leaf"><b>${o.day.getUTCDate()}</b><span>${esc(new Intl.DateTimeFormat(T.dateLoc, { month: 'short', timeZone: 'UTC' }).format(o.day).replace('.', ''))}</span></div><div class="what"><b>${esc(o.name)}</b>${o.words.map(w => `<span>${esc(first(w))}</span>`).join('')}</div>${remind}</div>`;
+  return `<div class="row coming"><div class="leaf"><b>${o.day.getUTCDate()}</b><span>${esc(new Intl.DateTimeFormat(T.dateLoc, { month: 'short', timeZone: 'UTC' }).format(o.day).replace('.', ''))}</span></div><div class="what"><b>${o.comet ? cometName(o.comet) : esc(o.name)}</b>${o.words.map(w => `<span>${esc(first(w))}</span>`).join('')}</div>${remind}</div>`;
 }
 function coming(now) {
   const key = [Math.floor(now / HOUR), place_?.lat, place_?.lon].join(), dm = new Intl.DateTimeFormat(T.dateLoc, { day: 'numeric', month: 'long', timeZone: 'UTC' }), day = ms => { const w = wall(ms); w.setUTCHours(0, 0, 0, 0); return w; };          // day: a date without a time
@@ -507,7 +509,7 @@ function coming(now) {
       const open = Math.max(now, when(...a, c.morning ? 0 : 12)); let best = null;
       for (let t = open; t < Math.min(open + 24 * HOUR, end); t += 10 * MIN) { const s = planet('sun', t); if (altAz(s.ra, s.dec, t, place_.lat, place_.lon).alt > -12) continue; const p = comet(c, t), at = altAz(p.ra, p.dec, t, place_.lat, place_.lon); if (at.alt >= 10 && (!best || at.alt > best.alt)) best = { t, ...at }; }
       if (!best) continue; const d = day(best.t), utc = o => Date.UTC(o[0], o[1] - 1, o[2]);
-      all.push({ ev: `comet-${c.id}`, day: d, at: best.t - 15 * MIN, name: T.cometNames[c.id], words: [fill(c.morning ? T.cometMorn : T.cometEve, { d: dm.formatRange(utc(a), utc(b)) }), fill(T.pairAt, { t: hm(best.t), dir: dirOf(best.az), alt: Math.round(best.alt) })] });
+      all.push({ ev: `comet-${c.id}`, comet: c.id, day: d, at: best.t - 15 * MIN, name: T.cometNames[c.id], words: [fill(c.morning ? T.cometMorn : T.cometEve, { d: dm.formatRange(utc(a), utc(b)) }), fill(T.pairAt, { t: hm(best.t), dir: dirOf(best.az), alt: Math.round(best.alt) })] });
     }
     known = { key, all: all.sort((a, b) => a.at - b.at).slice(0, 6) };
   }
@@ -627,7 +629,7 @@ function render() {
     for (let t = win.from; t <= win.to; t += 10 * MIN) { if (sunH(t) > -12) continue; const p = comet(c, t), a = altAz(p.ra, p.dec, t, lat, lon); if (a.alt < 8) continue; first ??= t; last = t; if (!best || a.alt > best.alt) best = { t, ...a }; }
     if (!best || best.alt < 10) return '';
     const words = [fill(T.best, { t: hm(best.t), dir: dirOf(best.az), alt: Math.round(best.alt) }), fill(T.span, { a: hm(first), b: hm(last) }).replace(/\s(?=[AP]M)/g, '\u00a0').replace('–', '\u2060–\u2060'), T.cometSay];
-    return `<div class="row planet">${COMA}<div class="what"><b>${esc(T.cometNames[c.id])}</b>${words.map(w => `<span>${esc(w)}</span>`).join('')}</div>${findLink(T.cometNames[c.id])}</div>`;
+    return `<div class="row planet">${COMA}<div class="what"><b>${cometName(c.id)}</b>${words.map(w => `<span>${esc(w)}</span>`).join('')}</div>${findLink(T.cometNames[c.id])}</div>`;
   }).join('');
   $('comets').hidden = !dark; $('cometrows').innerHTML = dark || '';
   // ---- the brightest named stars above 15 degrees: now if it is dark, otherwise half an hour into the dark

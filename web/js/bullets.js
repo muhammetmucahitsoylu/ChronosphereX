@@ -16,7 +16,8 @@ function sentencesOf(html) {
     cur += c; i++;
     if (depth) continue;
     const rest = html.slice(i);
-    const end = /[.!?…]/.test(c) ? /^(\s+)(?=[\p{Lu}\d%“"«¿¡(])/u.exec(rest) : c === ';' && cur.length > 30 ? /^(\s+)(?=\S[^<]{30})/u.exec(rest) : null;
+    const end = c === '.' && /(^|\D)\d{1,2}\.$/.test(cur) && /^\s+(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Jahrhundert)/.test(rest) ? null          // a German date: "4. Januar"
+      : /[.!?…]/.test(c) ? /^(\s+)(?=[\p{Lu}\d%“"«¿¡(])/u.exec(rest) : c === ';' && cur.length > 30 ? /^(\s+)(?=\S[^<]{30})/u.exec(rest) : null;
     if (end) { out.push(c === ';' ? `${cur.slice(0, -1).trim()}.` : cur.trim()); cur = ''; i += end[1].length; }
   }
   if (cur.trim()) out.push(cur.trim());
