@@ -300,9 +300,9 @@ const GLOSS = [
   [/^PM\*/, G`A star close enough to us that its motion across the sky can be seen within a few years.`],
   [/^(LM\*|dM\*)/, G`A low-mass star: small, cool and dim, the most common kind of star in our galaxy.`],
   [/^(RG\*|AB\*|C\*|S\*|LP\*|sr\*|OH\*)/, G`A giant star late in its life: cool, swollen and very bright in infrared, often changing in brightness.`],
-  [/^(RR\*|Ce\*|cC\*|dS\*|Pu\*|SX\*|WV\*|RV\*)/, G`A pulsating star: it swells and shrinks in a regular rhythm, and its brightness follows.`],
-  [/^(EB\*|El\*)/, G`Two stars orbiting each other so that one regularly passes in front of the other and dims the pair.`],
-  [/^(SB\*|\*\*)/, G`Two stars bound together, orbiting each other.`],
+  [/^(RR\*|Ce\*|cC\*|dS\*|bC\*|gD\*|Pu\*|SX\*|WV\*|RV\*)/, G`A pulsating star: it swells and shrinks in a regular rhythm, and its brightness follows.`],
+  [/^EB\*/, G`Two stars orbiting each other so that one regularly passes in front of the other and dims the pair.`],
+  [/^(SB\*|El\*|\*\*)/, G`Two stars bound together, orbiting each other.`],
   [/^WD\*/, G`A white dwarf: the hot, Earth-sized core left behind when a star like the Sun runs out of fuel.`],
   [/^(Er\*|Fl\*|RS\*|Ro\*)/, G`A magnetically active star whose brightness changes through flares or spots.`],
   [/^(No\*|CV\*|Sy\*)/, G`A pair of stars in which one feeds on the other, with occasional outbursts.`],
@@ -312,11 +312,11 @@ const GLOSS = [
   [/^(QSO|BLL|Bla)/, G`An active galaxy: the surroundings of a giant black hole at its centre shine across billions of light-years.`],
   [/^(AGN|Sy1|Sy2|SyG|LIN)/, G`A galaxy with an active centre: the gas around the giant black hole in its middle glows.`],          // the Andromeda Galaxy's nucleus too: 'across billions of light-years' is a quasar's
   [/^(G|GiG|GiP|GiC|BiC|IG|PaG|LSB|EmG|SBG|H2G|rG|bCG)$/, G`A galaxy: a distant island of billions of stars.`],
-  [/^(ClG|GrG|CGG|SCG)/, G`A group or cluster of galaxies held together by gravity.`],
+  [/^(ClG|GrG|CGG|SCG|PCG)/, G`A group or cluster of galaxies held together by gravity.`],
   [/^GlC/, G`A globular cluster: hundreds of thousands of ancient stars packed into a ball.`],
   [/^(OpC|Cl\*|As\*|MGr)/, G`A cluster of stars born together from the same cloud.`],
   [/^PN/, G`A planetary nebula: the glowing shell thrown off by a dying Sun-like star.`],
-  [/^(HII|RNe|GNe|MoC|DNe|Cld|SFR|ISM)/, G`A cloud of gas and dust between the stars, often a place where new stars are forming.`],
+  [/^(HII|RNe|GNe|MoC|DNe|Cld|SFR|ISM|HVC|cor|glb|bub|PoC)/, G`A cloud of gas and dust between the stars, often a place where new stars are forming.`],
   [/^Psr/, G`A pulsar: the dense, spinning remnant of an exploded star.`],
   [/^(Pl|Pl\?)$/, G`A planet orbiting another star.`],
   [/^(IR|NIR|MIR|FIR)$/, G`A source first noticed in infrared light; what it is has not been settled.`],
@@ -331,6 +331,12 @@ const GLOSS = [
   [/^BH$/, G`A black hole: so dense that not even light gets out. It is seen by what it does to the gas around it.`],
   [/^(HS\*|HV\*)/, G`An old star from the halo of our galaxy, crossing the disc at high speed.`],
   [/^HB\*/, G`An old star, past its giant phase, now quietly burning helium in its core.`],
+  [/^(Pe\*|a2\*)/, G`A star with unusual amounts of some elements, such as silicon or strontium, on its surface.`],
+  [/^(pA\*)/, G`A dying star like the Sun: it has thrown off its outer layers and is turning into a white dwarf.`],
+  [/^(N\*)/, G`A neutron star: the core left by an exploded star, heavier than the Sun and only as wide as a city.`],
+  [/^(BS\*)/, G`A star that looks younger than its neighbours, probably because it took gas from another star or merged with one.`],
+  [/^(RC\*)/, G`A giant star that now and then disappears behind its own soot and stays faint for months.`],
+  [/^(LeI|LeG|LeQ|gLe)/, G`Light from a far galaxy, bent and magnified by the gravity of something in front of it.`],
   [/^\*$/, G`A star.`],
 ];
 /** One plain sentence for a SIMBAD object type code. */
@@ -346,8 +352,11 @@ export function gloss(otype, sptype = '') {
     return pair ? G`A pair of very cool dwarfs on the borderline between the smallest stars and brown dwarfs, brightest in infrared.`
       : G`A very cool dwarf on the borderline between the smallest stars and brown dwarfs, brightest in infrared.`;
   }
-  for (const [re, text] of GLOSS) if (re.test(otype || '')) return text;
-  return '';
+  const say = code => GLOSS.find(([re]) => re.test(code))?.[1] || '', code = otype || '', found = say(code);
+  if (found || !code.endsWith('?')) return found;
+  // a candidate ('RR?', 'LP?'): what it would be, and that this is not settled
+  const likely = say({ 'AG?': 'AGN', 'Q?': 'QSO', 'G?': 'G' }[code] || code.replace('?', '*'));
+  return likely && `${likely} ${G`This is not certain yet.`}`;
 }
 
 // ---------------------------------------------------------------- catalogues for the overlays (VizieR)
