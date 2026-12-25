@@ -236,11 +236,13 @@ export function things(ms, lat, lon, targets, say, lang) {
   return out.filter(o => o.kind === 'target' || o.kind === 'body' || !out.some(t => t.kind === 'target' && t.v[0] * o.v[0] + t.v[1] * o.v[1] + t.v[2] * o.v[2] > 0.99996));          // within half a degree
 }
 
-// Where the dust shines: at 3.3 µm (frame 62 of the map) these show their clouds and rings, at the 1.35 µm the map opens with hardly more than
+// Better seen at 3.3 µm (frame 62 of the map): there these show their clouds and rings, at the 1.35 µm the map opens with hardly more than
 // stars (the Helix is an empty field there). Looked at one by one, 25 December 2026; scripts/build_point_pics.py cuts their pictures from that frame.
 const DUSTY = new Set(['M 42', 'M 1', 'M 8', 'M 16', 'M 17', 'M 20', 'M 57', 'NGC 3372', 'NGC 2070', 'NGC 7293', 'NGC 2237', 'NGC 7000', 'rho Oph']);
-/** Whether a place is the middle of such a nebula. */
-export const dusty = (ra, dec) => !!data && data.deep.some(([, r, d, , query]) => DUSTY.has(query) && Math.abs(d - dec) < 0.05 && Math.abs(((r - ra + 540) % 360) - 180) * Math.cos(dec * Math.PI / 180) < 0.05);
+// In most it is their dust that shines there (its hydrocarbon molecules). Not in these: the Crab's light comes from fast electrons, the two shells' mostly from gas.
+const DUSTLESS = new Set(['M 1', 'M 57', 'NGC 7293']);
+/** Whether a place is the middle of such a nebula; `byDust`: of one whose dust it is that shines. */
+export const dusty = (ra, dec, byDust = false) => !!data && data.deep.some(([, r, d, , query]) => DUSTY.has(query) && !(byDust && DUSTLESS.has(query)) && Math.abs(d - dec) < 0.05 && Math.abs(((r - ra + 540) % 360) - 180) * Math.cos(dec * Math.PI / 180) < 0.05);
 /** Whether a place is one of the bright stars of the list, whose middle is missing from SPHEREx's map. */
 export const brightAt = (ra, dec) => !!data && data.stars.some(([, r, d]) => Math.abs(d - dec) < 0.02 && Math.abs(((r - ra + 540) % 360) - 180) * Math.cos(dec * Math.PI / 180) < 0.02);
 /** What keeps its place and has a name: the bright stars, and the well-known clusters, nebulae and galaxies, the brightest first. Empty before the list has come. */

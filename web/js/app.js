@@ -4822,11 +4822,11 @@ function pointOpen(thing) {
   if (thing.kind === 'deep') {
     S.busyUntil = performance.now() + 9000;
     const z = waveFor(thing.ra, thing.dec);
-    const say = () => note(`${thing.name}${thing.what ? `: ${thing.what.toLocaleLowerCase(Lang.lang)}` : ''}. ${dustWave ? T('note.dust') : exploreSay()}`, 12000);
+    const say = () => note(`${thing.name}${thing.what ? `: ${thing.what.toLocaleLowerCase(Lang.lang)}` : ''}. ${dustWave && Names.dusty(thing.ra, thing.dec, true) ? T('note.dust') : dustWave ? `${T('note.at33')} ${exploreSay()}` : exploreSay()}`, 12000);
     if ($('app').dataset.panel === 'open') closePanel();
     $('welcome').hidden = true;
     if (!Sky.isReady()) return note(thing.name, 6000);
-    say(); Sky.flyTo(thing.ra, thing.dec, thing.fov || clamp(1.6 * thing.width / 60, 0.8, 20), { z }).then(say);          // said again on arrival: the end of the following clears the note on its way
+    say(); Sky.flyTo(thing.ra, thing.dec, thing.fov || clamp(1.6 * thing.width / 60, 0.36, 20), { z }).then(say);          // said again on arrival: the end of the following clears the note on its way
     return;
   }
   S.busyUntil = performance.now() + 9000; Sky.flyTo(thing.ra, thing.dec, 2.2, { z: waveFor(thing.ra, thing.dec) });          // the map goes at once: where the star is, is known; its catalogue entry is asked for meanwhile

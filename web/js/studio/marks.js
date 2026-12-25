@@ -39,7 +39,9 @@ export function drawMarks(x, W, H, o) {
   const pad = Math.round(unit * 1.1);
   const text = (s, px, py, size, opt = {}) => {
     x.font = `${opt.weight || 400} ${Math.round(size)}px ${opt.face || SANS}`; x.textAlign = opt.align || 'left'; x.textBaseline = opt.base || 'alphabetic';
-    x.lineJoin = 'round'; x.lineWidth = Math.max(2, size / 6); x.strokeStyle = 'rgba(0,0,0,.55)'; x.strokeText(s, px, py);
+    x.lineJoin = 'round'; x.lineWidth = Math.max(2, size / 6); x.strokeStyle = 'rgba(0,0,0,.55)'; 
+    x.shadowColor = '#000'; x.shadowBlur = size * 0.7; for (let i = 0; i < 3; i++) x.strokeText(s, px, py);          // a soft dark ground: Roman's fields are full of stars, and small words were lost among them; on dark sky it does not show
+    x.shadowBlur = 0; x.shadowColor = 'transparent';
     x.fillStyle = opt.fill || 'rgba(235,232,226,.92)'; x.fillText(s, px, py);
   };
   const fit = (s, size, room, opt) => { x.font = `${opt?.weight || 400} ${Math.round(size)}px ${opt?.face || SANS}`; const w = x.measureText(s).width; return w > room ? size * room / w : size; };
