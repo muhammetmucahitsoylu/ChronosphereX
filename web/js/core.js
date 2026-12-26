@@ -439,6 +439,33 @@ export function specShape(pts) {
   return { xy: mid > 0 ? fine.map(([x, y]) => [+x.toFixed(4), +(y / mid).toPrecision(4)]) : [], mid, n: v.length, checked: pts.filter(p => p.faulty !== undefined).length };
 }
 
+/**
+ * A star whose brightness differs from visit to visit has no one spectrum: a line through all of them steps from one
+ * visit's level to another's wherever the telescope happened to look at a colour, and the steps look like bands (RW
+ * Aurigae's line had a dip at 3.3 microns, right where methane is written; 26 Dec 2026). Evening the visits out by one
+ * factor per detector does not mend it: they are alike at one end of a detector and a third apart at the other.
+ * → null where the visits agree, else [{ k, xy (brightness itself; NaN: a stretch it did not look at), shape, n, mjd }], one line per visit.
+ * They differ when, in some detector, two of them with eight measurements or more lie over 15 % apart and five times what their middles can stray.
+ */
+export function visitLines(pts, visit) {
+  const good = pts.filter(p => !p.spoiled && !p.faulty && p.flux === p.flux); let apart = false;
+  for (let d = 1; d <= 6 && !apart; d++) {
+    const v = good.filter(p => p.det === d && !p.halo); if (v.length < 16) continue;
+    const ref = referenceSpectrum(v), by = new Map();
+    for (const p of v) { const r = ref(p.lam), k = visit(p); if (!(r > 0)) continue; if (!by.has(k)) by.set(k, []); by.get(k).push(p.flux / r); }
+    const m = [...by.values()].filter(a => a.length >= 8).map(a => { const y = middle(a); return { y, e: 1.25 * 1.4826 * middle(a.map(x => Math.abs(x - y))) / Math.sqrt(a.length) }; });
+    apart = m.some((a, i) => m.slice(i + 1).some(b => Math.abs(a.y - b.y) > Math.max(0.15, 5 * Math.hypot(a.e, b.e))));
+  }
+  if (!apart) return null;
+  const by = new Map(); for (const p of good) { const k = visit(p); if (!by.has(k)) by.set(k, []); by.get(k).push(p); }
+  const out = [...by].sort((a, b) => a[0] - b[0]).map(([k, v]) => {
+    const shape = specShape(v), xy = []; if (shape.xy.length < 4) return null;
+    for (const [x, y] of shape.xy) { const last = xy[xy.length - 1]; if (last && x > last[0] * 1.1) xy.push([(x + last[0]) / 2, NaN]); xy.push([x, y * shape.mid]); }
+    return { k, xy, shape, n: v.length, mjd: middle(v.map(p => p.mjd)) };
+  }).filter(Boolean);
+  return out.length > 1 ? out : null;
+}
+
 /** Median spectrum on a log-wavelength grid; used as the reference for variability. */
 export function referenceSpectrum(pts, step = 0.012) {
   const bins = new Map();

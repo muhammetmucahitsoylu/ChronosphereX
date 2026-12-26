@@ -939,5 +939,6 @@ export default {
   "About the telescope (NASA)": "Teleskop hakkında (NASA)",
   " · marked as faulty by NASA": " · NASA hatalı işaretlemiş",
   "{0} faulty measurements, left out": "{0} hatalı ölçüm, sayılmadı",
-  " Now and then the telescope fails to process a pixel, and NASA marks it in the exposure's own file. Measurements that carry the mark stay in view, hollow, and are left out of the line and the results.": " Teleskop ara sıra bir pikseli yanlış işler, NASA da bunu fotoğrafın kendi dosyasında işaretler. İşaretli ölçümler grafikte içi boş durur, çizgiye ve sonuçlara katılmaz."
+  " Now and then the telescope fails to process a pixel, and NASA marks it in the exposure's own file. Measurements that carry the mark stay in view, hollow, and are left out of the line and the results.": " Teleskop ara sıra bir pikseli yanlış işler, NASA da bunu fotoğrafın kendi dosyasında işaretler. İşaretli ölçümler grafikte içi boş durur, çizgiye ve sonuçlara katılmaz.",
+  "<p class=\"hint\">The brightness measured here differs from visit to visit, so each visit has its own line in its own colour ({0} measurements so far, one per exposure).{1}</p>": "<p class=\"hint\">Burada ölçülen parlaklık gözlemden gözleme farklı. Bu yüzden her gözlemin kendi renginde ayrı bir çizgisi var (şimdiye dek {0} ölçüm, her pozdan bir tane).{1}</p>"
 };

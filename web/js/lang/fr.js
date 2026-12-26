@@ -939,5 +939,6 @@ export default {
   "About the telescope (NASA)": "À propos du télescope (NASA)",
   " · marked as faulty by NASA": " · marquée défectueuse par la NASA",
   "{0} faulty measurements, left out": "{0} mesures défectueuses, non comptées",
-  " Now and then the telescope fails to process a pixel, and NASA marks it in the exposure's own file. Measurements that carry the mark stay in view, hollow, and are left out of the line and the results.": " De temps en temps, le télescope traite mal un pixel et la NASA le marque dans le fichier même de la pose. Les mesures marquées restent visibles, en creux, et ne comptent ni pour la courbe ni pour les résultats."
+  " Now and then the telescope fails to process a pixel, and NASA marks it in the exposure's own file. Measurements that carry the mark stay in view, hollow, and are left out of the line and the results.": " De temps en temps, le télescope traite mal un pixel et la NASA le marque dans le fichier même de la pose. Les mesures marquées restent visibles, en creux, et ne comptent ni pour la courbe ni pour les résultats.",
+  "<p class=\"hint\">The brightness measured here differs from visit to visit, so each visit has its own line in its own colour ({0} measurements so far, one per exposure).{1}</p>": "<p class=\"hint\">La luminosité mesurée ici diffère d’une visite à l’autre : chaque visite a donc sa propre courbe, dans sa couleur ({0} mesures jusqu’ici, une par pose).{1}</p>"
 };

@@ -87,7 +87,7 @@ export function open(lang, api, src = null) {
   /** The scale up the side: what can be trusted in view fits; the rest stands as an arrow on the edge. */
   function reach() {
     if (D.opt.logY) return D.opt.ylim;
-    const inside = x => x >= view[0] && x <= view[1], line = (D.opt.lines || []).flatMap(l => l.xy).filter(p => inside(p[0])).map(p => p[1]);
+    const inside = x => x >= view[0] && x <= view[1], line = (D.opt.lines || []).flatMap(l => l.xy).filter(p => inside(p[0]) && p[1] === p[1]).map(p => p[1]);
     const cap = line.length ? 1.7 * Math.max(...line) : Infinity, v = D.pts.filter(p => inside(p.x) && !p.src.faulty && !p.src.spoiled && p.y <= cap).map(p => p.y).concat(line);
     if (!v.length) return D.opt.ylim;
     const lo = Math.min(0, ...v), hi = Math.max(...v), pad = (hi - lo || 1) * 0.07;

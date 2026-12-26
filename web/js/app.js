@@ -1398,23 +1398,32 @@ try { cmp = JSON.parse(sessionStorage.getItem(CMP_KEY) || '[]').filter(x => x &&
 const cmpSave = () => { try { sessionStorage.setItem(CMP_KEY, JSON.stringify(cmp)); } catch { /* private mode: kept for this page only */ } };
 /** What the object on show is: a showcase object, the body followed, or a place to a few arcseconds. */
 const cmpKey = () => (S.target ? `t:${S.target.slug}` : S.track?.body ? `b:${S.track.body.query || S.track.name}` : `p:${(+S.ra).toFixed(3)},${(+S.dec).toFixed(3)}`);
-const cmpName = x => { const t = x.key.startsWith('t:') && S.targets.find(y => y.slug === x.key.slice(2)); return t ? nameOf(t) : x.name; };
+const cmpName = x => { const t = x.key.startsWith('t:') && S.targets.find(y => y.slug === x.key.slice(2)); return (t ? nameOf(t) : x.name) + (x.when ? ` · ${C.fmtMonth(x.when)}` : ''); };          // of a star that changes: which visit
 const specShape = C.specShape;
+/** One line per visit where the visits differ in brightness (core.js), else null. */
+const visitMemo = new WeakMap();
+const visitLines = pts => { if (!visitMemo.has(pts)) visitMemo.set(pts, C.visitLines(pts, p => gEpoch(p.mjd))); return visitMemo.get(pts); };
+/** The shape kept for a comparison: of a star that changed, its best measured visit alone, not a mixture of them all. */
+function cmpShape(pts) {
+  const v = visitLines(pts)?.reduce((a, b) => (b.n > a.n ? b : a));
+  return v ? { ...v.shape, n: pts.length, checked: pts.filter(p => p.faulty !== undefined).length, when: v.mjd } : specShape(pts);
+}
 /** The kept spectra as lines for the plot of the object on show (not its own: that is the points). */
 function cmpLines(pts, u) {
-  const key = cmpKey(), here = specShape(pts), mine = cmp.find(x => x.key === key);
-  if (mine && here.xy.length >= 8 && (here.n > (mine.n || 0) || here.checked > (mine.checked || 0))) { mine.xy = here.xy; mine.n = here.n; mine.checked = here.checked; cmpSave(); }          // added while still loading: it follows the measurements in, and then their marks
+  const key = cmpKey(), here = cmpShape(pts), mine = cmp.find(x => x.key === key);
+  if (mine && here.xy.length >= 8 && (here.n > (mine.n || 0) || here.checked > (mine.checked || 0))) { mine.xy = here.xy; mine.when = here.when; mine.n = here.n; mine.checked = here.checked; cmpSave(); }          // added while still loading: it follows the measurements in, and then their marks
   if (!pts.length || !(here.mid > 0)) return { lines: [], lo: Infinity, hi: -Infinity, here };
   const k = here.mid * u, lines = [];
   cmp.forEach((x, i) => { if (x.key !== key) lines.push({ xy: x.xy.map(([a, b]) => [a, b * k]), color: CMP_STYLE[i].color, dash: CMP_STYLE[i].dash, width: 2.2 }); });
   const ys = lines.flatMap(l => l.xy.map(p => p[1])).filter(v => v === v);
   return { lines, lo: ys.length ? Math.min(...ys) : Infinity, hi: ys.length ? Math.max(...ys) : -Infinity, here };
 }
-function renderCmp() {
+/** `own`: the colours of this object's lines, one per visit; null: one line. */
+function renderCmp(own = null) {
   const el = $('speccmp'); if (!el) return;
   const key = cmpKey(), mine = cmp.some(x => x.key === key), others = cmp.filter(x => x.key !== key).length, full = !mine && cmp.length >= CMP_MAX, out = G`Take it out of the comparison`;
   const sw = i => `<svg width="24" height="8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="${CMP_STYLE[i].color}" stroke-width="2.4" stroke-dasharray="${CMP_STYLE[i].dash.join(' ')}"/></svg>`;
-  const self = others ? `<span class="cmpchip self"><svg width="24" height="8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="${SELF_LINE}" stroke-width="2.8"/></svg>${esc(G`this object`)}</span>` : '';
+  const self = others ? `<span class="cmpchip self"><svg width="24" height="8" aria-hidden="true">${(own || [SELF_LINE]).map((c, i, a) => `<line x1="${1 + 22 * i / a.length}" y1="4" x2="${1 + 22 * (i + 1) / a.length}" y2="4" stroke="${c}" stroke-width="2.8"/>`).join('')}</svg>${esc(G`this object`)}</span>` : '';
   el.innerHTML = self + `<button type="button" class="ghost cmpadd" aria-pressed="${mine}"${full ? ' disabled' : ''} title="${esc(mine ? out : full ? G`At most three: take one out first.` : G`To compare spectra, add this one and open another object.`)}">${esc(mine ? G`✓ In the comparison` : G`Add to the comparison`)}</button>`
     + cmp.map((x, i) => (x.key === key ? '' : `<span class="cmpchip">${sw(i)}<button type="button" class="open" data-i="${i}">${esc(cmpName(x))}</button><button type="button" class="x" data-i="${i}" aria-label="${esc(out)}" title="${esc(out)}">×</button></span>`)).join('')
     + (cmpTip?.key === key && others ? `<p class="cmptip">${esc(cmpTip.text)}</p>` : '')
@@ -1427,7 +1436,7 @@ $('speccmp').addEventListener('click', e => {
   if (b.classList.contains('cmpadd')) {
     const key = cmpKey(), at = cmp.findIndex(x => x.key === key);
     if (at >= 0) cmp.splice(at, 1);
-    else if (cmp.length < CMP_MAX) { const sh = specShape(S.pts || []); cmp.push({ key, name: S.target ? nameOf(S.target) : S.info?.name || S.track?.name || `${(+S.ra).toFixed(4)}° ${S.dec >= 0 ? '+' : ''}${(+S.dec).toFixed(4)}°`, link: location.search, xy: sh.xy, n: sh.n, checked: sh.checked }); }
+    else if (cmp.length < CMP_MAX) { const sh = cmpShape(S.pts || []); cmp.push({ key, name: S.target ? nameOf(S.target) : S.info?.name || S.track?.name || `${(+S.ra).toFixed(4)}° ${S.dec >= 0 ? '+' : ''}${(+S.dec).toFixed(4)}°`, link: location.search, xy: sh.xy, when: sh.when, n: sh.n, checked: sh.checked }); }
     cmpSave(); drawPlots(); return;
   }
   const x = cmp[+b.dataset.i]; if (!x) return;
@@ -1455,7 +1464,7 @@ async function compareReady([a, b], tell = '') {
   const ta = S.targets.find(t => t.slug === a), tb = S.targets.find(t => t.slug === b); if (!ta || !tb) return;
   try { cmpLib ??= await (await fetch('data/spectra.json')).json(); } catch { cmpLib = null; }
   const xy = cmpLib?.[a];
-  if (xy && !cmp.some(x => x.key === `t:${a}`)) { while (cmp.length >= CMP_MAX) cmp.shift(); cmp.push({ key: `t:${a}`, name: ta.label, link: `?target=${a}`, xy, n: 0 }); cmpSave(); }
+  if (xy && !cmp.some(x => x.key === `t:${a}`)) { while (cmp.length >= CMP_MAX) cmp.shift(); cmp.push({ key: `t:${a}`, name: ta.label, link: `?target=${a}`, xy: xy.xy || xy, when: xy.when, n: 0 }); cmpSave(); }
   cmpTip = tell ? { key: `t:${b}`, text: tell } : null;
   fullFromLink = true; openTarget(tb);
   setTimeout(() => $('spec').closest('section').scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'start' }), 900);
@@ -1471,11 +1480,12 @@ function drawPlots() {
   const line = !own && !S.showPts;          // the spectrum as one line, its points faint behind it; a followed comet keeps its points
   const sp = pts.map(p => ({ x: p.lam, y: p.flux * u, err: p.err * u, color: epochColor(p.mjd), src: p, big: p.frame === cur, hollow: p.halo || !!p.spoiled || !!p.faulty, dim: own ? p.flux <= floor : !!p.faulty, faint: line }));
   const ymax = fl.length ? pct(fl, 0.98) * 1.25 * u : 1, ymin = fl.length ? Math.min(0, pct(fl, 0.02)) * u : 0;
+  const byVisit = own ? null : visitLines(pts), W = line ? 2.8 : 1.8;
   const cl = cmpLines(pts, u), yH = Math.max(ymax, Math.min(cl.hi * 1.08, ymax * 3)), yL = Math.min(ymin, cl.lo);          // room for the lines laid over, not past three times this one's own range
   specPlot.set(sp, {
     xlabel: G`wavelength (µm)`, ylabel: relative ? G`relative brightness` : G`brightness (${unit})`,
     ...(own ? { logY: true, ylim: [floor, 2 * peak] } : { ylim: [yL - (yH - yL) * 0.04, yH > yL ? yH : yL + 1] }),
-    lines: [...cl.lines, ...(!own && cl.here.xy.length >= 4 ? [{ xy: cl.here.xy.map(([a, b]) => [a, b * cl.here.mid * u]), color: SELF_LINE, width: line ? 2.8 : 1.8 }] : [])],
+    lines: [...cl.lines, ...(byVisit ? byVisit.map(v => ({ xy: v.xy.map(([a, b]) => [a, b * u]), color: epochColor(v.mjd), width: W })) : !own && cl.here.xy.length >= 4 ? [{ xy: cl.here.xy.map(([a, b]) => [a, b * cl.here.mid * u]), color: SELF_LINE, width: W }] : [])],
     xlim: [0.7, 5.1], empty: S.failed ? G`No images to measure` : !S.grid ? G`Waiting for the images…` : S.sel ? G`Measuring…` : G`Click or tap a star in the image`,
     shade: [...(S.grid ? [{ x0: C.DET_BANDS[S.det][0], x1: C.DET_BANDS[S.det][1], color: '#ff7b3916' }] : []),
       ...(S.showBands ? (own ? C.GASES : bodyStops() ? C.ICES : C.MOLECULES).map((m, i) => ({ x0: m.band[0], x1: m.band[1], color: '#ffffff12', label: m.f, row: i % 2 })) : [])],
@@ -1514,7 +1524,7 @@ function drawPlots() {
   renderMolecules(own ? pts : steadied(good));
   $('lctitle').textContent = G`Brightness over time · D${S.det} (${C.DET_BANDS[S.det].map(dn).join('–')} µm)`;
   $('speclegend').innerHTML = (S.head?.epochs || []).map((e, i) => `<span><i style="background:${C.EPOCH_COLORS[i % C.EPOCH_COLORS.length]}"></i>${C.fmtMonth((e[0] + e[1]) / 2)}</span>`).join('') + (own ? '' : faultLegend(pts));
-  renderCmp();
+  renderCmp(byVisit?.map(v => epochColor(v.mjd)));
   const loadingMore = !!S.head && [1, 2, 3, 4, 5, 6].some(d => +S.head.avail[d] > 0 && !S.dets[d]?.done);
   const haloNote = !S.haloDets?.length ? ''
     : relative ? G`<b>Too bright for the camera in ${loadingMore ? G`the detectors loaded so far` : G`every detector`}.</b> The star's core is saturated, so it is measured from its faint outer glow instead (hollow points). The scale is relative${loadingMore ? G` until the other detectors arrive` : ''}; the changes over time are real. `
@@ -1523,7 +1533,7 @@ function drawPlots() {
   $('specnote').innerHTML = !pts.length ? '' : own ? G`<p class="hint">Each point is one exposure, coloured by visit: ${pts.length} so far. Click a point to see that exposure. Hollow points: a star behind the comet, or faulty pixels, add to that exposure.</p>
     <details><summary>How this is measured</summary><p class="hint">Every exposure is cut out around the comet and sees it at a different wavelength, so stepping through them builds a spectrum. Measured in a circle of 9″ radius around its centre, with the sky taken from a ring 100″ to 140″ away, clear of most of its glow. A comet's glow has no edge: this is the part of it nearest the nucleus. The scale runs in powers of ten, so that the faint visit and the bright one both show; a measurement at or below the floor of the plot sits on its bottom line. Hollow points are exposures in which catalogued stars behind the comet add a quarter or more of the light measured (Gaia, 2MASS and WISE say where they are and how bright), or in which the pipeline marks a quarter of the circle as faulty.</p></details>`
     : specUsual(pts.length, hollow, G`<p class="hint">Each point is one exposure, coloured by visit: ${pts.length} so far. Click a point to see that exposure.${hollow}</p>
-    <details><summary>How this is measured</summary><p class="hint">${haloNote}Every exposure sees the spot at a different wavelength, so stepping through time builds a spectrum. Measured in a circle of 9″ radius, which reads roughly 10 to 15% low because some starlight falls outside it.${pts.some(p => p.faulty) ? G` Now and then the telescope fails to process a pixel, and NASA marks it in the exposure's own file. Measurements that carry the mark stay in view, hollow, and are left out of the line and the results.` : ''}</p></details>`);
+    <details><summary>How this is measured</summary><p class="hint">${haloNote}Every exposure sees the spot at a different wavelength, so stepping through time builds a spectrum. Measured in a circle of 9″ radius, which reads roughly 10 to 15% low because some starlight falls outside it.${pts.some(p => p.faulty) ? G` Now and then the telescope fails to process a pixel, and NASA marks it in the exposure's own file. Measurements that carry the mark stay in view, hollow, and are left out of the line and the results.` : ''}</p></details>`, byVisit);
   bigSpec?.refresh();
   readFaults(pts);
 }
@@ -1593,7 +1603,7 @@ async function openBig(src = null) {
 }
 $('specbig').onclick = () => openBig();
 /** Under the spectrum drawn as a line: what the line is, then the usual words without their first part (about the points). */
-const specUsual = (n, hollow, usual) => (S.showPts ? usual : G`<p class="hint">The line is the middle of the measurements at each wavelength (${n} so far, one per exposure).${hollow}</p>` + usual.replace(/^\s*<p class="hint">[\s\S]*?<\/p>/, ''));
+const specUsual = (n, hollow, usual, apart) => (S.showPts && !apart ? usual : (apart ? G`<p class="hint">The brightness measured here differs from visit to visit, so each visit has its own line in its own colour (${n} measurements so far, one per exposure).${hollow}</p>` : G`<p class="hint">The line is the middle of the measurements at each wavelength (${n} so far, one per exposure).${hollow}</p>`) + usual.replace(/^\s*<p class="hint">[\s\S]*?<\/p>/, ''));
 const steadied = pts => C.steadied(pts, p => gEpoch(p.mjd));
 /**
  * A followed comet has brightened or faded from one visit to the next: said in the detector on show, from the middle
@@ -5673,7 +5683,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lookpa
 (async function init() {
   const q = new URLSearchParams(location.search);
   S.embed = q.has('embed');
-  if (q.has('debug')) window.__app = { press: openAt, rguide, S, C, findComparisons, usable, gEpoch, scan: () => scanResult, specShape, cmpList: () => cmp, specOpt: () => specPlot.opt, specPts: () => specPlot.pts };      // for inspection from the console
+  if (q.has('debug')) window.__app = { press: openAt, rguide, S, C, findComparisons, usable, gEpoch, scan: () => scanResult, specShape, cmpShape, cmpList: () => cmp, specOpt: () => specPlot.opt, specPts: () => specPlot.pts };      // for inspection from the console
   if (S.embed) document.body.classList.add('embed');
   Lang.applyStatic(); if (isNarrow()) $('q').placeholder = T('search.short');          // the long one is cut on a phone
   if (Lang.DEC !== '.') for (const el of document.querySelectorAll('.rulerticks span, .detticks span, #wavelabel')) el.textContent = el.textContent.replace(/(\d)\.(\d)/, `$1${Lang.DEC}$2`);          // the wavelength scales of the HTML: 0,75 µm in the languages that write a comma
