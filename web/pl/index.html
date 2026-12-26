@@ -440,7 +440,7 @@ try { var L = new URLSearchParams(location.search).get('lang') || (location.path
       <div class="stack">
         <section class="block">
           <h2 class="blocktitle">Spectrum <small>its light by colour</small>
-            <span class="opts"><label class="inline" title="Mark the wavelengths where common molecules absorb light"><input id="bandsOn" type="checkbox" checked> molecule bands</label>
+            <button type="button" class="ghost ic ic-maximize" id="specbig" data-t="spec.big">Powiększ</button><span class="opts"><label class="inline" title="Mark the wavelengths where common molecules absorb light"><input id="bandsOn" type="checkbox" checked> molecule bands</label>
             <label class="inline" title="Each exposure's own measurement as a point; the line is the middle of the measurements at each wavelength"><input id="ptsOn" type="checkbox"> each measurement</label></span></h2>
           <div class="plotwrap"><canvas id="spec"></canvas><div class="tip" hidden></div></div>
           <div id="speclegend" class="legend"></div>

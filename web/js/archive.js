@@ -336,6 +336,7 @@ export async function readFrame(f, grid, signal) {
   }
   const pc = Math.floor(n / 2) * n + Math.floor(n / 2);
   return {
+    w: wcsCards(h), fl: flagsStart(img.next),          // where this exposure lies on the sky and where its FLAGS layer begins: faultAt then asks for no header again
     id: f.id, det: f.det, coll: f.coll, mjd: h['MJD-AVG'] ?? f.mjd, date: String(h['DATE-AVG'] || '').slice(0, 19),
     exp: h.XPOSURE ?? h.EXPTIME ?? null, url: IBE + key, ...(spacecraft(h) ? { sc: spacecraft(h) } : {}),
     lam: s0 / npx, lgx: sx / sxx, lgy: sy / sxx, bw: tableAt(t, t.bw, xs[pc] + 1, ys[pc] + 1),
@@ -365,6 +366,11 @@ export async function whereWasIt(f, signal) {
 }
 
 // ------------------------------------------------------------------ the pipeline's flags of one exposure
+/** The FLAGS layer follows the image: its header, then one (length, place) pair for every row of the detector. */
+const flagsStart = dataOff => dataOff + Math.ceil(NPIX * NPIX * 4 / BLOCK) * BLOCK;
+const WCS_CARD = /^(CRVAL[12]|CRPIX[12]|CD[12]_[12]|PC[12]_[12]|CDELT[12]|[AB]_ORDER|[AB]_\d_\d)$/;
+/** What makeWcs needs of an image's header, and nothing else of it. */
+const wcsCards = h => Object.fromEntries(Object.entries(h).filter(([k, v]) => WCS_CARD.test(k) && v !== 0));
 /** What the file itself calls each bit of its FLAGS layer: [{ bit, name, text }], from the MSKN and MSKD cards. */
 function maskPlanes(cards) {
   const out = [];
@@ -375,6 +381,8 @@ function maskPlanes(cards) {
   }
   return out.sort((a, b) => a.bit - b.bit);
 }
+const riceRows = c => c.ZIMAGE === true && c.ZCMPTYPE === 'RICE_1' && c.ZBITPIX === 32 && c.ZNAXIS1 === NPIX && c.ZNAXIS2 === NPIX
+  && c.ZTILE1 === NPIX && c.ZTILE2 === 1 && /^1PB/.test(String(c.TFORM1)) && c.NAXIS1 === 8 && c.NAXIS2 === NPIX;
 /**
  * The flags the processing set on the pixels of one exposure, on the same grid as its image:
  * { n, bits: Int32Array (for each pixel of the grid, the flags of the detector pixels it was resampled from),
@@ -403,13 +411,11 @@ export async function readFlags(f, grid, signal) {
   const x0 = Math.max(0, Math.floor(xmin) - 1), x1 = Math.min(NPIX, Math.ceil(xmax) + 2);
   const y0 = Math.max(0, Math.floor(ymin) - 1), y1 = Math.min(NPIX, Math.ceil(ymax) + 2);
   if (x1 - x0 < 4 || y1 - y0 < 4) throw new Error('stamp not on this exposure');
-  // the layer after the image: its header, then one (length, place) pair for every row of the detector
-  const at = img.next + Math.ceil(NPIX * NPIX * 4 / BLOCK) * BLOCK;
+  const at = flagsStart(img.next);
   let raw = new Uint8Array(await range(key, at, at + 16 * BLOCK - 1, signal));
   const fh = readHeader(raw, 0), c = fh.cards;
   if (c.EXTNAME !== 'FLAGS') throw cannot(`found ${c.EXTNAME}`);
-  if (!(c.ZIMAGE === true && c.ZCMPTYPE === 'RICE_1' && c.ZBITPIX === 32 && c.ZNAXIS1 === NPIX && c.ZNAXIS2 === NPIX
-        && c.ZTILE1 === NPIX && c.ZTILE2 === 1 && /^1PB/.test(String(c.TFORM1)) && c.NAXIS1 === 8 && c.NAXIS2 === NPIX)) throw cannot('not Rice-compressed rows of 32-bit integers');
+  if (!riceRows(c)) throw cannot('not Rice-compressed rows of 32-bit integers');
   if (raw.length < fh.next + 8 * NPIX) raw = new Uint8Array(await range(key, at, at + fh.next + 8 * NPIX - 1, signal));
   const rows = new DataView(raw.buffer, raw.byteOffset + fh.next, 8 * NPIX), heap = at + fh.next + (c.THEAP || 8 * NPIX);
   let lo = Infinity, hi = 0;
@@ -437,6 +443,53 @@ export async function readFlags(f, grid, signal) {
     bits[p] = cut[q] | cut[q + 1] | cut[q + w] | cut[q + w + 1];
   }
   return { n, bits, planes: maskPlanes(c) };
+}
+
+const layouts = new Map();          // one release's files are laid out alike: the FLAGS header is read once for each
+function flagLayout(key, at, signal) {
+  const ck = key.split('/').filter((_, i) => i === 0 || i === 3).join('|');
+  if (!layouts.has(ck)) {
+    const got = (async () => {
+      const { cards: c, next } = readHeader(new Uint8Array(await range(key, at, at + 16 * BLOCK - 1, signal)), 0);
+      if (c.EXTNAME !== 'FLAGS' || !riceRows(c)) throw Object.assign(new Error('flags layer: not as expected'), { unsupported: true });
+      return { rows: next, heap: next + (c.THEAP || 8 * NPIX), block: c.ZVAL1 || 32, planes: maskPlanes(c) };
+    })();
+    layouts.set(ck, got); got.catch(() => layouts.delete(ck));
+  }
+  return layouts.get(ck);
+}
+/**
+ * Does one exposure carry a flag (SUR_ERROR: the processing on board failed on this pixel, and its brightness is not to
+ * be trusted) inside the circle a spot is measured in? `x`, `y`: the spot on `grid`; `r`: the circle in arcseconds.
+ * Asks only for the five or so rows of the detector under the circle, about 30 kB, where readFlags asks for the whole
+ * stamp's. The same pixels count as there: the four that each pixel of the grid was mixed from.
+ */
+export async function faultAt(f, grid, x, y, r = 9.2, name = 'SUR_ERROR', signal) {
+  const key = String(f.url || '').startsWith(IBE) ? f.url.slice(IBE.length) : null;
+  if (!key) throw new Error('no source file');
+  let { w: cards, fl: at } = f;
+  if (!cards || !at) {          // an exposure kept from before 26 Dec 2026, or a showcase object's: its header is asked for
+    const head = new Uint8Array(await range(key, 0, HEAD_BYTES - 1, signal)), img = readHeader(head, readHeader(head, 0).next);
+    cards = f.w = wcsCards(img.cards); at = f.fl = flagsStart(img.next);
+  }
+  const wcs = makeWcs(cards), a0 = grid.ra * D2R, d0 = grid.dec * D2R, s = grid.scale / 206264.806, c = (grid.n - 1) / 2, ra = r / grid.scale, k = Math.ceil(ra), px = [];
+  for (let j = Math.max(0, Math.round(y) - k); j <= Math.min(grid.n - 1, Math.round(y) + k); j++) for (let i = Math.max(0, Math.round(x) - k); i <= Math.min(grid.n - 1, Math.round(x) + k); i++) {
+    if (Math.hypot(i - x, j - y) > ra) continue;
+    const xi = -(i - c) * s, eta = (j - c) * s, den = Math.cos(d0) - eta * Math.sin(d0);          // as in makeGrid
+    const [u, v] = wcs.world2pix((a0 + Math.atan2(xi, den)) / D2R, Math.atan2(Math.sin(d0) + eta * Math.cos(d0), Math.hypot(xi, den)) / D2R), p = Math.floor(u), q = Math.floor(v);
+    if (p >= 0 && q >= 0 && p + 1 < NPIX && q + 1 < NPIX) px.push([p, q]);
+  }
+  if (!px.length) throw new Error('spot not on this exposure');
+  const L = await flagLayout(key, at, signal), bit = L.planes.find(pl => pl.name === name)?.bit;
+  if (bit === undefined) throw Object.assign(new Error(`no flag ${name}`), { unsupported: true });
+  const y0 = Math.min(...px.map(q => q[1])), y1 = Math.max(...px.map(q => q[1])) + 1, m = y1 - y0 + 1;
+  const pairs = new DataView(await range(key, at + L.rows + 8 * y0, at + L.rows + 8 * (y1 + 1) - 1, signal));
+  const len = j => pairs.getInt32(8 * j, false), off = j => pairs.getInt32(8 * j + 4, false);
+  // the rows lie one after another in every file seen: pairs that do not say so are not the pairs
+  for (let j = 0; j < m; j++) if (!(len(j) > 0 && len(j) < 8 * NPIX && off(j) >= 0) || (j && off(j) !== off(j - 1) + len(j - 1))) throw Object.assign(new Error('flags layer: rows not as expected'), { unsupported: true });
+  const bytes = new Uint8Array(await range(key, at + L.heap + off(0), at + L.heap + off(m - 1) + len(m - 1) - 1, signal)), rows = [];
+  for (let j = 0; j < m; j++) rows.push(riceDecode(bytes.subarray(off(j) - off(0), off(j) - off(0) + len(j)), NPIX, L.block));
+  return px.some(([p, q]) => ((rows[q - y0][p] | rows[q - y0][p + 1] | rows[q - y0 + 1][p] | rows[q - y0 + 1][p + 1]) >> bit) & 1);
 }
 
 // ------------------------------------------------------------------ stream for one detector

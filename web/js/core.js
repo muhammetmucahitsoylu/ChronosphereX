@@ -351,6 +351,94 @@ export function aperture(img, n, scale, x, y, sigma, rApArcsec = 9.2, rIn = 18, 
   return { flux, err: Math.hypot(noise, 0.035 * flux) };
 }
 
+/**
+ * Measurements that stand alone: further out than all of their four neighbours in wavelength (within 3 %), by a third
+ * of the level there and five times their own uncertainty. For the line of a spectrum whose exposures' own marks
+ * (Archive.faultAt) are not known: a peak the star really has is carried by its neighbours too, a single bad exposure is not.
+ */
+export function lonePoints(pts) {
+  const s = [...pts].sort((a, b) => a.lam - b.lam), out = new Set();
+  s.forEach((p, i) => {
+    const near = [s[i - 2], s[i - 1], s[i + 1], s[i + 2]].filter(q => q && Math.abs(q.lam / p.lam - 1) < 0.03).map(q => q.flux);
+    if (near.length < 3) return;
+    const gap = Math.max(5 * p.err, 0.3 * Math.abs(middle(near)));
+    if (p.flux > Math.max(...near) + gap || p.flux < Math.min(...near) - gap) out.add(p);
+  });
+  return out;
+}
+/** The middle of some numbers; of an even count, half way between the two in the middle. */
+function middle(v) { const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+/**
+ * Take out visit-to-visit brightness changes, detector by detector, so that a variable star's spectrum from different
+ * visits lines up before absorption bands are measured in it. Only a change that stands out of the scatter of the
+ * measurements (three times what their middle can stray, and 5 %: no star repeats better than about 3.5): evening out the noise itself moved a steady brown dwarf's
+ * carbon dioxide dip from 17 to 20 % (26 Dec 2026). `visit(p)`: which visit a measurement belongs to.
+ */
+export function steadied(pts, visit) {
+  const out = [];
+  for (let d = 1; d <= 6; d++) {
+    const v = pts.filter(p => p.det === d);
+    if (v.length < 8) { out.push(...v); continue; }
+    const ref = referenceSpectrum(v), by = new Map();
+    for (const p of v) { const r = ref(p.lam); if (!(r > 0)) continue; const k = visit(p); if (!by.has(k)) by.set(k, []); by.get(k).push(p.flux / r); }
+    const fac = new Map([...by].map(([k, a]) => { const m = middle(a), e = 1.25 * 1.4826 * middle(a.map(x => Math.abs(x - m))) / Math.sqrt(a.length); return [k, a.length >= 3 && Math.abs(m - 1) > Math.max(3 * e, 0.05) ? m : 1]; }));
+    for (const p of v) { const f = fac.get(visit(p)); out.push(f !== 1 && f > 0.2 && f < 5 ? { ...p, flux: p.flux / f, err: p.err / f } : p); }
+  }
+  return out;
+}
+/**
+ * Is this the spectrum of a brown dwarf, told by its own light? Water vapour in air that cold takes away half and more of
+ * the light at 1.4 and 1.9 microns; neither an ordinary star nor ice in the dust before one does. For when no catalogue
+ * says what the object is (SIMBAD did not answer on 26 Dec 2026, and a brown dwarf was said to stand behind icy dust).
+ */
+export function coldAir(pts) {
+  const deep = m => m && m.depth !== null && m.depth > 0.45 && m.depth > 6 * m.err, r = bandDepths(pts);
+  return deep(r.find(m => m.band[0] === 1.34)) && deep(r.find(m => m.band[0] === 1.8));
+}
+/**
+ * Which marked measurements of one detector (`faulty`: the archive's own mark, true or false) are not to be trusted. In
+ * a faint object the mark picks out exposures that went wrong. On a bright star it stands on most of them (Barnard's
+ * Star: 110 of 117) while they agree with one another to 2 or 3 %: there it tells of the star's brightness, not of a
+ * failure, and they count (`common`). Told apart by its share: up to 17 % in the faint objects tried, 30 to 97 % in the bright ones.
+ */
+export function weighMarks(pts) {
+  const known = pts.filter(p => p.faulty !== undefined), bad = known.filter(p => p.faulty);
+  if (bad.length >= 8 && bad.length > 0.25 * known.length) for (const p of bad) { p.faulty = false; p.common = true; }
+}
+/**
+ * A spectrum in a few dozen numbers, for its line: the middle of the measurements in steps of 2 % in wavelength (two
+ * at least), over their own middle. Exposures the archive marks as faulty (`faulty`) are left out; one whose marks are
+ * not known yet is left out only when it stands alone. Each step is then drawn towards the middle of itself and its two
+ * neighbours as far as the scatter of the measurements around it allows: noise is smoothed, a peak that the measurements
+ * agree on keeps its height. (Until 26 Dec 2026 the steps were 3 % and each was replaced by that middle outright, which
+ * cut a brown dwarf's peak at 1.57 microns by 37 %.)
+ */
+export function specShape(pts) {
+  const good = pts.filter(p => !p.spoiled && !p.faulty && p.flux === p.flux), lone = lonePoints(good);
+  const v = good.filter(p => !((p.faulty === undefined || p.common) && lone.has(p))).sort((a, b) => a.lam - b.lam), step = [];
+  // a window 2 % wide, moved on by half its width; where exposures are few, a wider one rather than a gap
+  for (let k = v.length ? Math.floor(Math.log(v[0].lam) * 100) : 0; v.length && k <= Math.log(v[v.length - 1].lam) * 100 + 1; k++) {
+    const within = w => v.filter(p => Math.abs(Math.log(p.lam) - k / 100) <= w); let g = within(0.01); if (g.length < 2) g = within(0.022); if (g.length < 2) continue;
+    const x = g.reduce((t, p) => t + p.lam, 0) / g.length, last = step[step.length - 1];
+    if (!last || x > last.x * 1.002) step.push({ g, x, y: middle(g.map(p => p.flux)) });
+  }
+  // how far the measurements of a step lie from the line through the steps: their scatter, without the slope inside the step
+  step.forEach((q, i) => {
+    q.s = 1.4826 * middle(q.g.map(p => { const o = step[p.lam < q.x ? i - 2 : i + 2] || step[p.lam < q.x ? i - 1 : i + 1], t = o ? (p.lam - q.x) / (o.x - q.x) : 0; return Math.abs(p.flux - (o ? q.y + t * (o.y - q.y) : q.y)); }));
+  });
+  const n = step.length, near = (i, d) => step[Math.min(n - 1, Math.max(0, i + d))];
+  // e: how far the middle of so few, so scattered measurements can stray. Only what stands out of that is kept.
+  for (const q of step) q.e = 1.25 * Math.max(q.s, middle([-3, -2, -1, 0, 1, 2, 3].map(d => near(step.indexOf(q), d).s))) / Math.sqrt(q.g.length);
+  const calm = (i, m) => { const q = step[i], off = Math.abs(q.y - m); return off > 0 ? m + (q.y - m) * Math.max(0, 1 - (q.e / off) ** 2) : q.y; };
+  // at either end nothing lies beyond to confirm a rise: there, the middle of the five last
+  const end = i => (i < 2 ? step.slice(0, 5) : i > n - 3 ? step.slice(-5) : null);
+  let ys = step.map((q, i) => (n >= 9 && end(i) ? middle(end(i).map(o => o.y)) : calm(i, middle([near(i, -2).y, q.y, near(i, 2).y])))); step.forEach((q, i) => { q.y = ys[i]; });          // against the windows that share no measurement with it
+  ys = step.map((q, i) => calm(i, (near(i, -1).y + 2 * q.y + near(i, 1).y) / 4)); step.forEach((q, i) => { q.y = ys[i]; });          // and the small steps from one to the next
+  const fine = step.map(q => [q.x, q.y]);
+  const pos = fine.map(p => p[1]).filter(y => y > 0).sort((a, b) => a - b), mid = pos.length ? pos[Math.round(0.5 * (pos.length - 1))] : 0;
+  return { xy: mid > 0 ? fine.map(([x, y]) => [+x.toFixed(4), +(y / mid).toPrecision(4)]) : [], mid, n: v.length, checked: pts.filter(p => p.faulty !== undefined).length };
+}
+
 /** Median spectrum on a log-wavelength grid; used as the reference for variability. */
 export function referenceSpectrum(pts, step = 0.012) {
   const bins = new Map();

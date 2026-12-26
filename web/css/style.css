@@ -741,6 +741,7 @@ html:not(.in-app) .nav a.navappguide { display: none !important; }
 .blocktitle { margin: 0 0 8px; font: 400 24px/1.1 var(--serif); display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .blocktitle small { font: 400 13px var(--sans); color: var(--ink-3); }
 /* the options beside a title stay together at its right, and wrap there on a narrow panel */
+#specbig { align-self: center; display: inline-flex; align-items: center; min-height: 32px; padding: 4px 14px 4px 11px; font: 500 13.5px var(--sans); }
 .blocktitle .opts { margin-left: auto; display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; max-width: 100%; }
 .blocktitle .opts .inline { margin-left: 0; }
 .blocktitle .inline { margin-left: auto; font: 400 12.5px var(--sans); color: var(--ink-2); display: inline-flex; gap: 6px; align-items: center; }
@@ -959,6 +960,7 @@ dl#meta dd { margin: 0; overflow-wrap: anywhere; font-family: var(--mono); font-
 #releases label { display: flex; gap: 8px; align-items: center; min-height: 28px; font: 13px var(--mono); }
 .legend { display: flex; flex-wrap: wrap; gap: 2px 12px; font: 11px var(--mono); color: var(--ink-2); margin-top: 6px; }
 .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+.legend i.hollow { border: 1.4px solid var(--ink-2); }
 .legend:empty { display: none; }
 /* comparing spectra: the button that adds this object, the objects added as chips that show their line, a word on what the lines are */
 .cmp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; }

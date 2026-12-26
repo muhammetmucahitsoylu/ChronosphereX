@@ -123,7 +123,7 @@ const dataUrl = (t, file) => `data/${t.slug}/${file}?v=${encodeURIComponent(t.bu
 const liveKey = (ra, dec, size, det) => `${ra.toFixed(5)}_${dec.toFixed(5)}_${size}_${det}`;
 const KEPT = 'chrono-keep-v1';          // a cache that holds nothing: that it exists says the visitor asked for things to be kept on this device (sw.js)
 const Store = {
-  name: 'chrono-live-v1', max: 120,
+  name: 'chrono-live-v1', max: 140,
   async has(key) { try { return !!(await (await caches.open(this.name)).match(`./__live/${key}`)); } catch { return false; } },
   async get(key) {
     try {
@@ -141,7 +141,7 @@ const Store = {
       const c = await caches.open(this.name);
       await c.put(`./__live/${key}`, new Response(text, { headers: { 'content-type': 'application/x-ndjson' } }));
       const keys = await c.keys();
-      const max = (await caches.has(KEPT)) ? this.max : 30;          // a device that asked for nothing keeps the last five places (six detectors each)
+      const max = (await caches.has(KEPT)) ? this.max : 35;          // a device that asked for nothing keeps the last five places (six detectors each, and their marks)
       for (const k of keys.slice(0, Math.max(0, keys.length - max))) await c.delete(k);
     } catch { /* storage full or unavailable: nothing to do */ }
   },
@@ -1368,8 +1368,9 @@ function measureAll() {
       let a = useHalo ? memo(f, `halo${ring}:${at(p)}`, () => C.halo(f.data, n, sc, p[0], p[1], f.sig, ring)) : memo(f, `ap:${at(p)}:${rin}`, () => C.aperture(f.data, n, sc, p[0], p[1], f.sig, 9.2, rin, rout));
       if (a && a.halo && !(a.valid >= 0.7 && a.flux === a.flux)) a = null;
       if (!a) return;
-      pts.push({ lam: f.lam + f.lgx * (p[0] - c) + f.lgy * (p[1] - c), flux: a.flux, err: a.err, mjd: f.mjd, det, frame: f, halo: useHalo, ...(own ? { spoiled: spoiledBy(f, a) } : {}) });
+      pts.push({ lam: f.lam + f.lgx * (p[0] - c) + f.lgy * (p[1] - c), flux: a.flux, err: a.err, mjd: f.mjd, det, frame: f, halo: useHalo, ...(own ? { spoiled: spoiledBy(f, a) } : {}), ...(own || useHalo ? {} : { faulty: faultKnown(f, p) }) });
     });
+    if (!own && !useHalo) C.weighMarks(pts.filter(p => p.det === det));
   }
   // Saturated detectors follow the shape of the spectrum but not its level: join each to its neighbour.
   S.haloAnchored = pts.some(p => !p.halo);
@@ -1398,20 +1399,11 @@ const cmpSave = () => { try { sessionStorage.setItem(CMP_KEY, JSON.stringify(cmp
 /** What the object on show is: a showcase object, the body followed, or a place to a few arcseconds. */
 const cmpKey = () => (S.target ? `t:${S.target.slug}` : S.track?.body ? `b:${S.track.body.query || S.track.name}` : `p:${(+S.ra).toFixed(3)},${(+S.dec).toFixed(3)}`);
 const cmpName = x => { const t = x.key.startsWith('t:') && S.targets.find(y => y.slug === x.key.slice(2)); return t ? nameOf(t) : x.name; };
-/** A spectrum in a few dozen numbers: the middle of the measurements in steps of 3 % in wavelength, over their own middle. */
-function specShape(pts) {
-  const bins = new Map(); let n = 0;
-  for (const p of pts) { if (p.spoiled || !(p.flux === p.flux)) continue; const k = Math.round(Math.log(p.lam) / 0.03); if (!bins.has(k)) bins.set(k, []); bins.get(k).push(p.flux); n++; }
-  const step = [...bins.keys()].sort((a, b) => a - b).filter(k => bins.get(k).length >= 3).map(k => { const v = bins.get(k).sort((a, b) => a - b); return [+Math.exp(k * 0.03).toFixed(4), v[v.length >> 1]]; });
-  // the middle of each three neighbouring steps: one stray step (a cosmic ray, a passing star) does not make a spike
-  const raw = step.map(([x], i) => { const v = [step[i - 1], step[i], step[i + 1]].filter(Boolean).map(p => p[1]).sort((a, b) => a - b); return [x, v[(v.length - 1) >> 1]]; });
-  const pos = raw.map(p => p[1]).filter(v => v > 0), mid = pos.length ? pct(pos, 0.5) : 0;
-  return { xy: mid > 0 ? raw.map(([x, y]) => [x, +(y / mid).toPrecision(4)]) : [], mid, n };
-}
+const specShape = C.specShape;
 /** The kept spectra as lines for the plot of the object on show (not its own: that is the points). */
 function cmpLines(pts, u) {
   const key = cmpKey(), here = specShape(pts), mine = cmp.find(x => x.key === key);
-  if (mine && here.xy.length >= 8 && here.n > (mine.n || 0)) { mine.xy = here.xy; mine.n = here.n; cmpSave(); }          // added while still loading: it follows the measurements in
+  if (mine && here.xy.length >= 8 && (here.n > (mine.n || 0) || here.checked > (mine.checked || 0))) { mine.xy = here.xy; mine.n = here.n; mine.checked = here.checked; cmpSave(); }          // added while still loading: it follows the measurements in, and then their marks
   if (!pts.length || !(here.mid > 0)) return { lines: [], lo: Infinity, hi: -Infinity, here };
   const k = here.mid * u, lines = [];
   cmp.forEach((x, i) => { if (x.key !== key) lines.push({ xy: x.xy.map(([a, b]) => [a, b * k]), color: CMP_STYLE[i].color, dash: CMP_STYLE[i].dash, width: 2.2 }); });
@@ -1435,7 +1427,7 @@ $('speccmp').addEventListener('click', e => {
   if (b.classList.contains('cmpadd')) {
     const key = cmpKey(), at = cmp.findIndex(x => x.key === key);
     if (at >= 0) cmp.splice(at, 1);
-    else if (cmp.length < CMP_MAX) { const sh = specShape(S.pts || []); cmp.push({ key, name: S.target ? nameOf(S.target) : S.info?.name || S.track?.name || `${(+S.ra).toFixed(4)}° ${S.dec >= 0 ? '+' : ''}${(+S.dec).toFixed(4)}°`, link: location.search, xy: sh.xy, n: sh.n }); }
+    else if (cmp.length < CMP_MAX) { const sh = specShape(S.pts || []); cmp.push({ key, name: S.target ? nameOf(S.target) : S.info?.name || S.track?.name || `${(+S.ra).toFixed(4)}° ${S.dec >= 0 ? '+' : ''}${(+S.dec).toFixed(4)}°`, link: location.search, xy: sh.xy, n: sh.n, checked: sh.checked }); }
     cmpSave(); drawPlots(); return;
   }
   const x = cmp[+b.dataset.i]; if (!x) return;
@@ -1470,14 +1462,14 @@ async function compareReady([a, b], tell = '') {
 }
 function drawPlots() {
   const pts = S.pts = measureAll(), cur = S.seq[S.idx]?.frame, own = followed();
-  const fl = pts.map(p => p.flux);
+  const good = pts.filter(p => !p.faulty), fl = good.map(p => p.flux);          // what NASA marks as faulty is shown, and counts nowhere
   // A followed comet is a hundred times as bright in a gas band as beside it, and at one visit as at another: its
   // brightness is drawn in powers of ten, from a floor that the measurements of its faint visit still clear.
   const floor = 0.03, peak = own ? Math.max(1, ...pts.filter(p => !p.spoiled).map(p => p.flux)) : 0;
   const relative = S.haloDets?.length > 0 && !S.haloAnchored;
   const inJy = !relative && fl.length > 0 && pct(fl, 0.9) >= 2000, u = inJy ? 0.001 : 1, unit = inJy ? 'Jy' : 'mJy';
   const line = !own && !S.showPts;          // the spectrum as one line, its points faint behind it; a followed comet keeps its points
-  const sp = pts.map(p => ({ x: p.lam, y: p.flux * u, err: p.err * u, color: epochColor(p.mjd), src: p, big: p.frame === cur, hollow: p.halo || !!p.spoiled, dim: own && p.flux <= floor, faint: line }));
+  const sp = pts.map(p => ({ x: p.lam, y: p.flux * u, err: p.err * u, color: epochColor(p.mjd), src: p, big: p.frame === cur, hollow: p.halo || !!p.spoiled || !!p.faulty, dim: own ? p.flux <= floor : !!p.faulty, faint: line }));
   const ymax = fl.length ? pct(fl, 0.98) * 1.25 * u : 1, ymin = fl.length ? Math.min(0, pct(fl, 0.02)) * u : 0;
   const cl = cmpLines(pts, u), yH = Math.max(ymax, Math.min(cl.hi * 1.08, ymax * 3)), yL = Math.min(ymin, cl.lo);          // room for the lines laid over, not past three times this one's own range
   specPlot.set(sp, {
@@ -1487,14 +1479,14 @@ function drawPlots() {
     xlim: [0.7, 5.1], empty: S.failed ? G`No images to measure` : !S.grid ? G`Waiting for the images…` : S.sel ? G`Measuring…` : G`Click or tap a star in the image`,
     shade: [...(S.grid ? [{ x0: C.DET_BANDS[S.det][0], x1: C.DET_BANDS[S.det][1], color: '#ff7b3916' }] : []),
       ...(S.showBands ? (own ? C.GASES : bodyStops() ? C.ICES : C.MOLECULES).map((m, i) => ({ x0: m.band[0], x1: m.band[1], color: '#ffffff12', label: m.f, row: i % 2 })) : [])],
-    tipText: p => `${fx(p.x, 3)} µm · ${relative ? `×${fx(p.y, 2)}` : `${p.src.halo ? '≈ ' : ''}${fx(p.y, p.y >= 100 ? 0 : 2)}${p.src.halo ? '' : ` ± ${fx(p.err, 2)}`} ${unit}`} · ${C.fmtDate(p.src.mjd)} · D${p.src.det}${p.src.spoiled === 'star' ? G` · a star behind it adds to this one` : p.src.spoiled === 'fault' ? G` · faulty pixels in the circle` : ''}`,
-    onPick: p => jumpTo(p.src),
+    tipText: p => `${fx(p.x, 3)} µm · ${relative ? `×${fx(p.y, 2)}` : `${p.src.halo ? '≈ ' : ''}${fx(p.y, p.y >= 100 ? 0 : 2)}${p.src.halo ? '' : ` ± ${fx(p.err, 2)}`} ${unit}`} · ${C.fmtDate(p.src.mjd)} · D${p.src.det}${p.src.spoiled === 'star' ? G` · a star behind it adds to this one` : p.src.spoiled === 'fault' ? G` · faulty pixels in the circle` : p.src.faulty ? G` · marked as faulty by NASA` : ''}`,
+    onPress: p => openBig(p?.src),
   });
   // Variability: each point relative to the spot's own median spectrum.
   const medErr = pts.length ? pct(pts.map(p => p.err), 0.5) : 0;
-  const ref = C.referenceSpectrum(pts);
+  const ref = C.referenceSpectrum(good);
   const lc = [];
-  for (const p of pts) {
+  for (const p of good) {
     if (p.det !== S.det) continue;
     // a followed comet: its brightness itself, visit by visit, in powers of ten
     if (own) { if (!p.spoiled) lc.push({ x: p.mjd, y: p.flux * u, err: p.err * u, color: epochColor(p.mjd), src: p, big: p.frame === cur, dim: p.flux <= floor }); continue; }
@@ -1519,9 +1511,9 @@ function drawPlots() {
     tipText: p => `${C.fmtDate(p.x)} · ×${fx(p.y, 2)} · ${fx(p.src.lam, 2)} µm`,
     onPick: p => jumpTo(p.src),
   });
-  renderMolecules(own ? pts : steadied(pts));
+  renderMolecules(own ? pts : steadied(good));
   $('lctitle').textContent = G`Brightness over time · D${S.det} (${C.DET_BANDS[S.det].map(dn).join('–')} µm)`;
-  $('speclegend').innerHTML = (S.head?.epochs || []).map((e, i) => `<span><i style="background:${C.EPOCH_COLORS[i % C.EPOCH_COLORS.length]}"></i>${C.fmtMonth((e[0] + e[1]) / 2)}</span>`).join('');
+  $('speclegend').innerHTML = (S.head?.epochs || []).map((e, i) => `<span><i style="background:${C.EPOCH_COLORS[i % C.EPOCH_COLORS.length]}"></i>${C.fmtMonth((e[0] + e[1]) / 2)}</span>`).join('') + (own ? '' : faultLegend(pts));
   renderCmp();
   const loadingMore = !!S.head && [1, 2, 3, 4, 5, 6].some(d => +S.head.avail[d] > 0 && !S.dets[d]?.done);
   const haloNote = !S.haloDets?.length ? ''
@@ -1531,25 +1523,78 @@ function drawPlots() {
   $('specnote').innerHTML = !pts.length ? '' : own ? G`<p class="hint">Each point is one exposure, coloured by visit: ${pts.length} so far. Click a point to see that exposure. Hollow points: a star behind the comet, or faulty pixels, add to that exposure.</p>
     <details><summary>How this is measured</summary><p class="hint">Every exposure is cut out around the comet and sees it at a different wavelength, so stepping through them builds a spectrum. Measured in a circle of 9″ radius around its centre, with the sky taken from a ring 100″ to 140″ away, clear of most of its glow. A comet's glow has no edge: this is the part of it nearest the nucleus. The scale runs in powers of ten, so that the faint visit and the bright one both show; a measurement at or below the floor of the plot sits on its bottom line. Hollow points are exposures in which catalogued stars behind the comet add a quarter or more of the light measured (Gaia, 2MASS and WISE say where they are and how bright), or in which the pipeline marks a quarter of the circle as faulty.</p></details>`
     : specUsual(pts.length, hollow, G`<p class="hint">Each point is one exposure, coloured by visit: ${pts.length} so far. Click a point to see that exposure.${hollow}</p>
-    <details><summary>How this is measured</summary><p class="hint">${haloNote}Every exposure sees the spot at a different wavelength, so stepping through time builds a spectrum. Measured in a circle of 9″ radius, which reads roughly 10 to 15% low because some starlight falls outside it.</p></details>`);
+    <details><summary>How this is measured</summary><p class="hint">${haloNote}Every exposure sees the spot at a different wavelength, so stepping through time builds a spectrum. Measured in a circle of 9″ radius, which reads roughly 10 to 15% low because some starlight falls outside it.${pts.some(p => p.faulty) ? G` Now and then the telescope fails to process a pixel, and NASA marks it in the exposure's own file. Measurements that carry the mark stay in view, hollow, and are left out of the line and the results.` : ''}</p></details>`);
+  bigSpec?.refresh();
+  readFaults(pts);
 }
+// ------------------------------------------------------------ exposures the archive itself marks as faulty
+// The processing on board now and then fails on a pixel (SUR_ERROR in the exposure's own FLAGS layer), and the
+// brightness it leaves there can be anything: of 408 measurements of a brown dwarf 30 carried the mark, among them the
+// wildest (26 Dec 2026). Once every detector is in, the mark is read for each exposure at the spot being measured, in
+// the background: a twentieth of what the exposures themselves took. Marked ones stay in view, hollow, and in the table,
+// but count neither for the line, nor for the molecules, nor for the brightness over time.
+const FAULTS_KEPT = new Set(['barnard', 'epsindib', 'wise0855', 'rwaur', 'bh3', 'pluto']);          // the showcase objects whose marks come with the site
+const FAULT = 'SUR_ERROR', FAULT_NEAR = 0.35;          // pixels of the grid: the spot settles by less than this while exposures come in
+/** true or false once known for this exposure at this place; undefined until then (or when it could not be read). */
+const faultKnown = (f, p) => f.flt?.find(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < FAULT_NEAR)?.[2] ?? undefined;
+const faultTried = (f, p) => !!f.flt?.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < FAULT_NEAR);
+const faultSet = (f, p, v) => { (f.flt ||= []).push([+p[0].toFixed(2), +p[1].toFixed(2), v]); };
+let faultRun = null, faultGave = -1;          // the reading under way: { gen, sel, stop }; the object for which the archive did not answer
+/** Beside the colours of the visits, not as a warning of its own: a few failed exposures are the ordinary course of things. */
+function faultLegend(pts) {
+  const bad = pts.filter(p => p.faulty).length;
+  return bad ? `<span><i class="hollow"></i>${G`${bad} faulty measurements, left out`}</span>` : '';
+}
+async function readFaults(pts) {
+  if (faultRun && (faultRun.gen !== S.gen || faultRun.sel !== S.sel)) { faultRun.stop.abort(); faultRun = null; }
+  if (faultRun || faultGave === S.gen || !S.head || followed() || ![1, 2, 3, 4, 5, 6].every(d => !(+S.head.avail[d] > 0) || S.dets[d]?.done)) return;
+  const todo = pts.filter(p => !p.halo && p.faulty === undefined && !faultTried(p.frame, selPos(p.mjd))).map(p => ({ f: p.frame, at: selPos(p.mjd) }));
+  if (!todo.length) return;
+  const run = faultRun = { gen: S.gen, sel: S.sel, stop: new AbortController() }, own = !!S.sel?.follow || (S.sel && Math.hypot(S.sel.x - (S.grid.n - 1) / 2, S.sel.y - (S.grid.n - 1) / 2) < 1);
+  const mine = () => faultRun === run && S.gen === run.gen, keep = isPreset() || !own ? null : liveKey(S.ra, S.dec, S.size, 'f');
+  const drop = () => run.stop.abort(); S.abort?.signal.addEventListener('abort', drop, { once: true });
+  const nameOfFrame = f => `${f.id}|${f.det}`;
+  try {
+    // a showcase object's marks come with the site; those of a place looked at before are kept with its exposures
+    if (isPreset() && S.sel?.follow && FAULTS_KEPT.has(S.target.slug)) {
+      const r = await fetch(dataUrl(S.target, 'faults.json'), { signal: run.stop.signal }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+      if (r) { const bad = new Set(r.bad); for (const { f, at } of todo) if (f.mjd < r.upto + 0.01) faultSet(f, at, bad.has(nameOfFrame(f))); }          // exposures added since are read below
+    }
+    const had = keep && await Store.get(keep);
+    if (had) { const by = new Map(had.filter(l => l.t === 'fault').map(l => [l.id, l])); for (const { f, at } of todo) { const l = by.get(nameOfFrame(f)); if (l && Math.hypot(l.at[0] - at[0], l.at[1] - at[1]) < FAULT_NEAR) faultSet(f, at, l.bad); } }
+    if (navigator.onLine === false) { faultGave = run.gen; return; }
+    const left = todo.filter(({ f, at }) => !faultTried(f, at));
+    let next = 0, lost = 0;
+    await Promise.all(Array.from({ length: 6 }, async () => {
+      while (next < left.length && mine() && !run.stop.signal.aborted && lost < 6) {
+        const { f, at } = left[next++], grid = f.c ? { ...S.grid, ra: f.c[0], dec: f.c[1] } : S.grid;
+        try { const v = !!(await Archive.faultAt(f, grid, at[0], at[1], 9.2, FAULT, run.stop.signal)); faultSet(f, at, v); lost = 0; }
+        catch { if (run.stop.signal.aborted) return; lost++; faultSet(f, at, null); }          // could not be read: the line leaves out what stands alone, as before
+      }
+    }));
+    if (lost >= 6) faultGave = run.gen;
+    if (mine() && keep && lost < 6 && left.length) Store.put(keep, todo.map(({ f, at }) => ({ t: 'fault', id: nameOfFrame(f), at: at.map(v => +v.toFixed(2)), bad: faultKnown(f, at) })).filter(l => l.bad !== undefined));
+  } finally {
+    S.abort?.signal.removeEventListener('abort', drop);
+    if (faultRun === run) { faultRun = null; if (S.gen === run.gen) refreshPlots(); }
+  }
+}
+// ------------------------------------------------------------ the spectrum on the whole screen (js/bigspec.js)
+let bigSpec = null;
+async function openBig(src = null) {
+  if (!S.pts?.length || bigSpec) return;
+  let m; try { m = await import('./bigspec.js'); } catch { if (src) jumpTo(src); return; }
+  if (bigSpec) return;
+  bigSpec = m.open(Lang.lang, {
+    now: () => ({ pts: specPlot.pts, opt: specPlot.opt, name: S.target ? nameOf(S.target) : S.info?.name || S.track?.name || `${S.ra.toFixed(4)}°, ${S.dec >= 0 ? '+' : ''}${S.dec.toFixed(4)}°`, grid: S.grid, pos: selPos, legend: $('speclegend').innerHTML, own: followed(), waiting: p => faultGave !== S.gen && !faultTried(p.frame, selPos(p.mjd)) }),
+    fx, date: C.fmtDate, csv: () => $('savecsv').onclick(), save: b => download(b, `chronospherex_${slugOf()}_spectrum.png`), closed: () => { bigSpec = null; document.body.classList.remove('bigspec'); },
+  }, src);
+  document.body.classList.add('bigspec');
+}
+$('specbig').onclick = () => openBig();
 /** Under the spectrum drawn as a line: what the line is, then the usual words without their first part (about the points). */
 const specUsual = (n, hollow, usual) => (S.showPts ? usual : G`<p class="hint">The line is the middle of the measurements at each wavelength (${n} so far, one per exposure).${hollow}</p>` + usual.replace(/^\s*<p class="hint">[\s\S]*?<\/p>/, ''));
-/** Take out visit-to-visit brightness changes, detector by detector, so that a variable star's
- *  spectrum from different visits lines up before absorption bands are measured in it. */
-function steadied(pts) {
-  const med = v => { const s = [...v].sort((a, b) => a - b); return s[s.length >> 1]; };
-  const out = [];
-  for (let d = 1; d <= 6; d++) {
-    const v = pts.filter(p => p.det === d);
-    if (v.length < 8) { out.push(...v); continue; }
-    const ref = C.referenceSpectrum(v), by = new Map();
-    for (const p of v) { const r = ref(p.lam); if (!(r > 0)) continue; const k = gEpoch(p.mjd); if (!by.has(k)) by.set(k, []); by.get(k).push(p.flux / r); }
-    const fac = new Map([...by].map(([k, a]) => [k, a.length >= 3 ? med(a) : 1]));
-    for (const p of v) { const f = fac.get(gEpoch(p.mjd)); out.push(f > 0.2 && f < 5 ? { ...p, flux: p.flux / f, err: p.err / f } : p); }
-  }
-  return out;
-}
+const steadied = pts => C.steadied(pts, p => gEpoch(p.mjd));
 /**
  * A followed comet has brightened or faded from one visit to the next: said in the detector on show, from the middle
  * value of each visit's measurements. No star is there to compare with, and none is needed for a change this large.
@@ -1596,7 +1641,7 @@ function renderMolecules(pts) {
   // doubt: elsewhere a brown dwarf's own water and methane, which also darken 3 microns, would be called water ice.
   // Not for a brown dwarf: its own air holds carbon dioxide gas, which darkens 4.3 microns just as the ice does (2MASS
   // 0415-0935, 19 light-years away, was said to shine through icy dust, its water and methane rows hidden; 28 Nov 2026).
-  const sp = (S.target?.sp || S.info?.sptype || '').trim(), dwarf = /^BD/.test(S.info?.otype || '') || /^[LTY]\d/.test(sp) || /brown dwarf/i.test(S.target?.type || S.info?.type || '');
+  const sp = (S.target?.sp || S.info?.sptype || '').trim(), dwarf = /^BD/.test(S.info?.otype || '') || /^[LTY]\d/.test(sp) || /brown dwarf/i.test(S.target?.type || S.info?.type || '') || (!body && C.coldAir(pts));
   const ices = body || dwarf ? [] : C.bandDepths(pts, C.LINE_ICES), co2Ice = ices.find(m => m.name === 'Carbon dioxide ice');
   const iced = !!co2Ice && co2Ice.depth !== null && co2Ice.depth > 0.15 && co2Ice.depth > 6 * co2Ice.err;
   // Behind icy dust the star is reddened too, which tilts its spectrum: the wide gas bands would then read the tilt
@@ -2065,7 +2110,7 @@ function realityCheck(lc) {
   if (!S.grid || visits.length < 2) { el.innerHTML = ''; S.find.change = null; renderFindings(); return null; }
   const base = med(tv.get(visits[0]));
   const target = visits.map(k => { const v = tv.get(k), m = med(v); return { k, n: v.length, rel: m / base, err: 1.4826 * med(v.map(x => Math.abs(x - m))) / Math.sqrt(v.length) / base }; });
-  const mine = (S.pts || []).filter(p => p.det === S.det);
+  const mine = (S.pts || []).filter(p => p.det === S.det && !p.faulty);
   const sn = mine.length ? med(mine.map(p => Math.abs(p.flux) / p.err)) : 0;                    // how well one exposure measures the spot
   const relative = S.haloDets?.length > 0 && !S.haloAnchored;
   const flux = relative ? Infinity : mine.length ? med(mine.map(p => p.flux)) : 0;
@@ -3854,10 +3899,11 @@ $('savecsv').onclick = () => {
   const pts = S.pts || [];
   if (!pts.length) return exportNote(G`No measurements yet: pick a star in the image.`);
   const relative = S.haloDets?.length > 0 && !S.haloAnchored, q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const head = ['date_utc', 'mjd', 'detector', 'wavelength_um', relative ? 'relative_brightness' : 'flux_mJy', relative ? 'relative_error' : 'flux_error_mJy', 'method', 'release', 'exposure', 'source_file'];
+  const head = ['date_utc', 'mjd', 'detector', 'wavelength_um', relative ? 'relative_brightness' : 'flux_mJy', relative ? 'relative_error' : 'flux_error_mJy', 'method', 'release', 'exposure', 'source_file', 'status'];
   const rows = [...pts].sort((a, b) => a.mjd - b.mjd).map(p => [C.fmtDate(p.mjd, true).replace(' UTC', ''), p.mjd.toFixed(5), p.det, p.lam.toFixed(4),
     p.flux.toPrecision(5), p.err.toPrecision(3), p.halo ? (relative ? 'halo (relative)' : 'halo joined to neighbouring detector (approximate)') : `aperture 9.2 arcsec${p.spoiled === 'star' ? '; a catalogued star behind it adds to this one' : p.spoiled === 'fault' ? '; faulty pixels in the aperture' : ''}`,
-    q(p.frame.coll), q(p.frame.id), q(p.frame.url)].join(','));
+    q(p.frame.coll), q(p.frame.id), q(p.frame.url),
+    p.faulty ? `faulty: marked ${FAULT} by the SPHEREx pipeline` : p.spoiled ? (p.spoiled === 'star' ? 'a star behind it adds light' : 'faulty pixels') : p.halo ? 'approximate' : p.common ? `good (marked ${FAULT}, as most exposures of this bright spot are)` : p.faulty === false ? 'good' : 'not checked'].join(','));
   // Say which spot was measured: the object itself, or another star the user circled in its field.
   const trail = S.sel?.trail, path = bodyStops();
   const own = !trail && (!!S.sel?.follow || !S.grid || (S.sel && Math.hypot(S.sel.x - (S.grid.n - 1) / 2, S.sel.y - (S.grid.n - 1) / 2) < 3));
@@ -5282,6 +5328,7 @@ const BACK = {
   home: { on: () => !$('homepanel').hidden, undo: () => { $('homepanel').hidden = true; } },
   dust: { on: () => !$('dust').hidden, undo: () => dustClose() },
   depth: { on: () => !$('depth').hidden, undo: () => depthShut() },
+  spec: { on: () => !!bigSpec, undo: () => bigSpec?.close() },
   search: { on: () => $('top').classList.contains('searching'), undo: () => { searchBox(false); $('q').blur(); } },
 };
 // backKeys: the layers above the ground, innermost last. backSteps: how many of them each history step undoes.
@@ -5427,6 +5474,7 @@ async function saveTourOffline(full) {
   if (full) {
     for (const t of tourTargets()) for (let d = 1; d <= 6; d++) if (d !== (t.view?.det || 2)) files.push(dataUrl(t, `d${d}.ndjson`));
     for (const t of tourTargets()) files.push(dataUrl(t, 'catwise.json'));
+    for (const t of tourTargets()) if (FAULTS_KEPT.has(t.slug)) files.push(dataUrl(t, 'faults.json'));
     files.push(...tourTiles());
   }
   let done = 0, failed = 0, next = 0;

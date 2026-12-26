@@ -9,8 +9,8 @@ function niceTicks(lo, hi, target = 5) {
   return { ticks: out, step };
 }
 const fmtNum = (v, step) => {
-  const d = Math.max(0, Math.min(4, -Math.floor(Math.log10(step) + 1e-9)));
-  return (Math.abs(v) >= 1e6 ? v.toExponential(1) : v.toFixed(step < 1 ? d : 0)).replace('.', DEC);          // the axis in the language's own decimal mark
+  let d = Math.max(0, Math.min(4, -Math.floor(Math.log10(step) + 1e-9))); if (Math.abs(step * 10 ** d - Math.round(step * 10 ** d)) > 1e-6) d++;          // steps of 2.5 or 0.25 need one more figure
+  return (Math.abs(v) >= 1e6 ? v.toExponential(1) : v.toFixed(d)).replace('.', DEC);          // the axis in the language's own decimal mark
 };
 
 export class Plot {
@@ -18,7 +18,7 @@ export class Plot {
     this.cv = canvas; this.tip = tip; this.pts = []; this.opt = {};
     canvas.addEventListener('pointermove', e => this.hover(e));
     canvas.addEventListener('pointerleave', () => { this.tip.hidden = true; });
-    canvas.addEventListener('click', e => { const p = this.nearest(e); if (p && this.opt.onPick) this.opt.onPick(p); });
+    canvas.addEventListener('click', e => { const p = this.nearest(e); if (this.opt.onPress) this.opt.onPress(p); else if (p && this.opt.onPick) this.opt.onPick(p); });
     new ResizeObserver(() => this.draw()).observe(canvas);
   }
   set(pts, opt) { this.pts = pts; this.opt = opt; this.draw(); }
@@ -43,8 +43,9 @@ export class Plot {
     this.tip.style.top = Math.max(0, p._y - 30) + 'px';
   }
 
-  draw() {
-    const cv = this.cv, dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  /** `to`: { cv, W, H, dpr }, another canvas to draw on instead (a picture to save). */
+  draw(to = null) {
+    const cv = to?.cv || this.cv, dpr = to?.dpr || window.devicePixelRatio || 1, W = to?.W || cv.clientWidth, H = to?.H || cv.clientHeight;
     if (!W || !H) return;
     cv.width = W * dpr; cv.height = H * dpr;
     const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -98,8 +99,15 @@ export class Plot {
     if (!faint) drawLines();
     for (const p of pts) {
       p._x = X(p.x); p._y = Y(p.y);
+      // edges: a measurement above or below the scale is a small arrow on its edge, not lost
+      if (o.edges && (p.y > y1 || p.y < y0) && p.x >= x0 && p.x <= x1) {
+        const up = p.y > y1, y = p._y = up ? T + 8 : T + ph - 8, d = up ? -5 : 5;
+        c.globalAlpha = p.big ? 1 : 0.6; c.strokeStyle = p.color || '#4cc9f0'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(p._x, y + d); c.lineTo(p._x - 4, y); c.lineTo(p._x + 4, y); c.closePath(); c.stroke();
+        continue;
+      }
       c.globalAlpha = p.faint && !p.big ? 0.28 : p.dim ? 0.35 : 0.9; c.strokeStyle = c.fillStyle = p.color || '#4cc9f0';          // faint: behind a line that says it plainer
-      if (p.err && o.errors !== false && !p.hollow && !p.faint) { c.beginPath(); c.moveTo(p._x, Y(p.y - p.err)); c.lineTo(p._x, Y(p.y + p.err)); c.stroke(); }
+      if (p.err && o.errors !== false && !p.hollow && !p.faint) { const g = c.globalAlpha; c.lineWidth = 1.2; if (p.err > 0.4 * (y1 - y0) && !log) c.globalAlpha = 0.25;          // a bar as tall as the plot says only that this one is worth little
+        c.beginPath(); c.moveTo(p._x, Y(p.y - p.err)); c.lineTo(p._x, Y(p.y + p.err)); c.stroke(); c.globalAlpha = g; }
       c.beginPath(); c.arc(p._x, p._y, p.big ? 5 : p.faint ? 1.9 : 2.6, 0, 7);
       if (p.hollow && !p.big) { c.lineWidth = 1.2; c.stroke(); } else c.fill();      // hollow = approximate level
     }
