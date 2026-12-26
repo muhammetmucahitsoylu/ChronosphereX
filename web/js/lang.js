@@ -284,7 +284,7 @@ const TEXT = {
     'con.bright': 'En parlak yıldızı {n}', 'con.best': 'en iyi {m} akşamları', 'con.always': 'buradan her gece görünür', 'con.never': 'buradan hiç görünmez', 'con.part': 'buradan yalnız bir kısmı görünür',
     'sky.suneyes': 'Güneş’e çıplak gözle ya da dürbünle bakma.',
     'sky.rises': 'Doğuş {t}', 'sky.sets': 'Batış {t}', 'sky.farkm': '{n} km uzakta', 'sky.farm': '{n} milyon km uzakta', 'point.hour': 'Başka bir saat', 'point.tomorrow': 'Yarın', 'point.nowbtn': 'Şimdi',
-    'point.cam': 'Kamera', 'point.camon': 'Adlar kameranın gördüğünün üstünde durur. Telefonun pusulası birkaç derece şaşabilir.', 'point.camno': 'Kamera açılamadı.', 'sky.css': 'Çin istasyonu', 'sky.hst': 'Hubble teleskobu',
+    'point.cam': 'Kamera', 'point.camon': 'Adları kamera görüntüsünün üstünde görüyorsun. Telefonun pusulası birkaç derece şaşabilir.', 'point.camno': 'Kamera açılamadı.', 'sky.css': 'Çin istasyonu', 'sky.hst': 'Hubble teleskobu',
     'sky.iss': 'Uzay İstasyonu', 'sky.issfar': 'Senden {far} km uzakta', 'sky.issseen': 'Senden {far} km uzakta · şu an gözle görülür',
     'sky.encke': 'Encke Kuyrukluyıldızı', 'sky.honda': '45P Kuyrukluyıldızı', 'sky.comet': 'Dürbün gerekir', 'sky.sun': 'Güneş', 'sky.moon': 'Ay', 'sky.mercury': 'Merkür', 'sky.venus': 'Venüs', 'sky.mars': 'Mars', 'sky.jupiter': 'Jüpiter', 'sky.saturn': 'Satürn', 'sky.uranus': 'Uranüs', 'sky.neptune': 'Neptün', 'sky.noway': '{name} şu an nerede, öğrenemedik. Birazdan yeniden dene.',
     'point.place': 'Tepende hangi yıldızların olduğu, nerede olduğuna bağlı. Telefonun konumuna izin ver; konumun bu cihazdan çıkmaz.',

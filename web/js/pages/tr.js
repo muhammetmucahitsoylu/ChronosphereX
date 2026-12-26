@@ -77,20 +77,20 @@ export default {
     <h2>Sitede neler var</h2>
     <ul>
       <li><b><a href="${to('tonight.html')}">Bu gece</a>:</b> bulunduğun yer için Ay, gezegenler ve görünecekleri saatler, gecenin bulutları, Uzay İstasyonu’nun geçişleri, sıradaki göktaşı yağmurları ve tutulmalar.</li>
-      <li><b><a href="${to('./?point=1')}">Göğe tut</a>:</b> telefonu tuttuğun yöndeki yıldızlar, takımyıldızlar, gezegenler ve uydular. İstersen arkalarında kameranın görüntüsü olur. Saat bir gün ileriye kadar alınabilir.</li>
-      <li><b><a href="${to('that-night.html')}">O gece gökyüzü</a>:</b> 1900’den 2050’ye istediğin tarihte, istediğin yerin gökyüzü. Resim, poster ya da kısa video olarak kaydedilebilir.</li>
-      <li><b><a href="${to('./')}">Bütün gökyüzünün haritası</a>:</b> her nokta SPHEREx’in 102 renginde ve 27 yılın görüntülerinde açılır.</li>
-      <li><b><a href="${to('games.html')}">Oyunlar</a>:</b> hareket eden noktayı bulmak ve bir cismin neden yapıldığını ışığından okumak.</li>
+      <li><b><a href="${to('./?point=1')}">Göğe tut</a>:</b> telefonu gökyüzüne tut, baktığın yıldızın, takımyıldızın, gezegenin ya da uydunun adını gör. Kamerayı açarsan adları gerçek gökyüzünün üstünde görürsün. Saati bir gün ileriye kadar alabilirsin.</li>
+      <li><b><a href="${to('that-night.html')}">O gece gökyüzü</a>:</b> 1900 ile 2050 arasında bir tarih ve bir yer seç, o gece gökyüzünün nasıl olduğunu gör. Resim, poster ya da kısa video olarak kaydedebilirsin.</li>
+      <li><b><a href="${to('./')}">Bütün gökyüzünün haritası</a>:</b> bir noktaya dokun, 102 kızılötesi renkte nasıl göründüğüne ve 27 yılda ne değiştiğine bak.</li>
+      <li><b><a href="${to('games.html')}">Oyunlar</a>:</b> yer değiştiren noktayı bul, bir gök cisminin ışığına bakıp hangi maddelerden oluştuğunu anla.</li>
     </ul>
     <p><a href="https://play.google.com/store/apps/details?id=com.chronospherex.app" target="_blank" rel="noopener">Android uygulaması</a> da var. Site ve uygulama ücretsizdir, altı dilde çalışır.</p>
     ${team('Ekip')}
     <h2>Neden yaptık</h2>
-    <p>Plüton 1930’da iki fotoğrafı karşılaştıran bir insan tarafından bulundu. İnsanlar hala yeni dünyaları bu yolla buluyor. SOHO uzay aracının görüntülerinde keşfedilen 5.000’den fazla kuyruklu yıldızın çoğunu ve NASA’nın WISE teleskobunun görüntülerindeki yaklaşık 3.000 kahverengi cüce adayını gönüllüler fark etti. SPHEREx şimdi yüz milyonlarca cismi tekrar tekrar fotoğraflıyor. Bu, herhangi bir uzman grubunun inceleyebileceğinden çok daha fazlası.</p>
-    <p>Hiç astronomi eğitimi almamış birinin gökyüzünde bir nokta seçip orada bir şeyin hareket edip etmediğini ya da değişip değişmediğini kendi gözüyle görebileceği, sonra da bunu tek tıkla bağımsız kaynaklarla karşılaştırabileceği bir araç istedik.</p>
-    <p>Güneş Sistemi’nin dış bölgesinde bulunduğu varsayılan, henüz keşfedilmemiş X Gezegeni de böyle bulunabilir. SPHEREx’in onu görüp göremeyeceği belli olmasa da yakındaki bilinmeyen her cisim kendini Plüton’un ele verdiği yolla ele verir: hareket eden bir nokta olarak.</p>
+    <p>Clyde Tombaugh, Plüton’u 1930’da iki fotoğrafı karşılaştırarak buldu. İnsanlar hala yeni dünyaları bu yolla buluyor. SOHO uzay aracının görüntülerinde keşfedilen 5.000’den fazla kuyruklu yıldızın çoğunu ve NASA’nın WISE teleskobunun görüntülerindeki yaklaşık 3.000 kahverengi cüce adayını gönüllüler fark etti. SPHEREx şimdi yüz milyonlarca cismi tekrar tekrar fotoğraflıyor. Uzmanların hepsine tek tek bakması mümkün değil.</p>
+    <p>Astronomi bilmeyen biri de gökyüzünde bir nokta seçip orada bir şeyin hareket edip etmediğini, değişip değişmediğini kendi gözüyle görebilsin istedik. Gördüğünü tek tıkla başka kaynaklarla da karşılaştırabilirsin.</p>
+    <p>Güneş Sistemi’nin dış bölgesinde olduğu düşünülen X Gezegeni gerçekten varsa o da böyle bulunabilir: fotoğraflar arasında yer değiştiren bir nokta olarak. SPHEREx’in onu görüp göremeyeceği belli değil.</p>
     <h2>Kimler için</h2>
     <ul>
-      <li><b>Merak eden herkes.</b> Hesap açmak ya da eğitim almak gerekmez: tur iki dakika sürer ve her cisim, ölçümlerin ne gösterdiğini anlatan birkaç yalın cümleyle açılır.</li>
+      <li><b>Merak eden herkes.</b> Hesap açman ya da astronomi bilmen gerekmez. Tur iki dakika sürer, her cismin ne olduğu birkaç kısa cümleyle anlatılır.</li>
       <li><b>Öğretmenler ve öğrenciler.</b> Bir sınıf, hareket eden bir yıldızı Plüton’un bulunduğu yöntemle, gerçek NASA görüntülerinde kendisi bulabilir. Tur cihaza kaydedilir ve internet olmadan, altı dilde çalışır.</li>
       <li><b>Amatör gökbilimciler ve araştırmacılar.</b> Seçilen noktanın ölçümleri tablo (CSV) olarak indirilebilir, her poz NASA arşivindeki özgün dosyasına bağlanır, her görünüm bağlantı olarak paylaşılabilir ya da başka bir sayfanın içine yerleştirilebilir.</li>
     </ul>
